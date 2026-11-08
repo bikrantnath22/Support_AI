@@ -1,2 +1,10 @@
-from app.models.ticket import Ticket  
-from app.models.user import User  
+from app.models.chat_message import ChatMessage  # noqa: F401
+from app.models.chat_session import ChatSession  # noqa: F401
+from app.models.document import Document  # noqa: F401
+from app.models.document_chunk import DocumentChunk  # noqa: F401
+from app.models.eval_run import EvalRun  # noqa: F401
+from app.models.message_feedback import MessageFeedback  # noqa: F401
+from app.models.ticket import Ticket  # noqa: F401
+from app.models.ticket_comment import TicketComment  # noqa: F401
+from app.models.ticket_event import TicketEvent  # noqa: F401
+from app.models.user import User  # noqa: F401

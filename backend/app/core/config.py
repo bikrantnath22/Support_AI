@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     QDRANT_URL: str
     QDRANT_API_KEY: str
 
+    JWT_SECRET: str
+    ACCESS_TOKEN_MINUTES: int = 30
+
     @property
     def database_url(self) -> URL:
         return URL.create(
