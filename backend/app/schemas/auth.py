@@ -1,3 +1,5 @@
+from app.core.roles import Role
+
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field
@@ -22,3 +24,7 @@ class UserOut(BaseModel):
     is_active: bool
 
     model_config = {"from_attributes": True}
+
+class UserAdminUpdate(BaseModel):
+    role: Role | None = None
+    is_active: bool | None = None

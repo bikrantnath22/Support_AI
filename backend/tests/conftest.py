@@ -1,0 +1,79 @@
+from sqlalchemy import text  # already imported; keep a single copy
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.engine import URL
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from app import models  # noqa: F401  (registers every table with Base)
+from app.core.config import settings
+from app.db.base import Base
+from app.db.session import get_db
+from app.main import app as fastapi_app
+
+TEST_DB = "supportai_test"
+
+
+def test_database_url() -> URL:
+    return settings.database_url.set(database=TEST_DB)
+
+
+@pytest_asyncio.fixture(scope="session")
+async def engine():
+    eng = create_async_engine(test_database_url(), poolclass=NullPool)
+    async with eng.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+        await conn.run_sync(Base.metadata.create_all)
+    yield eng
+    await eng.dispose()
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def clean_tables(engine):
+    yield
+    async with engine.begin() as conn:
+        names = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+        await conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+
+
+@pytest_asyncio.fixture
+async def client(engine):
+    session_maker = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def override_get_db():
+        async with session_maker() as session:
+            yield session
+
+    fastapi_app.dependency_overrides[get_db] = override_get_db
+    transport = ASGITransport(app=fastapi_app)
+    async with AsyncClient(transport=transport, base_url="http://test") as c:
+        yield c
+    fastapi_app.dependency_overrides.clear()
+
+
+@pytest_asyncio.fixture
+async def make_user(client, engine):
+    """Register a user, optionally set their role directly in the DB, return id + auth headers."""
+
+    async def _make(email: str, role: str = "customer") -> dict:
+        r = await client.post(
+            "/api/auth/register", json={"email": email, "password": "Password123"}
+        )
+        assert r.status_code == 201, r.text
+        user_id = r.json()["id"]
+
+        if role != "customer":
+            async with engine.begin() as conn:
+                await conn.execute(
+                    text("UPDATE users SET role = :role WHERE email = :email"),
+                    {"role": role, "email": email},
+                )
+
+        login = await client.post(
+            "/api/auth/login", data={"username": email, "password": "Password123"}
+        )
+        token = login.json()["access_token"]
+        return {"id": user_id, "headers": {"Authorization": f"Bearer {token}"}}
+
+    return _make

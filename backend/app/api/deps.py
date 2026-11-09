@@ -1,3 +1,5 @@
+from app.core.roles import STAFF_ROLES, Role
+
 from uuid import UUID
 
 import jwt
@@ -31,3 +33,15 @@ async def get_current_user(
     if user is None or not user.is_active:
         raise credentials_error
     return user
+
+def require_roles(*roles: str):
+    async def checker(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not enough permissions")
+        return user
+
+    return checker
+
+
+require_admin = require_roles(Role.admin.value)
+require_staff = require_roles(*STAFF_ROLES)   # staff and admin
