@@ -1,3 +1,8 @@
+import pytest
+from argon2 import PasswordHasher
+
+from app.core import security
+
 from sqlalchemy import text  # already imported; keep a single copy
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
@@ -77,3 +82,21 @@ async def make_user(client, engine):
         return {"id": user_id, "headers": {"Authorization": f"Bearer {token}"}}
 
     return _make
+
+@pytest.fixture(scope="session", autouse=True)
+def fast_password_hashing():
+    """Tests only: cheap Argon2 settings. Production keeps the secure defaults."""
+    security._hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
+
+
+@pytest.fixture(autouse=True)
+def enqueued(monkeypatch):
+    """No test talks to Redis. The list records every (document_id, force) the API tried to queue."""
+    calls: list[tuple] = []
+
+    def fake_enqueue(document_id, force=False):
+        calls.append((document_id, force))
+        return True
+
+    monkeypatch.setattr("app.api.routes.admin_documents.enqueue_ingestion", fake_enqueue)
+    return calls

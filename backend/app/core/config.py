@@ -3,7 +3,8 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-ROOT_DIR = Path(__file__).resolve().parents[3]
+BACKEND_DIR = Path(__file__).resolve().parents[2]   # E:\SupportAI\backend
+ROOT_DIR = Path(__file__).resolve().parents[3]      # E:\SupportAI
 
 
 class Settings(BaseSettings):
@@ -24,10 +25,36 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     ACCESS_TOKEN_MINUTES: int = 30
 
+    UPLOAD_DIR: Path = BACKEND_DIR / "storage" / "uploads"
+    MAX_UPLOAD_MB: int = 10
+
+    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    EMBEDDING_BATCH_SIZE: int = 64
+    MODEL_CACHE_DIR: Path = BACKEND_DIR / "storage" / "models"
+
+    QDRANT_COLLECTION: str = "kb_bge_small_en_v1"
+    QDRANT_UPSERT_BATCH: int = 256
+
+
+    REDIS_URL: str = "redis://localhost:6379/0"
+    INGEST_STALE_MINUTES: int = 30
+    INGEST_REQUEUE_AFTER_MINUTES: int = 5
+
     @property
     def database_url(self) -> URL:
         return URL.create(
             "postgresql+asyncpg",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_HOST,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        )
+
+    @property
+    def sync_database_url(self) -> URL:
+        return URL.create(
+            "postgresql+psycopg",
             username=self.POSTGRES_USER,
             password=self.POSTGRES_PASSWORD,
             host=self.POSTGRES_HOST,

@@ -17,9 +17,14 @@ venv/
 # Node
 node_modules/
 
+celerybeat-schedule*
+
+
 # IDE
 .vscode/
 .idea/
+
+backend/storage/
 
 # OS
 .DS_Store

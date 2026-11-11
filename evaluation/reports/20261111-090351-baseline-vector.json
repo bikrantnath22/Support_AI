@@ -1,0 +1,1904 @@
+{
+  "run_id": "2cd71700-1070-4b58-bf17-0e03f5c621f1",
+  "name": "baseline-vector",
+  "dataset": {
+    "name": "kb-v1",
+    "version": "653003caa353"
+  },
+  "git_commit": "6a30d852bd212da3e8f5060166fc2ab8d92bcdbc",
+  "config": {
+    "retriever": "vector",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 28,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.9643,
+      "hit@3": 0.9643,
+      "hit@5": 0.9643,
+      "hit@10": 0.9643,
+      "recall@5": 0.9643,
+      "recall@10": 0.9643,
+      "mrr@10": 0.9643,
+      "ndcg@10": 0.9643
+    },
+    "by_category": {
+      "detail": {
+        "n": 6,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "direct": {
+        "n": 5,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "distractor": {
+        "n": 7,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "multi_evidence": {
+        "n": 3,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "paraphrase": {
+        "n": 7,
+        "hit@1": 0.8571,
+        "hit@3": 0.8571,
+        "hit@5": 0.8571,
+        "hit@10": 0.8571,
+        "recall@5": 0.8571,
+        "recall@10": 0.8571,
+        "mrr@10": 0.8571,
+        "ndcg@10": 0.8571
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.798,
+      "abstain": 0.6188,
+      "escalate": 0.636
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q001",
+      "category": "direct",
+      "question": "What is the refund window for annual plans?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.8386,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "81a00602-f9ef-55ba-a227-a81e2aaa2057",
+          "score": 0.6633,
+          "file": "policy.pdf",
+          "page": 34,
+          "heading": null,
+          "preview": "(7) consecutive calendar days. Section 4-6: Deferred Compensation The County offers a volu"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6535,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "d09bf361-393e-5b80-954a-1d0ddd282e64",
+          "score": 0.6404,
+          "file": "policy.pdf",
+          "page": 130,
+          "heading": null,
+          "preview": "13.24 Revised 08-2021  Section 13-19: Travel and Expense Reimbursement Policy Travel funds"
+        },
+        {
+          "chunk_id": "84136309-be1a-5cb4-8e62-b03967542bb8",
+          "score": 0.6276,
+          "file": "policy.pdf",
+          "page": 35,
+          "heading": null,
+          "preview": "4.4 Adopted 2016  the following plans: a. Premium Conversion (Pre-Tax Premiums) allows emp"
+        }
+      ]
+    },
+    {
+      "id": "q002",
+      "category": "direct",
+      "question": "How long is a password reset link valid?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: A reset link is emailed and stays valid for 30 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.8804,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.6524,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6521,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.6042,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.588,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "category": "direct",
+      "question": "How do I turn on two-factor authentication?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: Two-factor authentication can be turned on under Settings > Security."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.8235,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.5868,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.5607,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "83424165-7494-5106-b542-095edfe605e6",
+          "score": 0.5486,
+          "file": "policy.pdf",
+          "page": 131,
+          "heading": null,
+          "preview": "13.25 Revised 08-2021  that all employees will exercise good judgment and dress appropriat"
+        },
+        {
+          "chunk_id": "04d09387-bc83-5ac2-bb4a-b90836253c12",
+          "score": 0.5456,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "Section 6-9: Employment Eligibility Verification* ........................................"
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "category": "direct",
+      "question": "How long does standard delivery take?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Standard delivery takes 5 to 7 business days."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8668,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7227,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6764,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6733,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6186,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "category": "direct",
+      "question": "Can I cancel my monthly plan at any time?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Monthly plans can be cancelled at any time, but the current month is n"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7542,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "f303d235-2ae4-5b56-b007-4d378fa6a9f3",
+          "score": 0.6209,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "participation in the County’s group health plan, the retiree’s right to coverage is forfei"
+        },
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.606,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.6025,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.5949,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "category": "paraphrase",
+      "question": "I forgot my credentials and cannot sign in",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: Use the Forgot password link on the login page."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6727,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6551,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5809,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.5339,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "score": 0.5249,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "6.8 Adopted 2016  benefits, training, tuition assistance, discipline, termination, layoff,"
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "category": "paraphrase",
+      "question": "My card got declined, what should I do?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: To fix a failed payment, update the card under Billing > Payment metho"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6779,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6453,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6117,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.599,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.5502,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "category": "paraphrase",
+      "question": "How will I know where my order is?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: A tracking number is emailed once the order ships."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.6993,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6303,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6249,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.5296,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.525,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "category": "paraphrase",
+      "question": "My account is blocked after I typed the wrong password too many times",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.7647,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6619,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5502,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.5481,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.5291,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "category": "paraphrase",
+      "question": "Is it possible to stop my subscription in the middle of the month?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Monthly plans can be cancelled at any time, but the current month is n"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6278,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.5798,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "6f7f651b-4a67-510e-82ff-91196d422a04",
+          "score": 0.5784,
+          "file": "policy.pdf",
+          "page": 6,
+          "heading": null,
+          "preview": "Section 13-3: Time and Attendance Records* ............................................. 1"
+        },
+        {
+          "chunk_id": "fe16fba3-4cfe-514f-bf7f-b29382f452fc",
+          "score": 0.5754,
+          "file": "policy.pdf",
+          "page": 3,
+          "heading": null,
+          "preview": "Section 5-5: Discretionary Leave ........................................................."
+        },
+        {
+          "chunk_id": "d5225db4-f933-536f-8e57-ad6eabeb7b6e",
+          "score": 0.5732,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "5.3 Revised 05-2022  than fifteen- minute increments. c. Probationary employees do not ear"
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "category": "detail",
+      "question": "How many days does my account stay active after a payment fails?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: If a payment fails, the customer is notified by email and the account "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.8926,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.7257,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7118,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6832,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6826,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "category": "detail",
+      "question": "How many failed login attempts lock my account?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.8606,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6959,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6336,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "6f7f651b-4a67-510e-82ff-91196d422a04",
+          "score": 0.5585,
+          "file": "policy.pdf",
+          "page": 6,
+          "heading": null,
+          "preview": "Section 13-3: Time and Attendance Records* ............................................. 1"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5543,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "category": "detail",
+      "question": "How long can tracking updates take to appear?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Tracking updates can take up to 24 hours to appear."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.8752,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7014,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6659,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6637,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6179,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "category": "detail",
+      "question": "How long do refunds paid by bank transfer take?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds for payments made by bank transfer can take up to 10 business "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.9154,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7533,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6652,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6578,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.6385,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        }
+      ]
+    },
+    {
+      "id": "q015",
+      "category": "detail",
+      "question": "How soon after payment is an order shipped?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Orders are shipped within 2 business days of payment."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8245,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7715,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7058,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6574,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6461,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "category": "distractor",
+      "question": "How long until my refund reaches me?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Approved refunds are returned to the original payment method within 5 "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.8219,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7678,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7089,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6588,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6582,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q017",
+      "category": "distractor",
+      "question": "How long does express delivery take?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Express delivery takes 2 business days."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8463,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7219,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6675,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6542,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5883,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q018",
+      "category": "distractor",
+      "question": "What happens if my package never arrives?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: If a package has not arrived 14 days after shipping, contact support t"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7528,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.6328,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6155,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.5862,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5526,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "category": "distractor",
+      "question": "How many days do I have to ask for a refund?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.8275,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.8141,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7318,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6602,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.6558,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "category": "distractor",
+      "question": "For how long am I locked out of my account?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.7782,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.721,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6639,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.6578,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.6362,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "category": "multi_evidence",
+      "question": "How do I get my money back?",
+      "n_evidence": 2,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans.",
+        "refund-policy.md: Approved refunds are returned to the original payment method within 5 "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        2,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.7042,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6406,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6344,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6225,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "category": "multi_evidence",
+      "question": "If my payment fails, how long do I have and what should I do?",
+      "n_evidence": 2,
+      "expected": [
+        "refund-policy.md: If a payment fails, the customer is notified by email and the account ",
+        "refund-policy.md: To fix a failed payment, update the card under Billing > Payment metho"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.8341,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7018,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6861,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6829,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6307,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "category": "multi_evidence",
+      "question": "What are my delivery options and how can I track my order?",
+      "n_evidence": 2,
+      "expected": [
+        "shipping-policy.md: Standard delivery takes 5 to 7 business days. Express delivery takes 2",
+        "shipping-policy.md: A tracking number is emailed once the order ships."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        2,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7479,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.692,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6538,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5324,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "34afe3bf-5e49-5a37-9ef9-d1d3b8e2557a",
+          "score": 0.522,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "transmit the record within the time allowed shall not prejudice the rights of the grievant"
+        }
+      ]
+    },
+    {
+      "id": "q034",
+      "category": "distractor",
+      "question": "Who is eligible for employer-paid short-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 0.768,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.7123,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.7092,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "e16a7e2b-938c-5468-a339-246390f26806",
+          "score": 0.7026,
+          "file": "policy.pdf",
+          "page": 34,
+          "heading": null,
+          "preview": "4.3 Adopted 2016  The County also provides employees with an option to purchase additional"
+        },
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.6965,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        }
+      ]
+    },
+    {
+      "id": "q035",
+      "category": "distractor",
+      "question": "Who is eligible for long-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 0.6999,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.6852,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.6779,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.6695,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "4ef661ca-4f74-56a1-a50f-47f514feb879",
+          "score": 0.6682,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "of full -time, active duty service in the armed forces of the United states or reserve com"
+        }
+      ]
+    },
+    {
+      "id": "q036",
+      "category": "detail",
+      "question": "How long must job announcements to County employees stay posted?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 68: All announcements to County employees are posted for at least five (5)"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "0e343d3b-f8c9-5a00-bacd-bc5733027242",
+          "score": 0.8179,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "6.2 Adopted 2016  d. Recruitment announcements are advertised in-house for employees only "
+        },
+        {
+          "chunk_id": "47b46f98-3706-5503-963a-3e58f981e744",
+          "score": 0.799,
+          "file": "policy.pdf",
+          "page": 67,
+          "heading": null,
+          "preview": "Department Heads are to insure t hat job announcements are posted through the closing date"
+        },
+        {
+          "chunk_id": "b2ed9925-2eab-52cb-8379-4708b2dca9e5",
+          "score": 0.7802,
+          "file": "policy.pdf",
+          "page": 67,
+          "heading": null,
+          "preview": "6.1 Adopted 2016  Chapter 6: Personnel Recruitment, Selection and Orientation Section 6-1:"
+        },
+        {
+          "chunk_id": "e23138f0-20f2-5597-8a0c-393d287c37d0",
+          "score": 0.7634,
+          "file": "policy.pdf",
+          "page": 36,
+          "heading": null,
+          "preview": "4.5 Adopted 2016  and the County. Any such programs may be discontinued by the County at a"
+        },
+        {
+          "chunk_id": "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "score": 0.7633,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "5.18 Revised 05-2022  an emergency, such as inclement weather conditions, classified emplo"
+        }
+      ]
+    },
+    {
+      "id": "q037",
+      "category": "paraphrase",
+      "question": "If an employee passes away, what happens to the pay they are owed under this policy?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: In the event of death of the employee, the employee's estate will be p"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "342ca573-8b77-5250-90ab-1cfdc6ec793a",
+          "score": 0.751,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "September 10th. e. Classified employees on annual leave shall be paid their prevailing wag"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7295,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "828af9c0-02d4-5aa7-9b4a-e370145e1da4",
+          "score": 0.7256,
+          "file": "policy.pdf",
+          "page": 32,
+          "heading": null,
+          "preview": "the Board of Supervisors. The County may at any time modify the cost sharing arrangement, "
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7227,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "31563ab2-7fb9-5f4c-b932-388b99347876",
+          "score": 0.7193,
+          "file": "policy.pdf",
+          "page": 105,
+          "heading": null,
+          "preview": "responsibility of the Department Head to forward a list to the Human Resources Department "
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "category": "paraphrase",
+      "question": "What does someone need to do to apply for a County job?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 68: All applicants for employment must complete an application form and pr"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "0e343d3b-f8c9-5a00-bacd-bc5733027242",
+          "score": 0.7189,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "6.2 Adopted 2016  d. Recruitment announcements are advertised in-house for employees only "
+        },
+        {
+          "chunk_id": "9c713452-520d-547f-a37c-b0bb720fe134",
+          "score": 0.7168,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "Sec. 2-2.1, all applicants selected for employment must submit to a criminal records check"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.7145,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "c0b0dd58-7ec4-535f-829d-f95ecd3457a8",
+          "score": 0.7049,
+          "file": "policy.pdf",
+          "page": 70,
+          "heading": null,
+          "preview": "6.4 Adopted 2016  Employees who currently occupy a regular full -time position or regular "
+        },
+        {
+          "chunk_id": "2b466ba5-8473-5b15-9631-c603b1dacdba",
+          "score": 0.6989,
+          "file": "policy.pdf",
+          "page": 14,
+          "heading": null,
+          "preview": "1.4 Adopted 2016  The provisions of this policy are applicable to all classified employees"
+        }
+      ]
+    }
+  ]
+}

@@ -4,3 +4,8 @@ __pycache__
 .env
 .git
 check_qdrant.py
+check_parse.py
+check_chunks.py
+check_embed.py
+
+storage

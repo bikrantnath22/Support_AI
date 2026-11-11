@@ -1,0 +1,126 @@
+import hashlib
+import json
+import uuid
+
+import pytest
+import pytest_asyncio
+from qdrant_client import QdrantClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import NullPool
+
+from app.ai.ingestion.pipeline import ingest_document
+from app.core.config import ROOT_DIR, settings
+from app.evaluation.run_retrieval import run_retrieval_eval
+from app.models.document import Document, DocumentStatus
+from app.models.eval_run import EvalRun, EvalStatus
+from app.models.user import User
+
+DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
+CORPUS = ROOT_DIR / "evaluation" / "corpus"
+MARKDOWN_FILES = ["refund-policy.md", "shipping-policy.md", "account-security.md"]
+
+
+@pytest.fixture(autouse=True)
+def upload_dir(tmp_path, monkeypatch):
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    monkeypatch.setattr(settings, "UPLOAD_DIR", uploads)
+    return uploads
+
+
+@pytest_asyncio.fixture
+async def sync_engine(engine):
+    eng = create_engine(settings.sync_database_url.set(database="supportai_test"), poolclass=NullPool)
+    yield eng
+    eng.dispose()
+
+
+@pytest_asyncio.fixture
+async def session(sync_engine):
+    with Session(sync_engine, expire_on_commit=False) as s:
+        yield s
+
+
+@pytest.fixture
+def qdrant():
+    return QdrantClient(":memory:")
+
+
+def ingest_markdown_corpus(session, qdrant, upload_dir) -> None:
+    user = User(email=f"{uuid.uuid4()}@test.com", hashed_password="x")
+    session.add(user)
+    session.flush()
+    for name in MARKDOWN_FILES:
+        content = (CORPUS / name).read_bytes()
+        doc_id = uuid.uuid4()
+        stored = f"{doc_id}.md"
+        (upload_dir / stored).write_bytes(content)
+        session.add(
+            Document(
+                id=doc_id, uploaded_by=user.id, filename=name, file_type="md",
+                size_bytes=len(content), content_hash=hashlib.sha256(content).hexdigest(),
+                storage_path=stored,
+            )
+        )
+        session.commit()
+        assert ingest_document(session, qdrant, doc_id) == DocumentStatus.ready
+
+
+async def test_run_is_scored_stored_and_reported(session, qdrant, upload_dir, tmp_path):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+    outcome = run_retrieval_eval(
+        session, qdrant, DATASET, "test-run", reports_dir=tmp_path / "reports"
+    )
+
+    session.expire_all()
+    run = session.get(EvalRun, outcome.run.id)
+    assert run.status == EvalStatus.completed
+    assert run.finished_at is not None
+    assert run.name == "test-run"
+    assert run.dataset_name == "kb-v1"
+    assert len(run.dataset_version) == 12
+    assert run.num_cases == 38
+    assert run.config["retriever"] == "vector"
+    assert run.config["embedding_model"] == settings.EMBEDDING_MODEL
+    assert run.config["indexing"][0]["chunk_size"] == 1000
+
+    m = run.metrics
+    assert m["questions_scored"] == 23         # every answerable question about the markdown files
+    assert m["questions_skipped"] == 5         # the five policy.pdf questions: that file is not ingested here
+    assert m["evidences_unreachable"] == 5
+    assert all(0.0 <= value <= 1.0 for value in m["overall"].values())
+    assert m["overall"]["hit@10"] >= 0.95
+    assert all(value is not None for value in m["top1_score_median"].values())
+
+    report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
+    assert report["run_id"] == str(run.id)
+    assert len(report["questions"]) == 23
+    assert {u["file"] for u in report["unreachable"]} == {"policy.pdf"}
+
+
+async def test_failed_run_is_recorded_and_raised(session, qdrant, tmp_path):
+    reports = tmp_path / "reports"
+
+    def broken(question):
+        raise RuntimeError("search is down")
+
+    with pytest.raises(RuntimeError, match="search is down"):
+        run_retrieval_eval(session, qdrant, DATASET, "broken-run", retriever=broken, reports_dir=reports)
+
+    session.expire_all()
+    run = session.execute(select(EvalRun).where(EvalRun.name == "broken-run")).scalar_one()
+    assert run.status == EvalStatus.failed
+    assert "search is down" in run.error_message
+    assert run.finished_at is not None
+    assert not reports.exists()  # a failed run writes no report
+
+
+async def test_run_with_nothing_to_score_fails(session, qdrant, tmp_path):
+    with pytest.raises(RuntimeError, match="No question could be scored"):
+        run_retrieval_eval(session, qdrant, DATASET, "empty-kb", retriever=lambda q: [], reports_dir=tmp_path)
+
+    session.expire_all()
+    run = session.execute(select(EvalRun).where(EvalRun.name == "empty-kb")).scalar_one()
+    assert run.status == EvalStatus.failed
+    assert "ingested" in run.error_message
