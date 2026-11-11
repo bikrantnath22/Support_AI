@@ -1,0 +1,5632 @@
+{
+  "run_id": "e3a5dea1-6878-4f6a-8600-6aed47f86a34",
+  "name": "baseline-vector-v2-clean",
+  "dataset": {
+    "name": "kb-v2",
+    "version": "6214a5015323"
+  },
+  "git_commit": "9f9be778da31ef2e402999bbeccf44de21374670",
+  "config": {
+    "retriever": "vector",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "depth": 10,
+    "git_dirty": false,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 86,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.6744,
+      "hit@3": 0.8372,
+      "hit@5": 0.8837,
+      "hit@10": 0.9535,
+      "recall@5": 0.8488,
+      "recall@10": 0.9302,
+      "mrr@10": 0.7709,
+      "ndcg@10": 0.7978
+    },
+    "by_category": {
+      "detail": {
+        "n": 20,
+        "hit@1": 0.7,
+        "hit@3": 0.95,
+        "hit@5": 0.95,
+        "hit@10": 1.0,
+        "recall@5": 0.95,
+        "recall@10": 1.0,
+        "mrr@10": 0.825,
+        "ndcg@10": 0.869
+      },
+      "direct": {
+        "n": 5,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "distractor": {
+        "n": 21,
+        "hit@1": 0.619,
+        "hit@3": 0.8095,
+        "hit@5": 0.9524,
+        "hit@10": 1.0,
+        "recall@5": 0.9524,
+        "recall@10": 1.0,
+        "mrr@10": 0.7474,
+        "ndcg@10": 0.8088
+      },
+      "multi_evidence": {
+        "n": 11,
+        "hit@1": 0.7273,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.7273,
+        "recall@10": 0.8182,
+        "mrr@10": 0.8485,
+        "ndcg@10": 0.7524
+      },
+      "paraphrase": {
+        "n": 29,
+        "hit@1": 0.6207,
+        "hit@3": 0.6897,
+        "hit@5": 0.7241,
+        "hit@10": 0.8621,
+        "recall@5": 0.7241,
+        "recall@10": 0.8621,
+        "mrr@10": 0.6817,
+        "ndcg@10": 0.7232
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.7679,
+      "abstain": 0.6755,
+      "escalate": 0.6943
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q001",
+      "category": "direct",
+      "question": "What is the refund window for annual plans?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.8386,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "81a00602-f9ef-55ba-a227-a81e2aaa2057",
+          "score": 0.6633,
+          "file": "policy.pdf",
+          "page": 34,
+          "heading": null,
+          "preview": "(7) consecutive calendar days. Section 4-6: Deferred Compensation The County offers a volu"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6535,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "d09bf361-393e-5b80-954a-1d0ddd282e64",
+          "score": 0.6404,
+          "file": "policy.pdf",
+          "page": 130,
+          "heading": null,
+          "preview": "13.24 Revised 08-2021  Section 13-19: Travel and Expense Reimbursement Policy Travel funds"
+        },
+        {
+          "chunk_id": "84136309-be1a-5cb4-8e62-b03967542bb8",
+          "score": 0.6276,
+          "file": "policy.pdf",
+          "page": 35,
+          "heading": null,
+          "preview": "4.4 Adopted 2016  the following plans: a. Premium Conversion (Pre-Tax Premiums) allows emp"
+        }
+      ]
+    },
+    {
+      "id": "q002",
+      "category": "direct",
+      "question": "How long is a password reset link valid?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: A reset link is emailed and stays valid for 30 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.8804,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.6524,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6521,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.6042,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.588,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "category": "direct",
+      "question": "How do I turn on two-factor authentication?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: Two-factor authentication can be turned on under Settings > Security."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.8235,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.5868,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.5607,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "83424165-7494-5106-b542-095edfe605e6",
+          "score": 0.5486,
+          "file": "policy.pdf",
+          "page": 131,
+          "heading": null,
+          "preview": "13.25 Revised 08-2021  that all employees will exercise good judgment and dress appropriat"
+        },
+        {
+          "chunk_id": "04d09387-bc83-5ac2-bb4a-b90836253c12",
+          "score": 0.5456,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "Section 6-9: Employment Eligibility Verification* ........................................"
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "category": "direct",
+      "question": "How long does standard delivery take?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Standard delivery takes 5 to 7 business days."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8668,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7227,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6764,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6733,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6186,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "category": "direct",
+      "question": "Can I cancel my monthly plan at any time?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Monthly plans can be cancelled at any time, but the current month is n"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7542,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "f303d235-2ae4-5b56-b007-4d378fa6a9f3",
+          "score": 0.6209,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "participation in the County’s group health plan, the retiree’s right to coverage is forfei"
+        },
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.606,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.6025,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.5949,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "category": "paraphrase",
+      "question": "I forgot my credentials and cannot sign in",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: Use the Forgot password link on the login page."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6727,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6551,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5809,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.5339,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "score": 0.5249,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "6.8 Adopted 2016  benefits, training, tuition assistance, discipline, termination, layoff,"
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "category": "paraphrase",
+      "question": "My card got declined, what should I do?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: To fix a failed payment, update the card under Billing > Payment metho"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6779,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6453,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6117,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.599,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.5502,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "category": "paraphrase",
+      "question": "How will I know where my order is?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: A tracking number is emailed once the order ships."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.6993,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6303,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6249,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.5296,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.525,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "category": "paraphrase",
+      "question": "My account is blocked after I typed the wrong password too many times",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.7647,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6619,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5502,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.5481,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.5291,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "category": "paraphrase",
+      "question": "Is it possible to stop my subscription in the middle of the month?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Monthly plans can be cancelled at any time, but the current month is n"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6278,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.5798,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "6f7f651b-4a67-510e-82ff-91196d422a04",
+          "score": 0.5784,
+          "file": "policy.pdf",
+          "page": 6,
+          "heading": null,
+          "preview": "Section 13-3: Time and Attendance Records* ............................................. 1"
+        },
+        {
+          "chunk_id": "fe16fba3-4cfe-514f-bf7f-b29382f452fc",
+          "score": 0.5754,
+          "file": "policy.pdf",
+          "page": 3,
+          "heading": null,
+          "preview": "Section 5-5: Discretionary Leave ........................................................."
+        },
+        {
+          "chunk_id": "d5225db4-f933-536f-8e57-ad6eabeb7b6e",
+          "score": 0.5732,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "5.3 Revised 05-2022  than fifteen- minute increments. c. Probationary employees do not ear"
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "category": "detail",
+      "question": "How many days does my account stay active after a payment fails?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: If a payment fails, the customer is notified by email and the account "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.8926,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.7257,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7118,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6832,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6826,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "category": "detail",
+      "question": "How many failed login attempts lock my account?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.8606,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.6959,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6336,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "6f7f651b-4a67-510e-82ff-91196d422a04",
+          "score": 0.5585,
+          "file": "policy.pdf",
+          "page": 6,
+          "heading": null,
+          "preview": "Section 13-3: Time and Attendance Records* ............................................. 1"
+        },
+        {
+          "chunk_id": "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "score": 0.5543,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Two-factor authentication",
+          "preview": "## Two-factor authentication  Two-factor authentication can be turned on under Settings > "
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "category": "detail",
+      "question": "How long can tracking updates take to appear?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Tracking updates can take up to 24 hours to appear."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.8752,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7014,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6659,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6637,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6179,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "category": "detail",
+      "question": "How long do refunds paid by bank transfer take?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds for payments made by bank transfer can take up to 10 business "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.9154,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7533,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6652,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6578,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.6385,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        }
+      ]
+    },
+    {
+      "id": "q015",
+      "category": "detail",
+      "question": "How soon after payment is an order shipped?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Orders are shipped within 2 business days of payment."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8245,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7715,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7058,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6574,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6461,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "category": "distractor",
+      "question": "How long until my refund reaches me?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Approved refunds are returned to the original payment method within 5 "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.8219,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7678,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7089,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.6588,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6582,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        }
+      ]
+    },
+    {
+      "id": "q017",
+      "category": "distractor",
+      "question": "How long does express delivery take?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: Express delivery takes 2 business days."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.8463,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7219,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6675,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6542,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5883,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q018",
+      "category": "distractor",
+      "question": "What happens if my package never arrives?",
+      "n_evidence": 1,
+      "expected": [
+        "shipping-policy.md: If a package has not arrived 14 days after shipping, contact support t"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7528,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.6328,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6155,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.5862,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5526,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "category": "distractor",
+      "question": "How many days do I have to ask for a refund?",
+      "n_evidence": 1,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.8275,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.8141,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7318,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6602,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.6558,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "category": "distractor",
+      "question": "For how long am I locked out of my account?",
+      "n_evidence": 1,
+      "expected": [
+        "account-security.md: After 5 failed login attempts the account is locked for 15 minutes."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.7782,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        },
+        {
+          "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+          "score": 0.721,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Resetting a password",
+          "preview": "# Account Security  ## Resetting a password  Use the Forgot password link on the login pag"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6639,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.6578,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.6362,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "category": "multi_evidence",
+      "question": "How do I get my money back?",
+      "n_evidence": 2,
+      "expected": [
+        "refund-policy.md: Refunds are available within 30 days of purchase for annual plans.",
+        "refund-policy.md: Approved refunds are returned to the original payment method within 5 "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        2,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.7042,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.7,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.6406,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6344,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6225,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "category": "multi_evidence",
+      "question": "If my payment fails, how long do I have and what should I do?",
+      "n_evidence": 2,
+      "expected": [
+        "refund-policy.md: If a payment fails, the customer is notified by email and the account ",
+        "refund-policy.md: To fix a failed payment, update the card under Billing > Payment metho"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "score": 0.8341,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Failed payments",
+          "preview": "## Failed payments  If a payment fails, the customer is notified by email and the account "
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.7018,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.6861,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+          "score": 0.6829,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "How refunds are processed",
+          "preview": "## How refunds are processed  Approved refunds are returned to the original payment method"
+        },
+        {
+          "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "score": 0.6307,
+          "file": "account-security.md",
+          "page": null,
+          "heading": "Locked accounts",
+          "preview": "## Locked accounts  After 5 failed login attempts the account is locked for 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "category": "multi_evidence",
+      "question": "What are my delivery options and how can I track my order?",
+      "n_evidence": 2,
+      "expected": [
+        "shipping-policy.md: Standard delivery takes 5 to 7 business days. Express delivery takes 2",
+        "shipping-policy.md: A tracking number is emailed once the order ships."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        2,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "score": 0.7479,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Tracking",
+          "preview": "## Tracking  A tracking number is emailed once the order ships. Tracking updates can take "
+        },
+        {
+          "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "score": 0.692,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Shipping Policy",
+          "preview": "# Shipping Policy  Orders are shipped within 2 business days of payment. Standard delivery"
+        },
+        {
+          "chunk_id": "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "score": 0.6538,
+          "file": "shipping-policy.md",
+          "page": null,
+          "heading": "Lost packages",
+          "preview": "## Lost packages  If a package has not arrived 14 days after shipping, contact support to "
+        },
+        {
+          "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+          "score": 0.5324,
+          "file": "refund-policy.md",
+          "page": null,
+          "heading": "Refund Policy",
+          "preview": "# Refund Policy  Refunds are available within 30 days of purchase for annual plans. Monthl"
+        },
+        {
+          "chunk_id": "34afe3bf-5e49-5a37-9ef9-d1d3b8e2557a",
+          "score": 0.522,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "transmit the record within the time allowed shall not prejudice the rights of the grievant"
+        }
+      ]
+    },
+    {
+      "id": "q034",
+      "category": "distractor",
+      "question": "Who is eligible for employer-paid short-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 0.768,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.7123,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.7092,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "e16a7e2b-938c-5468-a339-246390f26806",
+          "score": 0.7026,
+          "file": "policy.pdf",
+          "page": 34,
+          "heading": null,
+          "preview": "4.3 Adopted 2016  The County also provides employees with an option to purchase additional"
+        },
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.6965,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        }
+      ]
+    },
+    {
+      "id": "q035",
+      "category": "distractor",
+      "question": "Who is eligible for long-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 0.6999,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.6852,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.6779,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.6695,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "4ef661ca-4f74-56a1-a50f-47f514feb879",
+          "score": 0.6682,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "of full -time, active duty service in the armed forces of the United states or reserve com"
+        }
+      ]
+    },
+    {
+      "id": "q036",
+      "category": "detail",
+      "question": "How long must job announcements to County employees stay posted?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 68: All announcements to County employees are posted for at least five (5)"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "0e343d3b-f8c9-5a00-bacd-bc5733027242",
+          "score": 0.8179,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "6.2 Adopted 2016  d. Recruitment announcements are advertised in-house for employees only "
+        },
+        {
+          "chunk_id": "47b46f98-3706-5503-963a-3e58f981e744",
+          "score": 0.799,
+          "file": "policy.pdf",
+          "page": 67,
+          "heading": null,
+          "preview": "Department Heads are to insure t hat job announcements are posted through the closing date"
+        },
+        {
+          "chunk_id": "b2ed9925-2eab-52cb-8379-4708b2dca9e5",
+          "score": 0.7802,
+          "file": "policy.pdf",
+          "page": 67,
+          "heading": null,
+          "preview": "6.1 Adopted 2016  Chapter 6: Personnel Recruitment, Selection and Orientation Section 6-1:"
+        },
+        {
+          "chunk_id": "e23138f0-20f2-5597-8a0c-393d287c37d0",
+          "score": 0.7634,
+          "file": "policy.pdf",
+          "page": 36,
+          "heading": null,
+          "preview": "4.5 Adopted 2016  and the County. Any such programs may be discontinued by the County at a"
+        },
+        {
+          "chunk_id": "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "score": 0.7633,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "5.18 Revised 05-2022  an emergency, such as inclement weather conditions, classified emplo"
+        }
+      ]
+    },
+    {
+      "id": "q037",
+      "category": "paraphrase",
+      "question": "If an employee passes away, what happens to the pay they are owed under this policy?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 66: In the event of death of the employee, the employee's estate will be p"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "342ca573-8b77-5250-90ab-1cfdc6ec793a",
+          "score": 0.751,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "September 10th. e. Classified employees on annual leave shall be paid their prevailing wag"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7295,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "828af9c0-02d4-5aa7-9b4a-e370145e1da4",
+          "score": 0.7256,
+          "file": "policy.pdf",
+          "page": 32,
+          "heading": null,
+          "preview": "the Board of Supervisors. The County may at any time modify the cost sharing arrangement, "
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7227,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "31563ab2-7fb9-5f4c-b932-388b99347876",
+          "score": 0.7193,
+          "file": "policy.pdf",
+          "page": 105,
+          "heading": null,
+          "preview": "responsibility of the Department Head to forward a list to the Human Resources Department "
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "category": "paraphrase",
+      "question": "What does someone need to do to apply for a County job?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 68: All applicants for employment must complete an application form and pr"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "0e343d3b-f8c9-5a00-bacd-bc5733027242",
+          "score": 0.7189,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "6.2 Adopted 2016  d. Recruitment announcements are advertised in-house for employees only "
+        },
+        {
+          "chunk_id": "9c713452-520d-547f-a37c-b0bb720fe134",
+          "score": 0.7168,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "Sec. 2-2.1, all applicants selected for employment must submit to a criminal records check"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.7145,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "c0b0dd58-7ec4-535f-829d-f95ecd3457a8",
+          "score": 0.7049,
+          "file": "policy.pdf",
+          "page": 70,
+          "heading": null,
+          "preview": "6.4 Adopted 2016  Employees who currently occupy a regular full -time position or regular "
+        },
+        {
+          "chunk_id": "2b466ba5-8473-5b15-9631-c603b1dacdba",
+          "score": 0.6989,
+          "file": "policy.pdf",
+          "page": 14,
+          "heading": null,
+          "preview": "1.4 Adopted 2016  The provisions of this policy are applicable to all classified employees"
+        }
+      ]
+    },
+    {
+      "id": "q039",
+      "category": "paraphrase",
+      "question": "What kind of guidance may be issued for HR matters that do not require Board-level action?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 12: The authority to issue or cause to be issued appropriate policies and "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.14285714285714285,
+        "ndcg@10": 0.3333333333333333
+      },
+      "first_ranks": [
+        7
+      ],
+      "top": [
+        {
+          "chunk_id": "d41f6bf6-8546-5175-b375-0f5a9b5c3df4",
+          "score": 0.6863,
+          "file": "policy.pdf",
+          "page": 88,
+          "heading": null,
+          "preview": "e. Dismissal This measure is used for the most serious violations or when other measures h"
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": 0.6747,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "de11a19d-b6eb-55f7-b4f3-256d128f7e12",
+          "score": 0.6712,
+          "file": "policy.pdf",
+          "page": 87,
+          "heading": null,
+          "preview": "10.3 Adopted 2016  matters. Employees will often be informed and reminded about accepted s"
+        },
+        {
+          "chunk_id": "08c6b228-6943-58db-8057-ab77b7fb8091",
+          "score": 0.6683,
+          "file": "policy.pdf",
+          "page": 89,
+          "heading": null,
+          "preview": "10.5 Adopted 2016  of discipline throughout the County workforce, all disciplinary actions"
+        },
+        {
+          "chunk_id": "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "score": 0.6664,
+          "file": "policy.pdf",
+          "page": 78,
+          "heading": null,
+          "preview": "time and satisfactorily complete the course (completion of course with grade “C” or better"
+        }
+      ]
+    },
+    {
+      "id": "q040",
+      "category": "paraphrase",
+      "question": "Who may designate additional positions as unclassified?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 13: Such other positions as may be designated by the County Administrator."
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "c5d006da-60f1-5b20-add7-b989e72ce252",
+          "score": 0.724,
+          "file": "policy.pdf",
+          "page": 13,
+          "heading": null,
+          "preview": "1.3 Adopted 2016  provided such procedures or rules do not conflict with either the polici"
+        },
+        {
+          "chunk_id": "2b466ba5-8473-5b15-9631-c603b1dacdba",
+          "score": 0.7115,
+          "file": "policy.pdf",
+          "page": 14,
+          "heading": null,
+          "preview": "1.4 Adopted 2016  The provisions of this policy are applicable to all classified employees"
+        },
+        {
+          "chunk_id": "eed1ca30-a676-5fe0-ad3e-d04bb2f40b51",
+          "score": 0.7084,
+          "file": "policy.pdf",
+          "page": 18,
+          "heading": null,
+          "preview": "2.2 Adopted 2016  Classification is the entire process of assigning and reassigning indivi"
+        },
+        {
+          "chunk_id": "1bf84e68-8c06-5c25-9ccb-264c31c06e6a",
+          "score": 0.7071,
+          "file": "policy.pdf",
+          "page": 19,
+          "heading": null,
+          "preview": "2.3 Adopted 2016  No person shall be appointed, promoted, demoted, transferred, or paid in"
+        },
+        {
+          "chunk_id": "1f17ebce-6da8-5a5c-b732-dcb753c603c1",
+          "score": 0.6959,
+          "file": "policy.pdf",
+          "page": 19,
+          "heading": null,
+          "preview": "Section 2- 5: Position Allocation List The Director of Human Resources shall maintain the "
+        }
+      ]
+    },
+    {
+      "id": "q041",
+      "category": "paraphrase",
+      "question": "Do people outside the classified workforce still fall under this manual?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 14: Unclassified employees are not governed by these policies (except as p"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "2b466ba5-8473-5b15-9631-c603b1dacdba",
+          "score": 0.6923,
+          "file": "policy.pdf",
+          "page": 14,
+          "heading": null,
+          "preview": "1.4 Adopted 2016  The provisions of this policy are applicable to all classified employees"
+        },
+        {
+          "chunk_id": "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "score": 0.6836,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "6.8 Adopted 2016  benefits, training, tuition assistance, discipline, termination, layoff,"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.6753,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.6698,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "83424165-7494-5106-b542-095edfe605e6",
+          "score": 0.6646,
+          "file": "policy.pdf",
+          "page": 131,
+          "heading": null,
+          "preview": "13.25 Revised 08-2021  that all employees will exercise good judgment and dress appropriat"
+        }
+      ]
+    },
+    {
+      "id": "q042",
+      "category": "paraphrase",
+      "question": "Where should employees be able to find a current version of the rules?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 15: A current information copy of these policies shall be available in eac"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.1111111111111111,
+        "ndcg@10": 0.3010299956639812
+      },
+      "first_ranks": [
+        9
+      ],
+      "top": [
+        {
+          "chunk_id": "85850798-6f21-5bf8-98ad-de42031980f9",
+          "score": 0.7014,
+          "file": "policy.pdf",
+          "page": 16,
+          "heading": null,
+          "preview": "1.6 Adopted 2016  be respon sible for informing employees of the contents of these policie"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.696,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "f414d81b-14a8-52f9-b93a-67ba5db0c252",
+          "score": 0.6888,
+          "file": "policy.pdf",
+          "page": 15,
+          "heading": null,
+          "preview": "1.5 Adopted 2016  The following information relative to employees and former employees is "
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": 0.68,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "score": 0.6796,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "2. Information provided by a reliable or credible source 3. Statement(s) made by the emplo"
+        }
+      ]
+    },
+    {
+      "id": "q043",
+      "category": "paraphrase",
+      "question": "What benefits do people in a project or limited-duration role receive unless an exception is made?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 17: Unless designated otherwise at the time of employment, individuals in "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "first_ranks": [
+        6
+      ],
+      "top": [
+        {
+          "chunk_id": "a0d0d18c-e91e-5e30-b26a-6764bae220db",
+          "score": 0.6782,
+          "file": "policy.pdf",
+          "page": 2,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. TABLE OF CONTENTS Genera"
+        },
+        {
+          "chunk_id": "c1c63e31-9e15-5ba6-856f-c27d8471b6c0",
+          "score": 0.6781,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "or reduction in work force; or (iv) job aboli tion, except where such action affects an em"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.6778,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "1b63f286-2ce8-5ac6-9c16-bcca4d8d5cdf",
+          "score": 0.6702,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "11.4 Adopted 2016  to manage the affairs and operations of County government. Accordingly,"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.6604,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        }
+      ]
+    },
+    {
+      "id": "q044",
+      "category": "paraphrase",
+      "question": "What job-related factors influence how a role is classified?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 18: Classification factors include essential job duties and responsibiliti"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "992f2b76-ec2d-5ef7-bc3e-81eec0e5db33",
+          "score": 0.7648,
+          "file": "policy.pdf",
+          "page": 18,
+          "heading": null,
+          "preview": "essential functions. Classification factors include essential job duties and responsibilit"
+        },
+        {
+          "chunk_id": "eed1ca30-a676-5fe0-ad3e-d04bb2f40b51",
+          "score": 0.7537,
+          "file": "policy.pdf",
+          "page": 18,
+          "heading": null,
+          "preview": "2.2 Adopted 2016  Classification is the entire process of assigning and reassigning indivi"
+        },
+        {
+          "chunk_id": "cfb1fa5e-f9f5-5ac3-a761-1ce45e88b2b4",
+          "score": 0.6908,
+          "file": "policy.pdf",
+          "page": 27,
+          "heading": null,
+          "preview": "core of the same essential functions, but at differing skill levels. From one level up to "
+        },
+        {
+          "chunk_id": "2ceb5997-2aed-5427-91d6-87213e8b1216",
+          "score": 0.6657,
+          "file": "policy.pdf",
+          "page": 23,
+          "heading": null,
+          "preview": "whichever is greater. For example, an employee’s current position is grade 12 and they are"
+        },
+        {
+          "chunk_id": "1a6e1479-c4e2-50d5-a965-ab1c5f2b2e07",
+          "score": 0.6608,
+          "file": "policy.pdf",
+          "page": 83,
+          "heading": null,
+          "preview": "for selection and the manner of presentation is required . In all cases, however, recognit"
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "category": "paraphrase",
+      "question": "Who directs a review of a position’s pay classification?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 19: The pay classification of each position shall be reviewed as directed "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "1bf84e68-8c06-5c25-9ccb-264c31c06e6a",
+          "score": 0.7545,
+          "file": "policy.pdf",
+          "page": 19,
+          "heading": null,
+          "preview": "2.3 Adopted 2016  No person shall be appointed, promoted, demoted, transferred, or paid in"
+        },
+        {
+          "chunk_id": "eed1ca30-a676-5fe0-ad3e-d04bb2f40b51",
+          "score": 0.7009,
+          "file": "policy.pdf",
+          "page": 18,
+          "heading": null,
+          "preview": "2.2 Adopted 2016  Classification is the entire process of assigning and reassigning indivi"
+        },
+        {
+          "chunk_id": "2ceb5997-2aed-5427-91d6-87213e8b1216",
+          "score": 0.6936,
+          "file": "policy.pdf",
+          "page": 23,
+          "heading": null,
+          "preview": "whichever is greater. For example, an employee’s current position is grade 12 and they are"
+        },
+        {
+          "chunk_id": "bea2306b-9e93-5a29-8d00-1a2c91d70a02",
+          "score": 0.6879,
+          "file": "policy.pdf",
+          "page": 12,
+          "heading": null,
+          "preview": "1.2 Adopted 2016  classifications and positions, reclassify existing classifications, dele"
+        },
+        {
+          "chunk_id": "464614fb-33bf-54a1-8309-818cc6c06066",
+          "score": 0.6822,
+          "file": "policy.pdf",
+          "page": 81,
+          "heading": null,
+          "preview": "8.2 Adopted 2016  job performance. Section 8-4: Communication With Employee The Department"
+        }
+      ]
+    },
+    {
+      "id": "q046",
+      "category": "detail",
+      "question": "When do approved performance-related pay increases usually take effect?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 22: Pay for performance increases, when approved, shall be effective July "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "first_ranks": [
+        6
+      ],
+      "top": [
+        {
+          "chunk_id": "10746d58-76fa-567e-8d36-01e158ec5b76",
+          "score": 0.7776,
+          "file": "policy.pdf",
+          "page": 27,
+          "heading": null,
+          "preview": "3.8 Revised 06-2024  head, with two levels represented: a. Impact on the continued effecti"
+        },
+        {
+          "chunk_id": "dc155c1c-90b9-5572-a289-d195a9f6214b",
+          "score": 0.7689,
+          "file": "policy.pdf",
+          "page": 22,
+          "heading": null,
+          "preview": "3.3 Revised 06-2024  established performance appraisal document. If a performance increase"
+        },
+        {
+          "chunk_id": "4a70b971-6843-5081-852c-a3352aae20c9",
+          "score": 0.7384,
+          "file": "policy.pdf",
+          "page": 21,
+          "heading": null,
+          "preview": "Administrator Section 3-5: Pay for Performance Increases The County Administrator is respo"
+        },
+        {
+          "chunk_id": "00a4ad99-50b8-5b0a-8567-1000c488d62a",
+          "score": 0.7301,
+          "file": "policy.pdf",
+          "page": 28,
+          "heading": null,
+          "preview": "3.9 Revised 06-2024  The employee’s supervisor may recommend advancement based on the comp"
+        },
+        {
+          "chunk_id": "713bb786-1f46-5c10-ba31-c6c00dfd6c2b",
+          "score": 0.7282,
+          "file": "policy.pdf",
+          "page": 28,
+          "heading": null,
+          "preview": "Section 3-14: Pay Scale Adjustments Periodically, as market conditions warrant, the County"
+        }
+      ]
+    },
+    {
+      "id": "q047",
+      "category": "detail",
+      "question": "What minimum pay premium applies to an acting appointment?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 24: The acting pay shall be no less than 5% above the employee’s current s"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "95b69c76-aa05-59f5-8d6b-caf8b7024ce7",
+          "score": 0.7504,
+          "file": "policy.pdf",
+          "page": 24,
+          "heading": null,
+          "preview": "3.5 Revised 06-2024  targeted salary for the interim position. The acting pay shall be no "
+        },
+        {
+          "chunk_id": "2ceb5997-2aed-5427-91d6-87213e8b1216",
+          "score": 0.7144,
+          "file": "policy.pdf",
+          "page": 23,
+          "heading": null,
+          "preview": "whichever is greater. For example, an employee’s current position is grade 12 and they are"
+        },
+        {
+          "chunk_id": "dc155c1c-90b9-5572-a289-d195a9f6214b",
+          "score": 0.6724,
+          "file": "policy.pdf",
+          "page": 22,
+          "heading": null,
+          "preview": "3.3 Revised 06-2024  established performance appraisal document. If a performance increase"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.6451,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "713bb786-1f46-5c10-ba31-c6c00dfd6c2b",
+          "score": 0.6333,
+          "file": "policy.pdf",
+          "page": 28,
+          "heading": null,
+          "preview": "Section 3-14: Pay Scale Adjustments Periodically, as market conditions warrant, the County"
+        }
+      ]
+    },
+    {
+      "id": "q048",
+      "category": "detail",
+      "question": "How long must an employee have had no performance issues to qualify for an administrative increase?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 26: To be eligible for an administrative increase the employee must be in "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "f29f8342-2cc0-5fcd-830b-e323611c1395",
+          "score": 0.7766,
+          "file": "policy.pdf",
+          "page": 26,
+          "heading": null,
+          "preview": "certification must be directly applicable to the job duties of the employee or provide a t"
+        },
+        {
+          "chunk_id": "4a70b971-6843-5081-852c-a3352aae20c9",
+          "score": 0.771,
+          "file": "policy.pdf",
+          "page": 21,
+          "heading": null,
+          "preview": "Administrator Section 3-5: Pay for Performance Increases The County Administrator is respo"
+        },
+        {
+          "chunk_id": "d678f98b-e08c-5f8f-8572-b417433a8f6a",
+          "score": 0.751,
+          "file": "policy.pdf",
+          "page": 26,
+          "heading": null,
+          "preview": "3.7 Revised 06-2024  Section 3-12: Administrative Increase An administrative increase is a"
+        },
+        {
+          "chunk_id": "dc155c1c-90b9-5572-a289-d195a9f6214b",
+          "score": 0.7385,
+          "file": "policy.pdf",
+          "page": 22,
+          "heading": null,
+          "preview": "3.3 Revised 06-2024  established performance appraisal document. If a performance increase"
+        },
+        {
+          "chunk_id": "10746d58-76fa-567e-8d36-01e158ec5b76",
+          "score": 0.7246,
+          "file": "policy.pdf",
+          "page": 27,
+          "heading": null,
+          "preview": "3.8 Revised 06-2024  head, with two levels represented: a. Impact on the continued effecti"
+        }
+      ]
+    },
+    {
+      "id": "q049",
+      "category": "paraphrase",
+      "question": "Who can set up career paths for staff?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 27: The County Administrator may establish appropriate career ladders conf"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "cfb1fa5e-f9f5-5ac3-a761-1ce45e88b2b4",
+          "score": 0.6788,
+          "file": "policy.pdf",
+          "page": 27,
+          "heading": null,
+          "preview": "core of the same essential functions, but at differing skill levels. From one level up to "
+        },
+        {
+          "chunk_id": "eed1ca30-a676-5fe0-ad3e-d04bb2f40b51",
+          "score": 0.6482,
+          "file": "policy.pdf",
+          "page": 18,
+          "heading": null,
+          "preview": "2.2 Adopted 2016  Classification is the entire process of assigning and reassigning indivi"
+        },
+        {
+          "chunk_id": "c0b0dd58-7ec4-535f-829d-f95ecd3457a8",
+          "score": 0.6419,
+          "file": "policy.pdf",
+          "page": 70,
+          "heading": null,
+          "preview": "6.4 Adopted 2016  Employees who currently occupy a regular full -time position or regular "
+        },
+        {
+          "chunk_id": "00a4ad99-50b8-5b0a-8567-1000c488d62a",
+          "score": 0.6405,
+          "file": "policy.pdf",
+          "page": 28,
+          "heading": null,
+          "preview": "3.9 Revised 06-2024  The employee’s supervisor may recommend advancement based on the comp"
+        },
+        {
+          "chunk_id": "4ef661ca-4f74-56a1-a50f-47f514feb879",
+          "score": 0.6349,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "of full -time, active duty service in the armed forces of the United states or reserve com"
+        }
+      ]
+    },
+    {
+      "id": "q050",
+      "category": "paraphrase",
+      "question": "Who is left out of the equal percentage pay change if their salary is already past the top of their grade?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 28: All employees will receive the same percentage increase with the excep"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "95e36fad-30eb-5cc8-8434-b4482299cbf9",
+          "score": 0.7276,
+          "file": "policy.pdf",
+          "page": 24,
+          "heading": null,
+          "preview": "a. A voluntary demotion from one classified position to a classified position assigned to "
+        },
+        {
+          "chunk_id": "8c91c604-746a-5b68-8981-f943f106c837",
+          "score": 0.7073,
+          "file": "policy.pdf",
+          "page": 23,
+          "heading": null,
+          "preview": "3.4 Revised 06-2024  b. If an employee is changed from one classification to a classificat"
+        },
+        {
+          "chunk_id": "10746d58-76fa-567e-8d36-01e158ec5b76",
+          "score": 0.7041,
+          "file": "policy.pdf",
+          "page": 27,
+          "heading": null,
+          "preview": "3.8 Revised 06-2024  head, with two levels represented: a. Impact on the continued effecti"
+        },
+        {
+          "chunk_id": "713bb786-1f46-5c10-ba31-c6c00dfd6c2b",
+          "score": 0.6955,
+          "file": "policy.pdf",
+          "page": 28,
+          "heading": null,
+          "preview": "Section 3-14: Pay Scale Adjustments Periodically, as market conditions warrant, the County"
+        },
+        {
+          "chunk_id": "025b211d-8dd9-5abc-8450-15adb23e5439",
+          "score": 0.6921,
+          "file": "policy.pdf",
+          "page": 25,
+          "heading": null,
+          "preview": "3.6 Revised 06-2024  County’s targeted salary for the position, and an employee’s years of"
+        }
+      ]
+    },
+    {
+      "id": "q051",
+      "category": "detail",
+      "question": "What is the maximum number of holiday-pay hours an eligible employee can receive for a day off?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 29: With the exception of work -as-required employees, employees who do no"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "score": 0.7758,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "the holiday and the first scheduled work day after the holiday; or 2. Is on approved, sick"
+        },
+        {
+          "chunk_id": "65e80d6a-1f45-5901-8485-958685bd6a81",
+          "score": 0.7503,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "3.10 Revised 06-2024  with the standards of the Fair Labor Standards Act (FLSA). Positions"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7332,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "c3ae9120-327a-5387-8ba5-36befbc49656",
+          "score": 0.7323,
+          "file": "policy.pdf",
+          "page": 38,
+          "heading": null,
+          "preview": "5.2 Revised 05-2022  The annual leave accrual schedule is as follows: FULL-TIME ANNUAL LEA"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7309,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        }
+      ]
+    },
+    {
+      "id": "q052",
+      "category": "detail",
+      "question": "What is the minimum pay for a non-exempt employee required to return to the work site at least an hour after their shift ends?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 30: Non-exempt employees required to return to a work site, at least one h"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7699,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "score": 0.7224,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "5.18 Revised 05-2022  an emergency, such as inclement weather conditions, classified emplo"
+        },
+        {
+          "chunk_id": "d8ed9dc7-779f-55fe-aa2b-b10e6de6892e",
+          "score": 0.7078,
+          "file": "policy.pdf",
+          "page": 31,
+          "heading": null,
+          "preview": "3.12 Revised 06-2024  a minimum of two (2) hours of overtime for hours worked during such "
+        },
+        {
+          "chunk_id": "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "score": 0.7009,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "the holiday and the first scheduled work day after the holiday; or 2. Is on approved, sick"
+        },
+        {
+          "chunk_id": "eb7344ed-1e30-5e90-8eb2-68be9168d729",
+          "score": 0.6856,
+          "file": "policy.pdf",
+          "page": 47,
+          "heading": null,
+          "preview": "requirements of the position. 1. Unlike non-exempt employees, the work week of an exempt e"
+        }
+      ]
+    },
+    {
+      "id": "q053",
+      "category": "paraphrase",
+      "question": "How often may the County conduct a comprehensive review of employee compensation?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 31: Periodically, the County Administrator may cause to be made a comprehe"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "d8ed9dc7-779f-55fe-aa2b-b10e6de6892e",
+          "score": 0.7552,
+          "file": "policy.pdf",
+          "page": 31,
+          "heading": null,
+          "preview": "3.12 Revised 06-2024  a minimum of two (2) hours of overtime for hours worked during such "
+        },
+        {
+          "chunk_id": "120cb1e1-c37b-5476-83fe-2fc487445a7c",
+          "score": 0.7128,
+          "file": "policy.pdf",
+          "page": 53,
+          "heading": null,
+          "preview": "regular weekly gross wages. In no case shall a deputy sheriff use such accrued leave so as"
+        },
+        {
+          "chunk_id": "4a70b971-6843-5081-852c-a3352aae20c9",
+          "score": 0.7099,
+          "file": "policy.pdf",
+          "page": 21,
+          "heading": null,
+          "preview": "Administrator Section 3-5: Pay for Performance Increases The County Administrator is respo"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7078,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "9ccfd390-de85-52f0-af1a-cfa1ffb4c8da",
+          "score": 0.706,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "3.11 Revised 06-2024  Standard Act); however, department directors have the discretion to "
+        }
+      ]
+    },
+    {
+      "id": "q054",
+      "category": "paraphrase",
+      "question": "What retirement program does the County fund alongside Social Security?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 32: The County provides and funds through an agreement with the Virginia R"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "98a04875-725d-5c00-9722-59911de43b17",
+          "score": 0.6998,
+          "file": "policy.pdf",
+          "page": 32,
+          "heading": null,
+          "preview": "4.1 Adopted 2016  Chapter 4: Benefits Section 4-1: General Benefits are a privilege of emp"
+        },
+        {
+          "chunk_id": "81a00602-f9ef-55ba-a227-a81e2aaa2057",
+          "score": 0.6723,
+          "file": "policy.pdf",
+          "page": 34,
+          "heading": null,
+          "preview": "(7) consecutive calendar days. Section 4-6: Deferred Compensation The County offers a volu"
+        },
+        {
+          "chunk_id": "f303d235-2ae4-5b56-b007-4d378fa6a9f3",
+          "score": 0.6666,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "participation in the County’s group health plan, the retiree’s right to coverage is forfei"
+        },
+        {
+          "chunk_id": "83424165-7494-5106-b542-095edfe605e6",
+          "score": 0.6587,
+          "file": "policy.pdf",
+          "page": 131,
+          "heading": null,
+          "preview": "13.25 Revised 08-2021  that all employees will exercise good judgment and dress appropriat"
+        },
+        {
+          "chunk_id": "b3d5afc4-d00c-5e30-82fc-914696c080bb",
+          "score": 0.6562,
+          "file": "policy.pdf",
+          "page": 102,
+          "heading": null,
+          "preview": "actual date set. Department Heads shall transmit all resignations to the Human Resources D"
+        }
+      ]
+    },
+    {
+      "id": "q055",
+      "category": "detail",
+      "question": "What minimum service length and age let a retiree elect to continue County health coverage?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 33: Retirees with 15 or more years of continuous service , or 20 years of "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.7932,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "f303d235-2ae4-5b56-b007-4d378fa6a9f3",
+          "score": 0.7157,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "participation in the County’s group health plan, the retiree’s right to coverage is forfei"
+        },
+        {
+          "chunk_id": "4e1fa1dd-4d19-583d-ad67-6f7d2b755013",
+          "score": 0.7105,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "Administrator or his/her designee. County employees less than eighteen years of age are st"
+        },
+        {
+          "chunk_id": "8f88fe0a-b110-51ec-adef-111ca5bf8569",
+          "score": 0.6858,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "5.24 Revised 05-2022  on a reasonable basis. h. While on a qualifying leave, the County mu"
+        },
+        {
+          "chunk_id": "e23138f0-20f2-5597-8a0c-393d287c37d0",
+          "score": 0.6797,
+          "file": "policy.pdf",
+          "page": 36,
+          "heading": null,
+          "preview": "4.5 Adopted 2016  and the County. Any such programs may be discontinued by the County at a"
+        }
+      ]
+    },
+    {
+      "id": "q056",
+      "category": "distractor",
+      "question": "Which employees qualify for annual leave?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 37: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "8562009e-3e13-5148-aa42-9bfa24218d6b",
+          "score": 0.7452,
+          "file": "policy.pdf",
+          "page": 38,
+          "heading": null,
+          "preview": "4  96  5  120  6  144  49 through 108  5  120  6.5  156  8  192  109 through 168  6  144  "
+        },
+        {
+          "chunk_id": "342ca573-8b77-5250-90ab-1cfdc6ec793a",
+          "score": 0.7384,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "September 10th. e. Classified employees on annual leave shall be paid their prevailing wag"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7372,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "14b45812-e457-5173-a5a5-1a620faaa205",
+          "score": 0.7149,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "children, including foster children, legal wards, and children placed with an employee for"
+        },
+        {
+          "chunk_id": "8f762882-9893-5848-9cae-07f6a5f344b6",
+          "score": 0.711,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "5.1 Revised 05-2022  Chapter 5: Leave Section 5-1: General Provisions The County provides "
+        }
+      ]
+    },
+    {
+      "id": "q057",
+      "category": "paraphrase",
+      "question": "Do employees still in probation accrue annual leave, and are they paid for it if they leave during probation?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 39: Probationary employees do not earn or accrue annual leave and are not "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "d5225db4-f933-536f-8e57-ad6eabeb7b6e",
+          "score": 0.7978,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "5.3 Revised 05-2022  than fifteen- minute increments. c. Probationary employees do not ear"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7594,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "342ca573-8b77-5250-90ab-1cfdc6ec793a",
+          "score": 0.7433,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "September 10th. e. Classified employees on annual leave shall be paid their prevailing wag"
+        },
+        {
+          "chunk_id": "5a9616b0-5b39-544a-8598-e0f86481f3f7",
+          "score": 0.7371,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "weaknesses with the employee; b. Whether the employee is performing satisfactory work; c. "
+        },
+        {
+          "chunk_id": "a002f6d9-848f-5366-8ab5-b492fab7a4a2",
+          "score": 0.7335,
+          "file": "policy.pdf",
+          "page": 51,
+          "heading": null,
+          "preview": "5.15 Revised 05-2022  Human Resources) of military service. The notice may be verbal or wr"
+        }
+      ]
+    },
+    {
+      "id": "q058",
+      "category": "paraphrase",
+      "question": "If someone moves from part-time to full-time, how does their earlier service affect leave accrual?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 40: Should a regular part-time position be made a regular full-time positi"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "efb85ec3-04a3-5bec-9286-ab4effeaca74",
+          "score": 0.7584,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "5.4 Revised 05-2022  the employee's estate will be paid any amount due under this policy. "
+        },
+        {
+          "chunk_id": "4ae9af6e-a081-54f6-90d7-7ecc994c4203",
+          "score": 0.7531,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "employee to receive additional compensation through the use of PTO leave, but to insure th"
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.7432,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7426,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7397,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        }
+      ]
+    },
+    {
+      "id": "q059",
+      "category": "paraphrase",
+      "question": "If an employee has been absent for an extended period and the County decides to fill the vacancy, what happens to the employee?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 42: If the County Administrator determines that the vacancy will be filled"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "1a212f2b-bb42-50f1-8fde-42665680b9ca",
+          "score": 0.7696,
+          "file": "policy.pdf",
+          "page": 42,
+          "heading": null,
+          "preview": "5.6 Revised 05-2022  the operational needs of the County require that the vacancy caused b"
+        },
+        {
+          "chunk_id": "7e612dab-0048-548e-955a-a00228fc0f6b",
+          "score": 0.7575,
+          "file": "policy.pdf",
+          "page": 25,
+          "heading": null,
+          "preview": "resigned in good standing is eligible for reinstatement. Approval of requests for reinstat"
+        },
+        {
+          "chunk_id": "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "score": 0.7542,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "5.18 Revised 05-2022  an emergency, such as inclement weather conditions, classified emplo"
+        },
+        {
+          "chunk_id": "5a9616b0-5b39-544a-8598-e0f86481f3f7",
+          "score": 0.7506,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "weaknesses with the employee; b. Whether the employee is performing satisfactory work; c. "
+        },
+        {
+          "chunk_id": "607ecf3f-f8b4-5d9a-a963-1018a907689f",
+          "score": 0.7472,
+          "file": "policy.pdf",
+          "page": 23,
+          "heading": null,
+          "preview": "is on leave for an extended period of time. The salary of the acting appointee will be det"
+        }
+      ]
+    },
+    {
+      "id": "q060",
+      "category": "detail",
+      "question": "For a Sick Leave Bank claim, when does the five-week waiting period begin?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 44: This waiting period will begin on the first day the member is absent f"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.7766,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        },
+        {
+          "chunk_id": "a350e9d9-70c6-5411-88d7-01368ca8e133",
+          "score": 0.7497,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "of the same illness or disability within the same twelve (12) month period. 2. The member "
+        },
+        {
+          "chunk_id": "e0c6121e-fbe5-5a7c-b174-2c02d59166c8",
+          "score": 0.7478,
+          "file": "policy.pdf",
+          "page": 41,
+          "heading": null,
+          "preview": "or as soon thereafter as is practical. After three consecutive workdays of absence by an e"
+        },
+        {
+          "chunk_id": "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "score": 0.744,
+          "file": "policy.pdf",
+          "page": 41,
+          "heading": null,
+          "preview": "5.5 Revised 05-2022  as it is not earned until the end of the month. Sick leave, if not ex"
+        },
+        {
+          "chunk_id": "1a212f2b-bb42-50f1-8fde-42665680b9ca",
+          "score": 0.7431,
+          "file": "policy.pdf",
+          "page": 42,
+          "heading": null,
+          "preview": "5.6 Revised 05-2022  the operational needs of the County require that the vacancy caused b"
+        }
+      ]
+    },
+    {
+      "id": "q061",
+      "category": "paraphrase",
+      "question": "Which County roles oversee the shared illness leave fund?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 45: The Sick Leave Bank will be administered by the Human Resources Depart"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "1a212f2b-bb42-50f1-8fde-42665680b9ca",
+          "score": 0.737,
+          "file": "policy.pdf",
+          "page": 42,
+          "heading": null,
+          "preview": "5.6 Revised 05-2022  the operational needs of the County require that the vacancy caused b"
+        },
+        {
+          "chunk_id": "a0d111cc-2fa4-5118-b016-18a1bb579045",
+          "score": 0.7302,
+          "file": "policy.pdf",
+          "page": 45,
+          "heading": null,
+          "preview": "5.9 Revised 05-2022  that the member is totally unable to work as a result of the illness "
+        },
+        {
+          "chunk_id": "8f762882-9893-5848-9cae-07f6a5f344b6",
+          "score": 0.7145,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "5.1 Revised 05-2022  Chapter 5: Leave Section 5-1: General Provisions The County provides "
+        },
+        {
+          "chunk_id": "e1f57cad-8384-5190-aee3-f8c8473c8ac5",
+          "score": 0.7109,
+          "file": "policy.pdf",
+          "page": 46,
+          "heading": null,
+          "preview": "Administrator. g. Termination or Modification of the Sick Leave Bank 1. The County reserve"
+        },
+        {
+          "chunk_id": "17eb24f5-9bc5-5ec5-857e-c812be7f2f2e",
+          "score": 0.7063,
+          "file": "policy.pdf",
+          "page": 45,
+          "heading": null,
+          "preview": "3. The Human Resources Department shall: a) Maintain records of all participating members’"
+        }
+      ]
+    },
+    {
+      "id": "q062",
+      "category": "paraphrase",
+      "question": "How are contributions and benefit payments adjusted for regular part-time employees?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 46: The contribution of regular part- time employees will be in partial da"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.7553,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.7423,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7362,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "4ae9af6e-a081-54f6-90d7-7ecc994c4203",
+          "score": 0.7344,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "employee to receive additional compensation through the use of PTO leave, but to insure th"
+        },
+        {
+          "chunk_id": "342ca573-8b77-5250-90ab-1cfdc6ec793a",
+          "score": 0.7305,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "September 10th. e. Classified employees on annual leave shall be paid their prevailing wag"
+        }
+      ]
+    },
+    {
+      "id": "q063",
+      "category": "paraphrase",
+      "question": "Does leave for exempt roles build up over time?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 47: Discretionary leave for employees exempt from the FLSA overtime provis"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.1,
+        "ndcg@10": 0.2890648263178879
+      },
+      "first_ranks": [
+        10
+      ],
+      "top": [
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.7373,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "e58b025c-effe-5313-8882-85d2da92785b",
+          "score": 0.7367,
+          "file": "policy.pdf",
+          "page": 48,
+          "heading": null,
+          "preview": "5.12 Revised 05-2022  hour for extended hours of work. 3. Discretionary leave for exempt e"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.7202,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        },
+        {
+          "chunk_id": "9ccfd390-de85-52f0-af1a-cfa1ffb4c8da",
+          "score": 0.7184,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "3.11 Revised 06-2024  Standard Act); however, department directors have the discretion to "
+        },
+        {
+          "chunk_id": "eb7344ed-1e30-5e90-8eb2-68be9168d729",
+          "score": 0.7156,
+          "file": "policy.pdf",
+          "page": 47,
+          "heading": null,
+          "preview": "requirements of the position. 1. Unlike non-exempt employees, the work week of an exempt e"
+        }
+      ]
+    },
+    {
+      "id": "q064",
+      "category": "paraphrase",
+      "question": "What must be used up before the County grants unpaid leave?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 48: Leave without pay is granted only when all annual leave or PTO leave h"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "10156eca-3fb6-5698-91d3-121d116bf133",
+          "score": 0.7775,
+          "file": "policy.pdf",
+          "page": 48,
+          "heading": null,
+          "preview": "information regarding this type of leave without pay status. For reasons other than those "
+        },
+        {
+          "chunk_id": "8f762882-9893-5848-9cae-07f6a5f344b6",
+          "score": 0.762,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "5.1 Revised 05-2022  Chapter 5: Leave Section 5-1: General Provisions The County provides "
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.761,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.7535,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        },
+        {
+          "chunk_id": "4c51cfe8-d3c6-5623-8a58-738c6472b12b",
+          "score": 0.7464,
+          "file": "policy.pdf",
+          "page": 35,
+          "heading": null,
+          "preview": "their spouse) can work or actively seek work. Section 4-8: Unemployment Benefits The Count"
+        }
+      ]
+    },
+    {
+      "id": "q065",
+      "category": "distractor",
+      "question": "What documentation must an employee provide before starting required military training or active duty?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 50: Employees are required to provide documentation of orders for required"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "567a256c-3ff5-506e-9bc3-9c7dcfc68e8c",
+          "score": 0.712,
+          "file": "policy.pdf",
+          "page": 50,
+          "heading": null,
+          "preview": "entitled to a leave of absence from their respective duties, without loss of seniority, ac"
+        },
+        {
+          "chunk_id": "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "score": 0.703,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "6.8 Adopted 2016  benefits, training, tuition assistance, discipline, termination, layoff,"
+        },
+        {
+          "chunk_id": "889556a7-f7d2-5863-92dd-9921748a7690",
+          "score": 0.7001,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "7.1 Revised 10-2022  Chapter 7: Employee Training and Development Section 7-1: Employee Tr"
+        },
+        {
+          "chunk_id": "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "score": 0.6942,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "mutual areas of interest. Section 7-2: Rules for County Funding The following policies det"
+        },
+        {
+          "chunk_id": "059c3632-9448-53f0-9605-975dbc8efbd6",
+          "score": 0.6911,
+          "file": "policy.pdf",
+          "page": 72,
+          "heading": null,
+          "preview": "Section 6-7: Physical Requirements Applicants for employment are given a physical examinat"
+        }
+      ]
+    },
+    {
+      "id": "q066",
+      "category": "distractor",
+      "question": "When is advance notice of military service not required?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 51: Advance notice is not required if the giving of notice is precluded by"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "567a256c-3ff5-506e-9bc3-9c7dcfc68e8c",
+          "score": 0.7108,
+          "file": "policy.pdf",
+          "page": 50,
+          "heading": null,
+          "preview": "entitled to a leave of absence from their respective duties, without loss of seniority, ac"
+        },
+        {
+          "chunk_id": "a002f6d9-848f-5366-8ab5-b492fab7a4a2",
+          "score": 0.6975,
+          "file": "policy.pdf",
+          "page": 51,
+          "heading": null,
+          "preview": "5.15 Revised 05-2022  Human Resources) of military service. The notice may be verbal or wr"
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.6714,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "e633972e-11fc-59fc-9ce8-5d88ec2ef434",
+          "score": 0.6713,
+          "file": "policy.pdf",
+          "page": 84,
+          "heading": null,
+          "preview": "9.2 Adopted 2016  for each five years of continuous service. Continuous service is defined"
+        },
+        {
+          "chunk_id": "569b53c4-668d-58a3-b806-519732329b85",
+          "score": 0.6707,
+          "file": "policy.pdf",
+          "page": 59,
+          "heading": null,
+          "preview": "5.23 Revised 05-2022  disruption of County operations. When the need for leave is unforese"
+        }
+      ]
+    },
+    {
+      "id": "q067",
+      "category": "multi_evidence",
+      "question": "If a work-related injury qualifies for workers’ compensation, how does that leave relate to FMLA, and where can employees get more detail about their rights?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 52: Workers compensation leave runs concurrently with Family and Medical L",
+        "policy.pdf page 56: This policy is intended to summarize the Act and is not intended to ch"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "first_ranks": [
+        1,
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "acc4c75b-1b2d-54c3-8642-3b1b7a8b3d24",
+          "score": 0.7196,
+          "file": "policy.pdf",
+          "page": 52,
+          "heading": null,
+          "preview": "5.16 Revised 05-2022  workday. An employee who is summoned and appears for jury duty for f"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.714,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.713,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        },
+        {
+          "chunk_id": "822df4ea-df67-5ef9-9ad6-a5d4427c916f",
+          "score": 0.6884,
+          "file": "policy.pdf",
+          "page": 124,
+          "heading": null,
+          "preview": "Section 13-9.2: Safety Policy It is the policy of the County to maintain a work place that"
+        },
+        {
+          "chunk_id": "bf6cf479-40d5-5a40-962e-48030b792ebb",
+          "score": 0.6876,
+          "file": "policy.pdf",
+          "page": 52,
+          "heading": null,
+          "preview": "compensation leave runs concurrently with Family and Medical Leave. (See section 5- 14) Em"
+        }
+      ]
+    },
+    {
+      "id": "q068",
+      "category": "detail",
+      "question": "What is the maximum share of weekly gross wages a deputy sheriff may receive through accrued leave?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 53: In no case shall a deputy sheriff use such accrued leave so as to rece"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "b0681342-331f-54c7-9505-8d3d8e87d388",
+          "score": 0.8411,
+          "file": "policy.pdf",
+          "page": 53,
+          "heading": null,
+          "preview": "5.17 Revised 05-2022  Workers Compensation Commission. In instances where the maximum comp"
+        },
+        {
+          "chunk_id": "120cb1e1-c37b-5476-83fe-2fc487445a7c",
+          "score": 0.761,
+          "file": "policy.pdf",
+          "page": 53,
+          "heading": null,
+          "preview": "regular weekly gross wages. In no case shall a deputy sheriff use such accrued leave so as"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7158,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.6966,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "score": 0.6948,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "the holiday and the first scheduled work day after the holiday; or 2. Is on approved, sick"
+        }
+      ]
+    },
+    {
+      "id": "q069",
+      "category": "detail",
+      "question": "During what hours may eligible Fire and Rescue employees answer calls while on paid leave?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 54: Employees who are members of the Gloucester or Abingdon Volunteer Fire"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "745ae0b2-e355-50e1-b355-90dc84cbc6cf",
+          "score": 0.7934,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "in any other approved leave status (i.e., annual, sick, PTO, military etc.) will remain in"
+        },
+        {
+          "chunk_id": "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "score": 0.7338,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "5.18 Revised 05-2022  an emergency, such as inclement weather conditions, classified emplo"
+        },
+        {
+          "chunk_id": "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "score": 0.72,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "the holiday and the first scheduled work day after the holiday; or 2. Is on approved, sick"
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": 0.6977,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "9ef57bd0-a183-5b3d-9151-3b8a9a69f4cf",
+          "score": 0.6976,
+          "file": "policy.pdf",
+          "page": 108,
+          "heading": null,
+          "preview": "13.2 Revised 08-2021  posting and accounting of hours worked, leave balances, etc. Section"
+        }
+      ]
+    },
+    {
+      "id": "q070",
+      "category": "paraphrase",
+      "question": "When two medical professionals disagree, whom can the County seek to make the final determination?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 59: If the two health care providers disagree, the County may require the "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "e26a5473-dd52-5998-9a60-22a429ed3445",
+          "score": 0.6878,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "11.5 Adopted 2016  Section 11-6: Determination of Grievability Decisions regarding whether"
+        },
+        {
+          "chunk_id": "3d04619d-c4b2-51c2-9758-9b6e21c59a37",
+          "score": 0.6789,
+          "file": "policy.pdf",
+          "page": 59,
+          "heading": null,
+          "preview": "the Act. Employees will be notified when a certification is required, and forms will be pr"
+        },
+        {
+          "chunk_id": "f874c068-6fdf-5a3d-a656-48b320618cfc",
+          "score": 0.6744,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "ruling shall be sent to the grievant. Decisions concerning grievability may be appealed by"
+        },
+        {
+          "chunk_id": "f95b3b46-60b4-5776-be8b-6027ac3014e1",
+          "score": 0.6734,
+          "file": "policy.pdf",
+          "page": 125,
+          "heading": null,
+          "preview": "35.107(b), and is intended to provide for prompt and equitable resolution of complaints al"
+        },
+        {
+          "chunk_id": "53cab54e-9fb0-5b0a-a09e-898729b5c78f",
+          "score": 0.6703,
+          "file": "policy.pdf",
+          "page": 98,
+          "heading": null,
+          "preview": "proofs to offer or witnesses to be heard. Upon receiving negative replies, the chairman sh"
+        }
+      ]
+    },
+    {
+      "id": "q071",
+      "category": "paraphrase",
+      "question": "If someone does not return after qualifying leave, what can the County do about the health premium it paid?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 60: If the employee fails to return from leave, the County may elect to re"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "8f88fe0a-b110-51ec-adef-111ca5bf8569",
+          "score": 0.8343,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "5.24 Revised 05-2022  on a reasonable basis. h. While on a qualifying leave, the County mu"
+        },
+        {
+          "chunk_id": "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "score": 0.7732,
+          "file": "policy.pdf",
+          "page": 33,
+          "heading": null,
+          "preview": "4.2 Adopted 2016  Consolidated Omnibus Budget Reconciliation Act (COBRA). Qualified indivi"
+        },
+        {
+          "chunk_id": "3d04619d-c4b2-51c2-9758-9b6e21c59a37",
+          "score": 0.7514,
+          "file": "policy.pdf",
+          "page": 59,
+          "heading": null,
+          "preview": "the Act. Employees will be notified when a certification is required, and forms will be pr"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7459,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "84136309-be1a-5cb4-8e62-b03967542bb8",
+          "score": 0.7413,
+          "file": "policy.pdf",
+          "page": 35,
+          "heading": null,
+          "preview": "4.4 Adopted 2016  the following plans: a. Premium Conversion (Pre-Tax Premiums) allows emp"
+        }
+      ]
+    },
+    {
+      "id": "q072",
+      "category": "multi_evidence",
+      "question": "If someone leaves after at least six months, what happens to their annual-leave payout and any annual or sick leave above the cap on their paid-time-off balance?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 62: Employees who leave County employment after six (6) or more months of ",
+        "policy.pdf page 63: Accumulated annual and sick leave exceeding the employee’s PTO accrual"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "first_ranks": [
+        1,
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.8039,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "8ff4a87a-bde2-53ac-be69-9a482845f683",
+          "score": 0.7672,
+          "file": "policy.pdf",
+          "page": 61,
+          "heading": null,
+          "preview": "5.25 Revised 05-2022  Section 5-15: Leave Accruals Paid at Separation Employees are paid f"
+        },
+        {
+          "chunk_id": "58c5c777-034a-5681-b343-6d76743ac401",
+          "score": 0.7642,
+          "file": "policy.pdf",
+          "page": 61,
+          "heading": null,
+          "preview": "service between one hundred eighty-one (181) and two hundred forty (240) months, accumulat"
+        },
+        {
+          "chunk_id": "55e300b8-1266-5c8e-81d7-a8d635c9075a",
+          "score": 0.7588,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "5.26 Revised 05-2022  as service rendered in a leave earning position as of June 30, 2004,"
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.756,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        }
+      ]
+    },
+    {
+      "id": "q073",
+      "category": "detail",
+      "question": "Do full-time employees keep earning PTO while on short- or long-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 64: Full-time employees do not earn PTO leave while on short-term or long-"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "6be980ab-d609-5ca3-bb91-71beac25cab7",
+          "score": 0.8121,
+          "file": "policy.pdf",
+          "page": 64,
+          "heading": null,
+          "preview": "while on short-term or long-term disability. PTO leave may not be taken in less than fifte"
+        },
+        {
+          "chunk_id": "6687b1f3-c2ef-502f-9352-644f6dd6612e",
+          "score": 0.8025,
+          "file": "policy.pdf",
+          "page": 64,
+          "heading": null,
+          "preview": "5.28 Revised 05-2022  PART-TIME PTO LEAVE SCHEDULE Months of Service 20 Hr/Wk Employee 24 "
+        },
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 0.7563,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "4ae9af6e-a081-54f6-90d7-7ecc994c4203",
+          "score": 0.7459,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "employee to receive additional compensation through the use of PTO leave, but to insure th"
+        },
+        {
+          "chunk_id": "ddb9125e-98e4-5c7c-9a07-3c12bb13d1a8",
+          "score": 0.7392,
+          "file": "policy.pdf",
+          "page": 63,
+          "heading": null,
+          "preview": "5.27 Revised 05-2022  of accrued PTO leave up to 80 hours. Section 5-16: Paid Time Off (PT"
+        }
+      ]
+    },
+    {
+      "id": "q074",
+      "category": "paraphrase",
+      "question": "What background and work-history details may be requested from job candidates?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 68: The application forms shall solicit information relative to training, "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.731,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.6987,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "f414d81b-14a8-52f9-b93a-67ba5db0c252",
+          "score": 0.6942,
+          "file": "policy.pdf",
+          "page": 15,
+          "heading": null,
+          "preview": "1.5 Adopted 2016  The following information relative to employees and former employees is "
+        },
+        {
+          "chunk_id": "e8492441-149e-5b19-a74f-1b64b7700a90",
+          "score": 0.6884,
+          "file": "policy.pdf",
+          "page": 128,
+          "heading": null,
+          "preview": "son, daughter, aunt, uncle, grandparent, grandchild, or any of these as a relationship in-"
+        },
+        {
+          "chunk_id": "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "score": 0.6808,
+          "file": "policy.pdf",
+          "page": 74,
+          "heading": null,
+          "preview": "6.8 Adopted 2016  benefits, training, tuition assistance, discipline, termination, layoff,"
+        }
+      ]
+    },
+    {
+      "id": "q075",
+      "category": "paraphrase",
+      "question": "Who can conduct applicant assessments?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 69: Testing may be done by the Human Resources Department, the Virginia Em"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.7247,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "4ef661ca-4f74-56a1-a50f-47f514feb879",
+          "score": 0.7131,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "of full -time, active duty service in the armed forces of the United states or reserve com"
+        },
+        {
+          "chunk_id": "059c3632-9448-53f0-9605-975dbc8efbd6",
+          "score": 0.6663,
+          "file": "policy.pdf",
+          "page": 72,
+          "heading": null,
+          "preview": "Section 6-7: Physical Requirements Applicants for employment are given a physical examinat"
+        },
+        {
+          "chunk_id": "9523a0ee-9e4f-54e0-a771-479fbc33ebfb",
+          "score": 0.6564,
+          "file": "policy.pdf",
+          "page": 82,
+          "heading": null,
+          "preview": "8.3 Adopted 2016  or daily operations have changed to the point of making it difficult to "
+        },
+        {
+          "chunk_id": "1a6e1479-c4e2-50d5-a965-ab1c5f2b2e07",
+          "score": 0.6546,
+          "file": "policy.pdf",
+          "page": 83,
+          "heading": null,
+          "preview": "for selection and the manner of presentation is required . In all cases, however, recognit"
+        }
+      ]
+    },
+    {
+      "id": "q076",
+      "category": "detail",
+      "question": "How long must an approved absence exceed before probation may be extended?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 71: The probationary period may not be extended except on those occasions "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "6f9603a8-6fa4-59c5-afe9-fe789897ca67",
+          "score": 0.8013,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "6.5 Adopted 2016  assigned position, and to reject any employee not meeting expectations. "
+        },
+        {
+          "chunk_id": "d5225db4-f933-536f-8e57-ad6eabeb7b6e",
+          "score": 0.7548,
+          "file": "policy.pdf",
+          "page": 39,
+          "heading": null,
+          "preview": "5.3 Revised 05-2022  than fifteen- minute increments. c. Probationary employees do not ear"
+        },
+        {
+          "chunk_id": "ed99739a-dbbb-59f8-91f8-42cb32f213a7",
+          "score": 0.7284,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "5.29 Revised 05-2022  1. Scheduled Absences – PTO should be scheduled in advance for time "
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.7198,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        },
+        {
+          "chunk_id": "fef13c53-7a3d-5661-af65-e0375baab255",
+          "score": 0.7175,
+          "file": "policy.pdf",
+          "page": 116,
+          "heading": null,
+          "preview": "13.10 Revised 08-2021  and/or alcohol test within two hours. Refusal by an employee will b"
+        }
+      ]
+    },
+    {
+      "id": "q077",
+      "category": "detail",
+      "question": "How soon after verbal acceptance of an offer must the pre-employment drug test be conducted?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 75: In furtherance of this policy, all applicants selected for employment "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "first_ranks": [
+        3
+      ],
+      "top": [
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.803,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        },
+        {
+          "chunk_id": "fef13c53-7a3d-5661-af65-e0375baab255",
+          "score": 0.7919,
+          "file": "policy.pdf",
+          "page": 116,
+          "heading": null,
+          "preview": "13.10 Revised 08-2021  and/or alcohol test within two hours. Refusal by an employee will b"
+        },
+        {
+          "chunk_id": "5e84af55-472c-53c2-a7ad-a206b0dca5f6",
+          "score": 0.7838,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "6.9 Adopted 2016  2.1. Volunteers are subject to criminal records checks pursuant to Count"
+        },
+        {
+          "chunk_id": "4fd86f62-adc7-59d4-b941-16c88efff117",
+          "score": 0.7539,
+          "file": "policy.pdf",
+          "page": 113,
+          "heading": null,
+          "preview": "alcohol or controlled substances, by means of breath analysis tests or urinalysis, wheneve"
+        },
+        {
+          "chunk_id": "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "score": 0.7452,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "2. Information provided by a reliable or credible source 3. Statement(s) made by the emplo"
+        }
+      ]
+    },
+    {
+      "id": "q078",
+      "category": "detail",
+      "question": "What minimum grade is required for tuition and book reimbursement for eligible undergraduate or graduate courses?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 77: Undergraduate or graduate education courses which fall into this categ"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "02c2235a-df48-5e10-b92a-1ce56e8cbca0",
+          "score": 0.692,
+          "file": "policy.pdf",
+          "page": 78,
+          "heading": null,
+          "preview": "7.2 Revised 10-2022  are part of a degree program shall not disqualify them from reimburse"
+        },
+        {
+          "chunk_id": "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "score": 0.6798,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "mutual areas of interest. Section 7-2: Rules for County Funding The following policies det"
+        },
+        {
+          "chunk_id": "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "score": 0.6729,
+          "file": "policy.pdf",
+          "page": 78,
+          "heading": null,
+          "preview": "time and satisfactorily complete the course (completion of course with grade “C” or better"
+        },
+        {
+          "chunk_id": "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "score": 0.6099,
+          "file": "policy.pdf",
+          "page": 7,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 13-15: Employmen"
+        },
+        {
+          "chunk_id": "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "score": 0.6036,
+          "file": "policy.pdf",
+          "page": 79,
+          "heading": null,
+          "preview": "completion of the training. The County reserves the right to require that an employee sign"
+        }
+      ]
+    },
+    {
+      "id": "q079",
+      "category": "multi_evidence",
+      "question": "Where can employees find training application forms, and how are agreements for training handled?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 78: Applications for training or education courses are made on prescribed ",
+        "policy.pdf page 79: The use of an Agreement will be handled on a case -by-case basis and m"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6934264036172708
+      },
+      "first_ranks": [
+        2,
+        3
+      ],
+      "top": [
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.7349,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "score": 0.7241,
+          "file": "policy.pdf",
+          "page": 78,
+          "heading": null,
+          "preview": "time and satisfactorily complete the course (completion of course with grade “C” or better"
+        },
+        {
+          "chunk_id": "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "score": 0.7215,
+          "file": "policy.pdf",
+          "page": 79,
+          "heading": null,
+          "preview": "completion of the training. The County reserves the right to require that an employee sign"
+        },
+        {
+          "chunk_id": "889556a7-f7d2-5863-92dd-9921748a7690",
+          "score": 0.7192,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "7.1 Revised 10-2022  Chapter 7: Employee Training and Development Section 7-1: Employee Tr"
+        },
+        {
+          "chunk_id": "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "score": 0.6965,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "mutual areas of interest. Section 7-2: Rules for County Funding The following policies det"
+        }
+      ]
+    },
+    {
+      "id": "q080",
+      "category": "detail",
+      "question": "When are service awards presented for employees who leave in good standing?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 84: Awards shall be presented at a regular Board of Supervisors meeting, w"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e633972e-11fc-59fc-9ce8-5d88ec2ef434",
+          "score": 0.7546,
+          "file": "policy.pdf",
+          "page": 84,
+          "heading": null,
+          "preview": "9.2 Adopted 2016  for each five years of continuous service. Continuous service is defined"
+        },
+        {
+          "chunk_id": "eaaa1797-87b9-56bd-ad28-637a6fe30488",
+          "score": 0.7537,
+          "file": "policy.pdf",
+          "page": 84,
+          "heading": null,
+          "preview": "Board of Supervisors meeting, when applicable, just prior to retirement or departure. Awar"
+        },
+        {
+          "chunk_id": "1a6e1479-c4e2-50d5-a965-ab1c5f2b2e07",
+          "score": 0.7145,
+          "file": "policy.pdf",
+          "page": 83,
+          "heading": null,
+          "preview": "for selection and the manner of presentation is required . In all cases, however, recognit"
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.6979,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "120cb1e1-c37b-5476-83fe-2fc487445a7c",
+          "score": 0.685,
+          "file": "policy.pdf",
+          "page": 53,
+          "heading": null,
+          "preview": "regular weekly gross wages. In no case shall a deputy sheriff use such accrued leave so as"
+        }
+      ]
+    },
+    {
+      "id": "q081",
+      "category": "multi_evidence",
+      "question": "Who advises employees about performance problems, and who reviews formal discipline beyond a verbal warning?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 82: Whether or not a formal conference is held, it is the supervisor's res",
+        "policy.pdf page 89: All disciplinary actions beyond verbal warnings must be reviewed for c"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.8315546295836225
+      },
+      "first_ranks": [
+        6,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "08c6b228-6943-58db-8057-ab77b7fb8091",
+          "score": 0.7132,
+          "file": "policy.pdf",
+          "page": 89,
+          "heading": null,
+          "preview": "10.5 Adopted 2016  of discipline throughout the County workforce, all disciplinary actions"
+        },
+        {
+          "chunk_id": "0f93249e-7206-5c77-9177-fb038b17ff00",
+          "score": 0.6922,
+          "file": "policy.pdf",
+          "page": 81,
+          "heading": null,
+          "preview": "At any time during the evaluation cycle, the supervisor may arrange a time to meet with th"
+        },
+        {
+          "chunk_id": "de11a19d-b6eb-55f7-b4f3-256d128f7e12",
+          "score": 0.6807,
+          "file": "policy.pdf",
+          "page": 87,
+          "heading": null,
+          "preview": "10.3 Adopted 2016  matters. Employees will often be informed and reminded about accepted s"
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": 0.6725,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "78123c38-1ba3-5a9a-a9f9-11adadf146e5",
+          "score": 0.6672,
+          "file": "policy.pdf",
+          "page": 87,
+          "heading": null,
+          "preview": "to resolve the problem or alert the employee of expected future conduct and the consequenc"
+        }
+      ]
+    },
+    {
+      "id": "q082",
+      "category": "multi_evidence",
+      "question": "What conduct does the County’s discipline policy discourage, and what are employees told when a warning is issued?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 85: It is the policy of the County to discourage behavior that violates ru",
+        "policy.pdf page 87: Employees are advised that the behavior must improve or further specif"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.38685280723454163
+      },
+      "first_ranks": [
+        2,
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "08c6b228-6943-58db-8057-ab77b7fb8091",
+          "score": 0.7959,
+          "file": "policy.pdf",
+          "page": 89,
+          "heading": null,
+          "preview": "10.5 Adopted 2016  of discipline throughout the County workforce, all disciplinary actions"
+        },
+        {
+          "chunk_id": "0101c041-b6c2-5f56-b57d-1d53e532c7aa",
+          "score": 0.7846,
+          "file": "policy.pdf",
+          "page": 85,
+          "heading": null,
+          "preview": "10.1 Adopted 2016  Chapter 10: Disciplinary Policy Section 10-1: Policy It is the policy o"
+        },
+        {
+          "chunk_id": "2fa13240-1cb8-523c-b797-540055ea6688",
+          "score": 0.784,
+          "file": "policy.pdf",
+          "page": 86,
+          "heading": null,
+          "preview": "towards supervisors, other employees, or members of the public. r. Violation of the County"
+        },
+        {
+          "chunk_id": "8a45300a-9822-5b74-a7cd-763676e1d320",
+          "score": 0.7615,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "Commercial Driver’s License in order to perform their job duties, it neither adds to nor d"
+        },
+        {
+          "chunk_id": "3f37727c-adeb-5335-b5c4-dc68a84fae59",
+          "score": 0.7606,
+          "file": "policy.pdf",
+          "page": 123,
+          "heading": null,
+          "preview": "such employee shall acknowledge his or her receipt in writing and such acknowledgement sha"
+        }
+      ]
+    },
+    {
+      "id": "q083",
+      "category": "multi_evidence",
+      "question": "What right does an employee have under the grievance process, and what does the County hope good-faith use will accomplish?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 90: Responsible action under the grievance procedure is a right of employm",
+        "policy.pdf page 91: Through the good faith observance of this procedure, the County hopes "
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 0.5,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "first_ranks": [
+        null,
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "fdbc32bd-4580-55ba-97f2-0ac8f82360da",
+          "score": 0.8056,
+          "file": "policy.pdf",
+          "page": 91,
+          "heading": null,
+          "preview": "11.2 Adopted 2016  County. The grievance procedure is designed to assure the employee of t"
+        },
+        {
+          "chunk_id": "eb711574-2477-59e8-84f3-99e3e79527c7",
+          "score": 0.7565,
+          "file": "policy.pdf",
+          "page": 90,
+          "heading": null,
+          "preview": "11.1 Adopted 2016  Chapter 11: Grievance Policy and Procedures Section 11-1: Purpose This "
+        },
+        {
+          "chunk_id": "1b63f286-2ce8-5ac6-9c16-bcca4d8d5cdf",
+          "score": 0.7231,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "11.4 Adopted 2016  to manage the affairs and operations of County government. Accordingly,"
+        },
+        {
+          "chunk_id": "62ebbf36-1ed0-50fe-aacb-aeedccdc071d",
+          "score": 0.7219,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "11.11 Adopted 2016  party of the compliance violation. Such written notification by the gr"
+        },
+        {
+          "chunk_id": "c1c63e31-9e15-5ba6-856f-c27d8471b6c0",
+          "score": 0.7219,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "or reduction in work force; or (iv) job aboli tion, except where such action affects an em"
+        }
+      ]
+    },
+    {
+      "id": "q084",
+      "category": "multi_evidence",
+      "question": "What counts as a grievance, and who decides whether a matter can go through the grievance process?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 92: A grievance is a complaint or dispute relating to the employment of th",
+        "policy.pdf page 94: Decisions regarding whether or not a matter is grievable, including qu"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1,
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "d69495bc-10d3-5041-a533-bb519d5da87a",
+          "score": 0.7773,
+          "file": "policy.pdf",
+          "page": 92,
+          "heading": null,
+          "preview": "11.3 Adopted 2016  Code of Virginia. Section 11-5: Definition of Grievance a. A grievance "
+        },
+        {
+          "chunk_id": "e26a5473-dd52-5998-9a60-22a429ed3445",
+          "score": 0.7655,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "11.5 Adopted 2016  Section 11-6: Determination of Grievability Decisions regarding whether"
+        },
+        {
+          "chunk_id": "fdbc32bd-4580-55ba-97f2-0ac8f82360da",
+          "score": 0.7629,
+          "file": "policy.pdf",
+          "page": 91,
+          "heading": null,
+          "preview": "11.2 Adopted 2016  County. The grievance procedure is designed to assure the employee of t"
+        },
+        {
+          "chunk_id": "3b277b87-b413-5a6f-87f3-933a590def1c",
+          "score": 0.7577,
+          "file": "policy.pdf",
+          "page": 90,
+          "heading": null,
+          "preview": "employee may use the following procedure without fear of reprisal. The same procedure may "
+        },
+        {
+          "chunk_id": "62ebbf36-1ed0-50fe-aacb-aeedccdc071d",
+          "score": 0.753,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "11.11 Adopted 2016  party of the compliance violation. Such written notification by the gr"
+        }
+      ]
+    },
+    {
+      "id": "q085",
+      "category": "distractor",
+      "question": "How long does an employee have to submit a grievance to the third step after the second-step reply?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 96: Submission of the written grievance to the third step shall occur with"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "61258a39-1967-5ff6-9565-d5d330fb7886",
+          "score": 0.8227,
+          "file": "policy.pdf",
+          "page": 95,
+          "heading": null,
+          "preview": "supervisor through a non-written, discussion format. Step II: Department Head Level. If a "
+        },
+        {
+          "chunk_id": "06a0a0ad-de27-5b87-b0d5-585dc6a8a60b",
+          "score": 0.814,
+          "file": "policy.pdf",
+          "page": 95,
+          "heading": null,
+          "preview": "11.6 Adopted 2016  decision of the County Administrator or may reverse or modify the decis"
+        },
+        {
+          "chunk_id": "f334692a-f0cc-52d3-b00b-c7f9b61f274a",
+          "score": 0.7911,
+          "file": "policy.pdf",
+          "page": 103,
+          "heading": null,
+          "preview": "3. The effective date of the proposed dismissal, which should be no sooner than seventy-tw"
+        },
+        {
+          "chunk_id": "0fe071f4-b04b-5c3c-bf67-b739b10a90e2",
+          "score": 0.791,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "11.7 Adopted 2016  department; in the case of employees of constitutional offices, it shal"
+        },
+        {
+          "chunk_id": "11836720-4f75-574a-bc5a-5571ebc87cf2",
+          "score": 0.7631,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "County Administrator and the immediate supervisor shall meet with the employee within five"
+        }
+      ]
+    },
+    {
+      "id": "q086",
+      "category": "distractor",
+      "question": "How soon after the organizational meeting must the grievance hearing take place?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 97: The date of the hearing shall be established at the organizational mee"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "d562a289-1b7c-5a7e-9f3f-f4d394745059",
+          "score": 0.8292,
+          "file": "policy.pdf",
+          "page": 97,
+          "heading": null,
+          "preview": "11.8 Adopted 2016  request. The date of the hearing shall be established at the organizati"
+        },
+        {
+          "chunk_id": "06a0a0ad-de27-5b87-b0d5-585dc6a8a60b",
+          "score": 0.7936,
+          "file": "policy.pdf",
+          "page": 95,
+          "heading": null,
+          "preview": "11.6 Adopted 2016  decision of the County Administrator or may reverse or modify the decis"
+        },
+        {
+          "chunk_id": "62ebbf36-1ed0-50fe-aacb-aeedccdc071d",
+          "score": 0.7723,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "11.11 Adopted 2016  party of the compliance violation. Such written notification by the gr"
+        },
+        {
+          "chunk_id": "e26a5473-dd52-5998-9a60-22a429ed3445",
+          "score": 0.7684,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "11.5 Adopted 2016  Section 11-6: Determination of Grievability Decisions regarding whether"
+        },
+        {
+          "chunk_id": "11836720-4f75-574a-bc5a-5571ebc87cf2",
+          "score": 0.7681,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "County Administrator and the immediate supervisor shall meet with the employee within five"
+        }
+      ]
+    },
+    {
+      "id": "q087",
+      "category": "distractor",
+      "question": "At Step III, whom may the grievant have present as a representative?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 100: At Step III, the grievant, at his option, may have present a represent"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "42e948a5-2b2d-5c92-88df-cbd5f38dff78",
+          "score": 0.7677,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "The grievant shall bear the cost, if any, of calling the grievant's witnesses. Witnesses s"
+        },
+        {
+          "chunk_id": "2b383dc6-5170-5f4b-80d1-558be2fd6259",
+          "score": 0.7012,
+          "file": "policy.pdf",
+          "page": 101,
+          "heading": null,
+          "preview": "11.12 Adopted 2016  Section 11-10: Composition of Panel The panel shall be impartial and c"
+        },
+        {
+          "chunk_id": "0fe071f4-b04b-5c3c-bf67-b739b10a90e2",
+          "score": 0.6781,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "11.7 Adopted 2016  department; in the case of employees of constitutional offices, it shal"
+        },
+        {
+          "chunk_id": "c9161739-50c8-5c80-babd-b3e87d551946",
+          "score": 0.6671,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "within five (5) workdays of the grievant's receipt of a response from Step III, or Step II"
+        },
+        {
+          "chunk_id": "e26a5473-dd52-5998-9a60-22a429ed3445",
+          "score": 0.6628,
+          "file": "policy.pdf",
+          "page": 94,
+          "heading": null,
+          "preview": "11.5 Adopted 2016  Section 11-6: Determination of Grievability Decisions regarding whether"
+        }
+      ]
+    },
+    {
+      "id": "q088",
+      "category": "distractor",
+      "question": "At Step IV, which parties may be represented by legal counsel?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 100: Either or both parties may be represented by legal counsel at Step IV."
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "42e948a5-2b2d-5c92-88df-cbd5f38dff78",
+          "score": 0.7137,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "The grievant shall bear the cost, if any, of calling the grievant's witnesses. Witnesses s"
+        },
+        {
+          "chunk_id": "7ded1421-1178-59fb-a301-1aec528a7b8b",
+          "score": 0.6589,
+          "file": "policy.pdf",
+          "page": 101,
+          "heading": null,
+          "preview": "members: spouse, parent, child, descendants of a child, sibling, niece, nephew, and first "
+        },
+        {
+          "chunk_id": "299104e4-c5a9-59e7-9e85-ca896ccd9952",
+          "score": 0.6398,
+          "file": "policy.pdf",
+          "page": 99,
+          "heading": null,
+          "preview": "11.10 Adopted 2016  shall be made by the Commonwealth's Attorney. j. Either party may peti"
+        },
+        {
+          "chunk_id": "53cab54e-9fb0-5b0a-a09e-898729b5c78f",
+          "score": 0.6365,
+          "file": "policy.pdf",
+          "page": 98,
+          "heading": null,
+          "preview": "proofs to offer or witnesses to be heard. Upon receiving negative replies, the chairman sh"
+        },
+        {
+          "chunk_id": "0fe071f4-b04b-5c3c-bf67-b739b10a90e2",
+          "score": 0.6314,
+          "file": "policy.pdf",
+          "page": 96,
+          "heading": null,
+          "preview": "11.7 Adopted 2016  department; in the case of employees of constitutional offices, it shal"
+        }
+      ]
+    },
+    {
+      "id": "q089",
+      "category": "multi_evidence",
+      "question": "Can the County set an effective separation date earlier than the employee proposed, and when may HR hold the employee’s final check?",
+      "n_evidence": 2,
+      "expected": [
+        "policy.pdf page 102: An effective separation date sooner than that proposed by the employee",
+        "policy.pdf page 105: The employee’s last check will be held by the Human Resources Departme"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 0.5,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5249810332008933
+      },
+      "first_ranks": [
+        3,
+        6
+      ],
+      "top": [
+        {
+          "chunk_id": "f334692a-f0cc-52d3-b00b-c7f9b61f274a",
+          "score": 0.7701,
+          "file": "policy.pdf",
+          "page": 103,
+          "heading": null,
+          "preview": "3. The effective date of the proposed dismissal, which should be no sooner than seventy-tw"
+        },
+        {
+          "chunk_id": "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "score": 0.7675,
+          "file": "policy.pdf",
+          "page": 104,
+          "heading": null,
+          "preview": "purposes of this section, such notice shall be deemed to have been received either on the "
+        },
+        {
+          "chunk_id": "b1b40034-aa78-5284-be40-23bba7d87d11",
+          "score": 0.7658,
+          "file": "policy.pdf",
+          "page": 102,
+          "heading": null,
+          "preview": "12.1 Adopted 2016  Chapter 12: Separation and Termination Section 12-1: Resignation To res"
+        },
+        {
+          "chunk_id": "8cb568ce-da75-5e5c-b48f-95e4285bf3f2",
+          "score": 0.7603,
+          "file": "policy.pdf",
+          "page": 106,
+          "heading": null,
+          "preview": "12.5 Adopted 2016  separated employees regarding the availability of post separation benef"
+        },
+        {
+          "chunk_id": "569b53c4-668d-58a3-b806-519732329b85",
+          "score": 0.7514,
+          "file": "policy.pdf",
+          "page": 59,
+          "heading": null,
+          "preview": "5.23 Revised 05-2022  disruption of County operations. When the need for leave is unforese"
+        }
+      ]
+    },
+    {
+      "id": "q090",
+      "category": "distractor",
+      "question": "What does the County do when management receives a sexual-harassment complaint?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 118: The County does not tolerate sexual or other types of harassmen t of i"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "a6e038ee-459d-570b-8524-0f4e0d57e29a",
+          "score": 0.7878,
+          "file": "policy.pdf",
+          "page": 119,
+          "heading": null,
+          "preview": "performance, or full participation in the benefits of employment, or creates an intimidati"
+        },
+        {
+          "chunk_id": "f64f0fa6-80e6-5196-bbf2-c95bdac3ecdd",
+          "score": 0.778,
+          "file": "policy.pdf",
+          "page": 120,
+          "heading": null,
+          "preview": "investigation of a sexual harassment complaint shall also be the subject of a disciplinary"
+        },
+        {
+          "chunk_id": "32f3f3c4-e7bc-5a85-b37c-a8428e88b2a3",
+          "score": 0.7669,
+          "file": "policy.pdf",
+          "page": 123,
+          "heading": null,
+          "preview": "13.17 Revised 08-2021  policies. Remedial actions may also include participation in furthe"
+        },
+        {
+          "chunk_id": "8a45300a-9822-5b74-a7cd-763676e1d320",
+          "score": 0.7588,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "Commercial Driver’s License in order to perform their job duties, it neither adds to nor d"
+        },
+        {
+          "chunk_id": "5b525e53-7341-5acd-93ff-efaecd0ec567",
+          "score": 0.7507,
+          "file": "policy.pdf",
+          "page": 120,
+          "heading": null,
+          "preview": "13.14 Revised 08-2021  advise all employees of this policy and the means by which complain"
+        }
+      ]
+    },
+    {
+      "id": "q091",
+      "category": "distractor",
+      "question": "What is the ADA complaint procedure intended to provide?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 125: This procedure is adopted pursu ant to the requirements of 28 C.F.R. S"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "f95b3b46-60b4-5776-be8b-6027ac3014e1",
+          "score": 0.8079,
+          "file": "policy.pdf",
+          "page": 125,
+          "heading": null,
+          "preview": "35.107(b), and is intended to provide for prompt and equitable resolution of complaints al"
+        },
+        {
+          "chunk_id": "fdbc32bd-4580-55ba-97f2-0ac8f82360da",
+          "score": 0.7089,
+          "file": "policy.pdf",
+          "page": 91,
+          "heading": null,
+          "preview": "11.2 Adopted 2016  County. The grievance procedure is designed to assure the employee of t"
+        },
+        {
+          "chunk_id": "1b63f286-2ce8-5ac6-9c16-bcca4d8d5cdf",
+          "score": 0.7013,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "11.4 Adopted 2016  to manage the affairs and operations of County government. Accordingly,"
+        },
+        {
+          "chunk_id": "06a0a0ad-de27-5b87-b0d5-585dc6a8a60b",
+          "score": 0.693,
+          "file": "policy.pdf",
+          "page": 95,
+          "heading": null,
+          "preview": "11.6 Adopted 2016  decision of the County Administrator or may reverse or modify the decis"
+        },
+        {
+          "chunk_id": "62ebbf36-1ed0-50fe-aacb-aeedccdc071d",
+          "score": 0.6912,
+          "file": "policy.pdf",
+          "page": 100,
+          "heading": null,
+          "preview": "11.11 Adopted 2016  party of the compliance violation. Such written notification by the gr"
+        }
+      ]
+    },
+    {
+      "id": "q099",
+      "category": "distractor",
+      "question": "Which employees qualify for sick leave under this policy?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 40: Classified employees in regular full-time positions who are members of"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "score": 0.7908,
+          "file": "policy.pdf",
+          "page": 41,
+          "heading": null,
+          "preview": "5.5 Revised 05-2022  as it is not earned until the end of the month. Sick leave, if not ex"
+        },
+        {
+          "chunk_id": "efb85ec3-04a3-5bec-9286-ab4effeaca74",
+          "score": 0.7677,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "5.4 Revised 05-2022  the employee's estate will be paid any amount due under this policy. "
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.7643,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "score": 0.7516,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "the presence of the employee or to provide care for immediate family members impacted by c"
+        },
+        {
+          "chunk_id": "a350e9d9-70c6-5411-88d7-01368ca8e133",
+          "score": 0.7495,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "of the same illness or disability within the same twelve (12) month period. 2. The member "
+        }
+      ]
+    },
+    {
+      "id": "q100",
+      "category": "distractor",
+      "question": "Does the illegal-substance workplace rule cover only County buildings?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 110: Whenever employees are present on County premises in a working capacit"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 1.0,
+        "recall@5": 0.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.1111111111111111,
+        "ndcg@10": 0.3010299956639812
+      },
+      "first_ranks": [
+        9
+      ],
+      "top": [
+        {
+          "chunk_id": "7d58e095-b7dc-5bab-b6c5-d5fdb20f6b79",
+          "score": 0.7593,
+          "file": "policy.pdf",
+          "page": 110,
+          "heading": null,
+          "preview": "13.4 Revised 08-2021  Section 13-8: Alcohol and Controlled Substances a. All Employees In "
+        },
+        {
+          "chunk_id": "24bae1d5-2496-58f8-acbc-1e7d1ec2d58c",
+          "score": 0.7512,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "13.12 Revised 08-2021  Employees may be disciplined by the County for any violation of thi"
+        },
+        {
+          "chunk_id": "3af6971d-2b5b-5b49-a89a-fe7bb356eefe",
+          "score": 0.7397,
+          "file": "policy.pdf",
+          "page": 112,
+          "heading": null,
+          "preview": "13.6 Revised 08-2021  of alcohol, it shall be a condition of employment for those employee"
+        },
+        {
+          "chunk_id": "8ccfbc11-2800-56cb-b7a3-704e3faadbeb",
+          "score": 0.7385,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "and the Jail. The Circuit Courthouse comes under the auspices of the Judge of the Circuit "
+        },
+        {
+          "chunk_id": "4e1fa1dd-4d19-583d-ad67-6f7d2b755013",
+          "score": 0.7271,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "Administrator or his/her designee. County employees less than eighteen years of age are st"
+        }
+      ]
+    },
+    {
+      "id": "q101",
+      "category": "distractor",
+      "question": "What happens to employment if an employee refuses a required drug test?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 116: Refusal by an employee will be treated as a positive drug test result "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "24bae1d5-2496-58f8-acbc-1e7d1ec2d58c",
+          "score": 0.8065,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "13.12 Revised 08-2021  Employees may be disciplined by the County for any violation of thi"
+        },
+        {
+          "chunk_id": "fef13c53-7a3d-5661-af65-e0375baab255",
+          "score": 0.7907,
+          "file": "policy.pdf",
+          "page": 116,
+          "heading": null,
+          "preview": "13.10 Revised 08-2021  and/or alcohol test within two hours. Refusal by an employee will b"
+        },
+        {
+          "chunk_id": "3c928b10-0f7d-597b-a39f-0fccc0842266",
+          "score": 0.7791,
+          "file": "policy.pdf",
+          "page": 75,
+          "heading": null,
+          "preview": "in any capacity with the County for a period of one year. Test res ults shall be kept in a"
+        },
+        {
+          "chunk_id": "4fd86f62-adc7-59d4-b941-16c88efff117",
+          "score": 0.779,
+          "file": "policy.pdf",
+          "page": 113,
+          "heading": null,
+          "preview": "alcohol or controlled substances, by means of breath analysis tests or urinalysis, wheneve"
+        },
+        {
+          "chunk_id": "79a7d5d3-6b4b-5c0d-a277-44a5082144e4",
+          "score": 0.7638,
+          "file": "policy.pdf",
+          "page": 117,
+          "heading": null,
+          "preview": "treatment. It shall be a condition for continued employment that the employee shall succes"
+        }
+      ]
+    },
+    {
+      "id": "q102",
+      "category": "distractor",
+      "question": "By when must an employee tell their supervisor about an arrest for a criminal drug violation?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 117: The employee shall notify his or her supervisor if arrested for any cr"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "88d68c7e-c984-55ff-abba-386d2bc07578",
+          "score": 0.8133,
+          "file": "policy.pdf",
+          "page": 117,
+          "heading": null,
+          "preview": "13.11 Revised 08-2021  covered employee's return to duty. j. Employee Assistance The Count"
+        },
+        {
+          "chunk_id": "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "score": 0.7739,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "2. Information provided by a reliable or credible source 3. Statement(s) made by the emplo"
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": 0.7626,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "24bae1d5-2496-58f8-acbc-1e7d1ec2d58c",
+          "score": 0.7615,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "13.12 Revised 08-2021  Employees may be disciplined by the County for any violation of thi"
+        },
+        {
+          "chunk_id": "5b525e53-7341-5acd-93ff-efaecd0ec567",
+          "score": 0.7271,
+          "file": "policy.pdf",
+          "page": 120,
+          "heading": null,
+          "preview": "13.14 Revised 08-2021  advise all employees of this policy and the means by which complain"
+        }
+      ]
+    },
+    {
+      "id": "q103",
+      "category": "distractor",
+      "question": "Which County locations are covered by the tobacco-use ban, and what exceptions are named?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 126: Smoking or use of tobacco products by County employees is not allowed "
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "first_ranks": [
+        3
+      ],
+      "top": [
+        {
+          "chunk_id": "8ccfbc11-2800-56cb-b7a3-704e3faadbeb",
+          "score": 0.7239,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "and the Jail. The Circuit Courthouse comes under the auspices of the Judge of the Circuit "
+        },
+        {
+          "chunk_id": "4e1fa1dd-4d19-583d-ad67-6f7d2b755013",
+          "score": 0.7114,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "Administrator or his/her designee. County employees less than eighteen years of age are st"
+        },
+        {
+          "chunk_id": "98635b52-1fcf-5ab4-b877-4683b6ec45e5",
+          "score": 0.6909,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "13.20 Revised 08-2021  unable to resolve the complaint to the complainant's satisfaction, "
+        },
+        {
+          "chunk_id": "bf177622-89b1-5290-b766-ff6531e351e2",
+          "score": 0.6364,
+          "file": "policy.pdf",
+          "page": 6,
+          "heading": null,
+          "preview": "Section 13-10: Americans with Disabilities Act* .........................................."
+        },
+        {
+          "chunk_id": "70cdf078-b3eb-5d50-8f96-41ff98f0f4d1",
+          "score": 0.6326,
+          "file": "policy.pdf",
+          "page": 113,
+          "heading": null,
+          "preview": "a result of a transfer into a position requiring the performance of safety sensitive funct"
+        }
+      ]
+    }
+  ]
+}
