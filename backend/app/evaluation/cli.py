@@ -3,7 +3,7 @@
     uv run python -m app.evaluation.cli validate
     uv run python -m app.evaluation.cli find "short-term disability"
 """
-
+import json
 import argparse
 import sys
 from collections import Counter
@@ -12,8 +12,9 @@ from pathlib import Path
 from app.core.config import ROOT_DIR
 from app.evaluation.corpus import CORPUS_DIR, load_corpus, normalize
 from app.evaluation.dataset import DatasetError, check_against_corpus, load_dataset
+from app.evaluation.sampling import sample_candidates
 
-DEFAULT_DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
+DEFAULT_DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v2.jsonl"
 
 
 def validate(args: argparse.Namespace) -> int:
@@ -65,6 +66,23 @@ def find(args: argparse.Namespace) -> int:
         return 1
     return 0
 
+def sample(args: argparse.Namespace) -> int:
+    corpus = load_corpus(Path(args.corpus))
+    if args.file not in corpus:
+        print(f"'{args.file}' is not in the corpus. Files: {', '.join(corpus)}")
+        return 1
+    blocks = []
+    for number, c in enumerate(sample_candidates(corpus, args.file, args.count, args.seed), start=1):
+        gold = {"file": c.file, "quote": c.sentence}
+        if c.page is not None:
+            gold = {"file": c.file, "page": c.page, "quote": c.sentence}
+        where = f"page {c.page}" if c.page is not None else (c.heading or "-")
+        blocks.append(f"#{number:02d}  {c.file}  {where}\n{json.dumps(gold, ensure_ascii=False)}\n")
+    out = Path(args.out)
+    out.write_text("\n".join(blocks), encoding="utf-8")
+    print(f"wrote {len(blocks)} candidates to {out}")
+    return 0
+
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles choke on odd characters
@@ -81,6 +99,14 @@ def main() -> int:
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--corpus", default=str(CORPUS_DIR))
     p.set_defaults(func=find)
+
+    p = sub.add_parser("sample", help="pick random sentences to write new questions from")
+    p.add_argument("--file", default="policy.pdf")
+    p.add_argument("--count", type=int, default=80)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--out", default=str(ROOT_DIR / "evaluation" / "datasets" / "_candidates.txt"))
+    p.add_argument("--corpus", default=str(CORPUS_DIR))
+    p.set_defaults(func=sample)
 
     args = parser.parse_args()
     return args.func(args)

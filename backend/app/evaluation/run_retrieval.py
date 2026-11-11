@@ -36,7 +36,7 @@ from app.models.document import Document, DocumentStatus
 from app.models.document_chunk import DocumentChunk
 from app.models.eval_run import EvalRun, EvalStatus
 
-DEFAULT_DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
+DEFAULT_DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v2.jsonl"
 REPORTS_DIR = ROOT_DIR / "evaluation" / "reports"
 
 

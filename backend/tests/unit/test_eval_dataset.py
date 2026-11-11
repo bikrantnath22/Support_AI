@@ -208,16 +208,18 @@ def test_quote_on_the_wrong_page_is_an_error():
 
 
 # ---------- the real dataset ----------
+DATASETS = sorted((ROOT_DIR / "evaluation" / "datasets").glob("*.jsonl"))
 
-
-def test_committed_dataset_is_valid():
-    questions = load_dataset(DATASET)
+@pytest.mark.parametrize("path", DATASETS, ids=lambda p: p.name)
+def test_committed_dataset_is_valid(path):
+    questions = load_dataset(path)
     errors, _ = check_against_corpus(questions, load_corpus())
     errors = [e for e in errors if "is not in the corpus" not in e]  # a large PDF may be kept out of git
     assert errors == []
 
 
-def test_committed_dataset_covers_every_category():
-    questions = load_dataset(DATASET)
+@pytest.mark.parametrize("path", DATASETS, ids=lambda p: p.name)
+def test_committed_dataset_covers_every_category(path):
+    questions = load_dataset(path)
     assert len(questions) >= 30
     assert {q.category for q in questions} == set(CATEGORY_BEHAVIOR)
