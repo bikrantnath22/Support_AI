@@ -29,14 +29,31 @@ def load_report(path: Path) -> tuple[dict, dict[str, dict]]:
     for question in questions:
         if not isinstance(question, dict) or not isinstance(question.get("id"), str):
             raise ValueError(f"{path} contains a question without a string id.")
+
         question_id = question["id"]
         if question_id in by_id:
             raise ValueError(f"{path} contains duplicate question id {question_id}.")
         if not isinstance(question.get("metrics"), dict):
             raise ValueError(f"{path}: question {question_id} is missing metrics.")
+
         by_id[question_id] = question
 
     return report, by_id
+
+
+def case_signature(question: dict) -> tuple:
+    expected = question.get("expected")
+    if not isinstance(expected, list):
+        raise ValueError(
+            f"Question {question.get('id', '?')} has invalid expected evidence."
+        )
+
+    return (
+        question.get("category"),
+        question.get("question"),
+        question.get("n_evidence"),
+        tuple(expected),
+    )
 
 
 def metric(question: dict, name: str) -> float | None:
@@ -70,6 +87,7 @@ def print_question_changes(
         before = baseline[question_id]
         after = candidate[question_id]
         changes = []
+
         for name in metric_names:
             old_value = metric(before, name)
             new_value = metric(after, name)
@@ -87,15 +105,45 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
 
     baseline_dataset = baseline_report["dataset"]
     candidate_dataset = candidate_report["dataset"]
-    if (
-        baseline_dataset["name"] != candidate_dataset["name"]
-        or baseline_dataset["version"] != candidate_dataset["version"]
-    ):
+
+    if baseline_dataset["name"] != candidate_dataset["name"]:
         raise ValueError(
-            "These reports use different datasets: "
-            f"{baseline_dataset['name']}@{baseline_dataset['version']} vs "
-            f"{candidate_dataset['name']}@{candidate_dataset['version']}. "
-            "Compare runs only when the dataset name and version match."
+            f"Different dataset names: {baseline_dataset['name']} vs "
+            f"{candidate_dataset['name']}."
+        )
+
+    versions_differ = baseline_dataset["version"] != candidate_dataset["version"]
+    if versions_differ:
+        if baseline_questions.keys() != candidate_questions.keys():
+            raise ValueError(
+                "Dataset hashes differ and the scored question IDs do not match."
+            )
+
+        mismatched = [
+            question_id
+            for question_id in sorted(baseline_questions)
+            if case_signature(baseline_questions[question_id])
+            != case_signature(candidate_questions[question_id])
+        ]
+        if mismatched:
+            raise ValueError(
+                "Dataset hashes differ and scored question details differ for: "
+                + ", ".join(mismatched[:10])
+            )
+
+        if (
+            baseline_report.get("skipped", [])
+            != candidate_report.get("skipped", [])
+            or baseline_report.get("unreachable", [])
+            != candidate_report.get("unreachable", [])
+        ):
+            raise ValueError(
+                "Dataset hashes differ and skipped or unreachable evidence differs."
+            )
+
+        print(
+            "WARNING: dataset hashes differ, but scored question details match; "
+            "comparing the scored retrieval cases."
         )
 
     shared_ids = sorted(baseline_questions.keys() & candidate_questions.keys())
@@ -131,7 +179,16 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
         f"Candidate: {candidate_report.get('name', '?')} "
         f"(run {candidate_report.get('run_id', '?')})"
     )
-    print(f"Dataset: {baseline_dataset['name']}@{baseline_dataset['version']}")
+
+    if versions_differ:
+        print(
+            f"Dataset: {baseline_dataset['name']} "
+            f"(baseline {baseline_dataset['version']}; "
+            f"candidate {candidate_dataset['version']})"
+        )
+    else:
+        print(f"Dataset: {baseline_dataset['name']}@{baseline_dataset['version']}")
+
     print(
         f"Questions: {len(shared_ids)} shared, "
         f"{len(only_baseline)} only in baseline, "
@@ -178,6 +235,7 @@ def main() -> int:
         compare_reports(args.baseline, args.candidate)
     except ValueError as error:
         parser.error(str(error))
+
     return 0
 
 
