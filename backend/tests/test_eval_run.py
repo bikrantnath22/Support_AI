@@ -135,7 +135,7 @@ async def test_postgres_keyword_retriever_returns_ranked_matching_chunks(
     ingest_markdown_corpus(session, qdrant, upload_dir)
 
     retrieve = postgres_keyword_retriever(session, limit=10)
-    hits = retrieve("annual refund within 30 days")
+    hits = retrieve("What is the refund window for annual plans?")
 
     assert hits
     assert len(hits) <= 10
