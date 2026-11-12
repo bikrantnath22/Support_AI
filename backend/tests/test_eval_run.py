@@ -15,6 +15,9 @@ from app.evaluation.run_retrieval import run_retrieval_eval
 from app.models.document import Document, DocumentStatus
 from app.models.eval_run import EvalRun, EvalStatus
 from app.models.user import User
+from app.evaluation.corpus import normalize
+from app.evaluation.postgres_keyword import postgres_keyword_retriever
+from app.models.document_chunk import DocumentChunk
 
 DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
 CORPUS = ROOT_DIR / "evaluation" / "corpus"
@@ -124,3 +127,60 @@ async def test_run_with_nothing_to_score_fails(session, qdrant, tmp_path):
     run = session.execute(select(EvalRun).where(EvalRun.name == "empty-kb")).scalar_one()
     assert run.status == EvalStatus.failed
     assert "ingested" in run.error_message
+
+
+async def test_postgres_keyword_retriever_returns_ranked_matching_chunks(
+    session, qdrant, upload_dir
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    retrieve = postgres_keyword_retriever(session, limit=10)
+    hits = retrieve("annual refund within 30 days")
+
+    assert hits
+    assert len(hits) <= 10
+    assert [hit.score for hit in hits] == sorted(
+        (hit.score for hit in hits),
+        reverse=True,
+    )
+
+    chunk_ids = [hit.chunk_id for hit in hits]
+    contents = session.execute(
+        select(DocumentChunk.content).where(DocumentChunk.id.in_(chunk_ids))
+    ).scalars().all()
+    normalized_contents = [normalize(content) for content in contents]
+
+    assert any(
+        "refunds are available within 30 days of purchase for annual plans"
+        in content
+        for content in normalized_contents
+    )
+
+
+async def test_runner_records_postgres_keyword_retriever(
+    session, qdrant, upload_dir, tmp_path
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    outcome = run_retrieval_eval(
+        session,
+        None,
+        DATASET,
+        "test-postgres-keyword",
+        reports_dir=tmp_path / "reports",
+        retriever_name="postgres-keyword",
+    )
+
+    session.expire_all()
+    run = session.get(EvalRun, outcome.run.id)
+
+    assert run is not None
+    assert run.status == EvalStatus.completed
+    assert run.config["retriever"] == "postgres-keyword"
+    assert run.config["embedding_model"] is None
+    assert run.config["collection"] is None
+    assert run.metrics["questions_scored"] == 23
+
+    report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
+    assert report["config"]["retriever"] == "postgres-keyword"
+    assert len(report["questions"]) == 23
