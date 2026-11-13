@@ -18,6 +18,7 @@ from app.models.user import User
 from app.evaluation.corpus import normalize
 from app.evaluation.postgres_keyword import postgres_keyword_retriever
 from app.models.document_chunk import DocumentChunk
+from app.evaluation.bm25 import bm25_retriever
 
 DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
 CORPUS = ROOT_DIR / "evaluation" / "corpus"
@@ -209,11 +210,84 @@ async def test_runner_records_hybrid_rrf_retriever(
     assert run.config["embedding_model"] == settings.EMBEDDING_MODEL
     assert run.config["collection"] == settings.QDRANT_COLLECTION
     assert run.config["fusion"] == {
-        "method": "reciprocal_rank_fusion",
-        "rank_constant": 60,
+    "method": "reciprocal_rank_fusion",
+    "rank_constant": 60,
+    "lexical_retriever": "postgres-keyword",
     }
     assert run.metrics["questions_scored"] == 23
 
     report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
     assert report["config"]["retriever"] == "hybrid-rrf"
+    assert len(report["questions"]) == 23
+
+async def test_bm25_retriever_returns_ranked_matching_chunks(
+    session, qdrant, upload_dir
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    retrieve = bm25_retriever(session, limit=10)
+    hits = retrieve("What is the refund window for annual plans?")
+
+    assert hits
+    assert len(hits) <= 10
+    assert [hit.score for hit in hits] == sorted(
+        (hit.score for hit in hits),
+        reverse=True,
+    )
+
+    chunk_ids = [hit.chunk_id for hit in hits]
+    contents = session.execute(
+        select(DocumentChunk.content).where(DocumentChunk.id.in_(chunk_ids))
+    ).scalars().all()
+    normalized_contents = [normalize(content) for content in contents]
+
+    assert any(
+        "refunds are available within 30 days of purchase for annual plans"
+        in content
+        for content in normalized_contents
+    )
+
+@pytest.mark.parametrize(
+    "retriever_name",
+    ["bm25", "hybrid-bm25-rrf"],
+)
+async def test_runner_records_bm25_retriever_variants(
+    retriever_name, session, qdrant, upload_dir, tmp_path
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    qdrant_client = qdrant if retriever_name == "hybrid-bm25-rrf" else None
+
+    outcome = run_retrieval_eval(
+        session,
+        qdrant_client,
+        DATASET,
+        f"test-{retriever_name}",
+        reports_dir=tmp_path / "reports",
+        retriever_name=retriever_name,
+    )
+
+    session.expire_all()
+    run = session.get(EvalRun, outcome.run.id)
+
+    assert run is not None
+    assert run.status == EvalStatus.completed
+    assert run.config["retriever"] == retriever_name
+    assert run.metrics["questions_scored"] == 23
+
+    if retriever_name == "bm25":
+        assert run.config["embedding_model"] is None
+        assert run.config["collection"] is None
+        assert run.config["fusion"] is None
+    else:
+        assert run.config["embedding_model"] == settings.EMBEDDING_MODEL
+        assert run.config["collection"] == settings.QDRANT_COLLECTION
+        assert run.config["fusion"] == {
+            "method": "reciprocal_rank_fusion",
+            "rank_constant": 60,
+            "lexical_retriever": "bm25",
+        }
+
+    report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
+    assert report["config"]["retriever"] == retriever_name
     assert len(report["questions"]) == 23

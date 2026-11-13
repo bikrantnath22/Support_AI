@@ -3,7 +3,9 @@
 Examples:
     uv run python -m app.evaluation.run_retrieval --name baseline-vector
     uv run python -m app.evaluation.run_retrieval --name keyword-v1 --retriever postgres-keyword
+    uv run python -m app.evaluation.run_retrieval --name bm25-v1 --retriever bm25
     uv run python -m app.evaluation.run_retrieval --name hybrid-rrf-postgres-v1 --retriever hybrid-rrf
+    uv run python -m app.evaluation.run_retrieval --name hybrid-rrf-bm25-v1 --retriever hybrid-bm25-rrf
 """
 
 import argparse
@@ -24,6 +26,7 @@ from app.ai.ingestion.embeddings import embed_query
 from app.ai.ingestion.vector_store import get_client, search_vectors
 from app.core.config import ROOT_DIR, settings
 from app.db.sync_session import SyncSessionLocal
+from app.evaluation.bm25 import bm25_retriever
 from app.evaluation.dataset import load_dataset
 from app.evaluation.hybrid_retrieval import reciprocal_rank_fusion
 from app.evaluation.postgres_keyword import postgres_keyword_retriever
@@ -120,7 +123,11 @@ def indexing_configs(session: Session) -> list[dict]:
     for config in configs:
         if not config:
             continue
-        clean = {key: value for key, value in config.items() if key != "skipped_pages"}
+        clean = {
+            key: value
+            for key, value in config.items()
+            if key != "skipped_pages"
+        }
         seen[json.dumps(clean, sort_keys=True)] = clean
 
     return list(seen.values())
@@ -171,8 +178,19 @@ def run_retrieval_eval(
     questions = load_dataset(dataset_path)
     sha, dirty = git_info()
 
-    uses_vector = retriever_name in {"vector", "hybrid-rrf"}
-    uses_fusion = retriever_name == "hybrid-rrf"
+    uses_vector = retriever_name in {
+        "vector",
+        "hybrid-rrf",
+        "hybrid-bm25-rrf",
+    }
+    uses_fusion = retriever_name in {
+        "hybrid-rrf",
+        "hybrid-bm25-rrf",
+    }
+
+    lexical_retriever_name = (
+        "bm25" if retriever_name == "hybrid-bm25-rrf" else "postgres-keyword"
+    )
 
     run = EvalRun(
         name=name[:120],
@@ -182,14 +200,19 @@ def run_retrieval_eval(
         num_cases=len(questions),
         config={
             "retriever": retriever_name,
-            "embedding_model": settings.EMBEDDING_MODEL if uses_vector else None,
+            "embedding_model": (
+                settings.EMBEDDING_MODEL if uses_vector else None
+            ),
             "collection": (
-                (collection or settings.QDRANT_COLLECTION) if uses_vector else None
+                (collection or settings.QDRANT_COLLECTION)
+                if uses_vector
+                else None
             ),
             "fusion": (
                 {
                     "method": "reciprocal_rank_fusion",
                     "rank_constant": RRF_RANK_CONSTANT,
+                    "lexical_retriever": lexical_retriever_name,
                 }
                 if uses_fusion
                 else None
@@ -210,22 +233,32 @@ def run_retrieval_eval(
         if active_retriever is None:
             if retriever_name == "vector":
                 if qdrant is None:
-                    raise ValueError("The vector retriever requires a Qdrant client.")
+                    raise ValueError(
+                        "The vector retriever requires a Qdrant client."
+                    )
                 active_retriever = vector_retriever(qdrant, collection)
 
             elif retriever_name == "postgres-keyword":
                 active_retriever = postgres_keyword_retriever(session)
 
-            elif retriever_name == "hybrid-rrf":
+            elif retriever_name == "bm25":
+                active_retriever = bm25_retriever(session)
+
+            elif retriever_name in {"hybrid-rrf", "hybrid-bm25-rrf"}:
                 if qdrant is None:
                     raise ValueError(
                         "The hybrid RRF retriever requires a Qdrant client."
                     )
 
                 vector = vector_retriever(qdrant, collection)
-                keyword = postgres_keyword_retriever(session)
+
+                if retriever_name == "hybrid-bm25-rrf":
+                    lexical = bm25_retriever(session)
+                else:
+                    lexical = postgres_keyword_retriever(session)
+
                 active_retriever = reciprocal_rank_fusion(
-                    (vector, keyword),
+                    (vector, lexical),
                     limit=DEPTH,
                     rank_constant=RRF_RANK_CONSTANT,
                 )
@@ -270,7 +303,9 @@ def print_outcome(outcome: RunOutcome) -> None:
     run = outcome.run
     evaluation = outcome.evaluation
     metrics = run.metrics
-    uncommitted = " (uncommitted changes)" if run.config.get("git_dirty") else ""
+    uncommitted = (
+        " (uncommitted changes)" if run.config.get("git_dirty") else ""
+    )
 
     print(f"run '{run.name}' {run.status.value}  (id {run.id})")
     print(
@@ -358,7 +393,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--retriever",
-        choices=("vector", "postgres-keyword", "hybrid-rrf"),
+        choices=(
+            "vector",
+            "postgres-keyword",
+            "bm25",
+            "hybrid-rrf",
+            "hybrid-bm25-rrf",
+        ),
         default="vector",
         help="retriever to evaluate",
     )
@@ -367,7 +408,8 @@ def main() -> int:
     with SyncSessionLocal() as session:
         qdrant = (
             get_client()
-            if args.retriever in {"vector", "hybrid-rrf"}
+            if args.retriever
+            in {"vector", "hybrid-rrf", "hybrid-bm25-rrf"}
             else None
         )
 
