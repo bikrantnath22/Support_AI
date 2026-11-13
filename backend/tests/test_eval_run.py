@@ -19,6 +19,9 @@ from app.evaluation.corpus import normalize
 from app.evaluation.postgres_keyword import postgres_keyword_retriever
 from app.models.document_chunk import DocumentChunk
 from app.evaluation.bm25 import bm25_retriever
+from app.evaluation.cross_encoder import cross_encoder_reranker
+from app.evaluation.retrieval_eval import Retrieved
+from app.evaluation.cross_encoder import DEFAULT_RERANKER_MODEL
 
 DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v1.jsonl"
 CORPUS = ROOT_DIR / "evaluation" / "corpus"
@@ -290,4 +293,96 @@ async def test_runner_records_bm25_retriever_variants(
 
     report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
     assert report["config"]["retriever"] == retriever_name
+    assert len(report["questions"]) == 23
+
+async def test_cross_encoder_reranker_reorders_candidates(
+    session, qdrant, upload_dir
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    rows = session.execute(
+        select(DocumentChunk.id, DocumentChunk.content)
+        .join(Document, Document.id == DocumentChunk.document_id)
+        .where(Document.status == DocumentStatus.ready)
+        .order_by(DocumentChunk.id)
+        .limit(2)
+    ).all()
+
+    assert len(rows) == 2
+
+    candidate_ids = [chunk_id for chunk_id, _ in rows]
+    expected_pairs = [
+        ("Which passage answers the question?", content)
+        for _, content in rows
+    ]
+
+    class FakeCrossEncoder:
+        def predict(self, pairs, *, batch_size, show_progress_bar):
+            assert pairs == expected_pairs
+            assert batch_size == 16
+            assert show_progress_bar is False
+            return [0.1, 0.9]
+
+    candidates = lambda question: [
+        Retrieved(chunk_id=chunk_id, score=1.0)
+        for chunk_id in candidate_ids
+    ]
+
+    rerank = cross_encoder_reranker(
+        session,
+        candidates,
+        model=FakeCrossEncoder(),
+    )
+    hits = rerank("Which passage answers the question?")
+
+    assert [hit.chunk_id for hit in hits] == [
+        candidate_ids[1],
+        candidate_ids[0],
+    ]
+    assert [hit.score for hit in hits] == [0.9, 0.1]
+
+async def test_runner_records_reranked_hybrid_retriever(
+    session, qdrant, upload_dir, tmp_path, monkeypatch
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    captured = {}
+
+    def fake_reranker(session_arg, candidates, **kwargs):
+        captured.update(kwargs)
+        return candidates
+
+    monkeypatch.setattr(
+        "app.evaluation.run_retrieval.cross_encoder_reranker",
+        fake_reranker,
+    )
+
+    outcome = run_retrieval_eval(
+        session,
+        qdrant,
+        DATASET,
+        "test-hybrid-bm25-reranked",
+        reports_dir=tmp_path / "reports",
+        retriever_name="hybrid-bm25-rrf-reranked",
+    )
+
+    session.expire_all()
+    run = session.get(EvalRun, outcome.run.id)
+
+    assert run is not None
+    assert run.status == EvalStatus.completed
+    assert run.config["retriever"] == "hybrid-bm25-rrf-reranked"
+    assert run.config["fusion"]["lexical_retriever"] == "bm25"
+    assert run.config["reranker"]["model"] == DEFAULT_RERANKER_MODEL
+    assert run.config["reranker"]["candidate_limit"] > 0
+    assert run.config["reranker"]["batch_size"] == 16
+    assert captured == {
+        "model_name": DEFAULT_RERANKER_MODEL,
+        "limit": run.config["reranker"]["candidate_limit"],
+        "batch_size": 16,
+    }
+    assert run.metrics["questions_scored"] == 23
+
+    report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
+    assert report["config"]["retriever"] == "hybrid-bm25-rrf-reranked"
     assert len(report["questions"]) == 23

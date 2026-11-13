@@ -6,6 +6,7 @@ Examples:
     uv run python -m app.evaluation.run_retrieval --name bm25-v1 --retriever bm25
     uv run python -m app.evaluation.run_retrieval --name hybrid-rrf-postgres-v1 --retriever hybrid-rrf
     uv run python -m app.evaluation.run_retrieval --name hybrid-rrf-bm25-v1 --retriever hybrid-bm25-rrf
+    uv run python -m app.evaluation.run_retrieval --name hybrid-bm25-reranked-v1 --retriever hybrid-bm25-rrf-reranked
 """
 
 import argparse
@@ -27,6 +28,10 @@ from app.ai.ingestion.vector_store import get_client, search_vectors
 from app.core.config import ROOT_DIR, settings
 from app.db.sync_session import SyncSessionLocal
 from app.evaluation.bm25 import bm25_retriever
+from app.evaluation.cross_encoder import (
+    DEFAULT_RERANKER_MODEL,
+    cross_encoder_reranker,
+)
 from app.evaluation.dataset import load_dataset
 from app.evaluation.hybrid_retrieval import reciprocal_rank_fusion
 from app.evaluation.postgres_keyword import postgres_keyword_retriever
@@ -48,6 +53,7 @@ from app.models.eval_run import EvalRun, EvalStatus
 DEFAULT_DATASET = ROOT_DIR / "evaluation" / "datasets" / "kb-v2.jsonl"
 REPORTS_DIR = ROOT_DIR / "evaluation" / "reports"
 RRF_RANK_CONSTANT = 60
+RERANKER_BATCH_SIZE = 16
 
 
 @dataclass
@@ -178,18 +184,23 @@ def run_retrieval_eval(
     questions = load_dataset(dataset_path)
     sha, dirty = git_info()
 
-    uses_vector = retriever_name in {
-        "vector",
-        "hybrid-rrf",
+    reranked_retriever_name = "hybrid-bm25-rrf-reranked"
+    bm25_hybrid_names = {
         "hybrid-bm25-rrf",
+        reranked_retriever_name,
     }
-    uses_fusion = retriever_name in {
+    hybrid_names = {
         "hybrid-rrf",
-        "hybrid-bm25-rrf",
+        *bm25_hybrid_names,
     }
 
+    uses_vector = retriever_name in {"vector", *hybrid_names}
+    uses_fusion = retriever_name in hybrid_names
+    uses_reranker = retriever_name == reranked_retriever_name
+    uses_bm25 = retriever_name in bm25_hybrid_names
+
     lexical_retriever_name = (
-        "bm25" if retriever_name == "hybrid-bm25-rrf" else "postgres-keyword"
+        "bm25" if uses_bm25 else "postgres-keyword"
     )
 
     run = EvalRun(
@@ -215,6 +226,15 @@ def run_retrieval_eval(
                     "lexical_retriever": lexical_retriever_name,
                 }
                 if uses_fusion
+                else None
+            ),
+            "reranker": (
+                {
+                    "model": DEFAULT_RERANKER_MODEL,
+                    "candidate_limit": DEPTH,
+                    "batch_size": RERANKER_BATCH_SIZE,
+                }
+                if uses_reranker
                 else None
             ),
             "depth": DEPTH,
@@ -244,24 +264,35 @@ def run_retrieval_eval(
             elif retriever_name == "bm25":
                 active_retriever = bm25_retriever(session)
 
-            elif retriever_name in {"hybrid-rrf", "hybrid-bm25-rrf"}:
+            elif retriever_name in hybrid_names:
                 if qdrant is None:
                     raise ValueError(
-                        "The hybrid RRF retriever requires a Qdrant client."
+                        "The hybrid retriever requires a Qdrant client."
                     )
 
                 vector = vector_retriever(qdrant, collection)
 
-                if retriever_name == "hybrid-bm25-rrf":
+                if retriever_name in bm25_hybrid_names:
                     lexical = bm25_retriever(session)
                 else:
                     lexical = postgres_keyword_retriever(session)
 
-                active_retriever = reciprocal_rank_fusion(
+                fused = reciprocal_rank_fusion(
                     (vector, lexical),
                     limit=DEPTH,
                     rank_constant=RRF_RANK_CONSTANT,
                 )
+
+                if uses_reranker:
+                    active_retriever = cross_encoder_reranker(
+                        session,
+                        fused,
+                        model_name=DEFAULT_RERANKER_MODEL,
+                        limit=DEPTH,
+                        batch_size=RERANKER_BATCH_SIZE,
+                    )
+                else:
+                    active_retriever = fused
 
             else:
                 raise ValueError(f"Unknown retriever: {retriever_name}")
@@ -399,6 +430,7 @@ def main() -> int:
             "bm25",
             "hybrid-rrf",
             "hybrid-bm25-rrf",
+            "hybrid-bm25-rrf-reranked",
         ),
         default="vector",
         help="retriever to evaluate",
@@ -409,7 +441,12 @@ def main() -> int:
         qdrant = (
             get_client()
             if args.retriever
-            in {"vector", "hybrid-rrf", "hybrid-bm25-rrf"}
+            in {
+                "vector",
+                "hybrid-rrf",
+                "hybrid-bm25-rrf",
+                "hybrid-bm25-rrf-reranked",
+            }
             else None
         )
 
