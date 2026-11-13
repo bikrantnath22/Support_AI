@@ -184,3 +184,36 @@ async def test_runner_records_postgres_keyword_retriever(
     report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
     assert report["config"]["retriever"] == "postgres-keyword"
     assert len(report["questions"]) == 23
+
+
+async def test_runner_records_hybrid_rrf_retriever(
+    session, qdrant, upload_dir, tmp_path
+):
+    ingest_markdown_corpus(session, qdrant, upload_dir)
+
+    outcome = run_retrieval_eval(
+        session,
+        qdrant,
+        DATASET,
+        "test-hybrid-rrf",
+        reports_dir=tmp_path / "reports",
+        retriever_name="hybrid-rrf",
+    )
+
+    session.expire_all()
+    run = session.get(EvalRun, outcome.run.id)
+
+    assert run is not None
+    assert run.status == EvalStatus.completed
+    assert run.config["retriever"] == "hybrid-rrf"
+    assert run.config["embedding_model"] == settings.EMBEDDING_MODEL
+    assert run.config["collection"] == settings.QDRANT_COLLECTION
+    assert run.config["fusion"] == {
+        "method": "reciprocal_rank_fusion",
+        "rank_constant": 60,
+    }
+    assert run.metrics["questions_scored"] == 23
+
+    report = json.loads(outcome.report_path.read_text(encoding="utf-8"))
+    assert report["config"]["retriever"] == "hybrid-rrf"
+    assert len(report["questions"]) == 23
