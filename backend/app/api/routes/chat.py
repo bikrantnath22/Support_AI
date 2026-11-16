@@ -15,7 +15,8 @@ from app.core.roles import Role
 from app.db.session import get_db
 from app.models.chat_message import ChatMessage, MessageRole
 from app.models.chat_session import ChatSession, SessionStatus
-from app.models.ticket import Ticket
+from app.models.ticket import EscalationReason, Ticket
+from app.models.ticket_event import ActorType
 from app.models.user import User
 from app.schemas.chat import (
     ChatMessageCreate,
@@ -24,24 +25,113 @@ from app.schemas.chat import (
     ChatSessionOut,
     ChatTurnOut,
 )
+from app.schemas.ticket import TicketCreate
+from app.services.tickets import (
+    InvalidTransition,
+    create_ticket,
+    escalate_ticket,
+)
 from app.workers.memory_tasks import process_chat_turn_memory
+
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 
-def _retrieve_and_answer(
+async def _retrieve_and_answer(
     question: str,
     customer_id: str,
     conversation_history: list[dict[str, str]],
 ):
-    """Run the LangGraph workflow for retrieval, memory recall, and answering."""
-    return run_support_graph(
+    """Await the async LangGraph workflow."""
+    return await run_support_graph(
         question,
         customer_id,
         conversation_history,
     )
+
+
+async def _create_or_escalate_critic_ticket(
+    db: AsyncSession,
+    user: User,
+    session_id: UUID,
+    linked_ticket_id: UUID | None,
+    question: str,
+    ai_summary: str | None,
+) -> Ticket:
+    """Escalate the linked ticket or create one for the human handoff."""
+    reason = EscalationReason.critic_rejected
+    summary = (ai_summary or "").strip()[:2000] or (
+        "The assistant could not verify an answer against the support "
+        "documents, so human review is needed."
+    )
+
+    if linked_ticket_id is not None:
+        try:
+            ticket = await escalate_ticket(
+                db,
+                user,
+                linked_ticket_id,
+                reason,
+                ai_summary=summary,
+                actor_type=ActorType.ai,
+            )
+        except InvalidTransition:
+            # A resolved or closed ticket cannot be reopened by this workflow.
+            logger.info(
+                "Creating a new handoff ticket because linked ticket %s "
+                "cannot be escalated",
+                linked_ticket_id,
+            )
+        else:
+            if ticket is not None:
+                return ticket
+
+    description = (
+        "Customer request requiring human review:\n"
+        f"{question.strip()[:6000]}\n\n"
+        "AI handoff summary:\n"
+        f"{summary}"
+    )
+
+    ticket = await create_ticket(
+        db,
+        user,
+        TicketCreate(
+            subject="Support assistant handoff",
+            description=description,
+        ),
+        actor_type=ActorType.ai,
+    )
+
+    # Link the new ticket to this chat session. The escalation service commits
+    # this association along with the ticket handoff.
+    session_row = await db.scalar(
+        select(ChatSession)
+        .where(
+            ChatSession.id == session_id,
+            ChatSession.customer_id == user.id,
+        )
+        .with_for_update()
+    )
+    if session_row is None:
+        raise RuntimeError("Chat session disappeared during human handoff.")
+
+    session_row.ticket_id = ticket.id
+
+    escalated_ticket = await escalate_ticket(
+        db,
+        user,
+        ticket.id,
+        reason,
+        ai_summary=summary,
+        actor_type=ActorType.ai,
+    )
+    if escalated_ticket is None:
+        raise RuntimeError("Could not escalate the new handoff ticket.")
+
+    return escalated_ticket
 
 
 @router.post(
@@ -165,8 +255,7 @@ async def send_chat_message(
 
     started = perf_counter()
     try:
-        answer = await asyncio.to_thread(
-            _retrieve_and_answer,
+        answer = await _retrieve_and_answer(
             question,
             str(user.id),
             conversation_history,
@@ -179,8 +268,8 @@ async def send_chat_message(
         ) from exc
     latency_ms = round((perf_counter() - started) * 1000)
 
-    # Recheck ownership and status after the model call. Lock the row while
-    # saving the completed turn so an escalated session doesn't get an AI reply.
+    # Recheck ownership and status after the model call, then lock the session
+    # before deciding whether the answer or a human handoff should be saved.
     locked_session = await db.scalar(
         select(ChatSession)
         .where(
@@ -197,6 +286,55 @@ async def send_chat_message(
             "This chat session is no longer active",
         )
 
+    assistant_content = answer.content
+
+    if answer.needs_handoff:
+        try:
+            ticket = await _create_or_escalate_critic_ticket(
+                db,
+                user,
+                session_id,
+                locked_session.ticket_id,
+                question,
+                answer.ai_summary,
+            )
+        except Exception as exc:
+            logger.exception(
+                "Could not create the Critic handoff for session %s",
+                session_id,
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "The support team handoff could not be completed. Please try again.",
+            ) from exc
+
+        assistant_content = (
+            "I couldn't verify a reliable answer from the support documents. "
+            "I've sent this to the support team. "
+            f"Your ticket number is {ticket.id}."
+        )
+
+        # Ticket services commit their changes, so reacquire and recheck the
+        # session before saving this chat turn.
+        locked_session = await db.scalar(
+            select(ChatSession)
+            .where(
+                ChatSession.id == session_id,
+                ChatSession.customer_id == user.id,
+            )
+            .with_for_update()
+        )
+        if locked_session is None:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND,
+                "Chat session not found",
+            )
+        if locked_session.status != SessionStatus.active:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "This chat session is no longer active",
+            )
+
     user_message = ChatMessage(
         session_id=session_id,
         role=MessageRole.user,
@@ -207,7 +345,7 @@ async def send_chat_message(
         session_id=session_id,
         role=MessageRole.assistant,
         author_id=None,
-        content=answer.content,
+        content=assistant_content,
         citations=answer.citations,
         confidence=None,
         model_name=answer.model_name,

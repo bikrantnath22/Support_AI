@@ -66,7 +66,13 @@ def rewrite_retrieval_question(
         raise ValueError("question must not be empty.")
 
     history = _bounded_history(conversation_history or [])
+    logger.warning(
+        "RETRIEVAL_REWRITE_ENTERED history_count=%d",
+        len(history),
+    )
+
     if not history:
+        logger.warning("RETRIEVAL_GEMINI_REWRITE_SKIPPED reason=no_history")
         return original_question
 
     system_instruction = (
@@ -85,6 +91,11 @@ def rewrite_retrieval_question(
     }
 
     try:
+        logger.warning(
+            "RETRIEVAL_GEMINI_REWRITE_STARTED model=%s",
+            RETRIEVAL_MODEL,
+        )
+
         response = _client().models.generate_content(
             model=RETRIEVAL_MODEL,
             contents=json.dumps(prompt_data, ensure_ascii=False),
@@ -105,7 +116,18 @@ def rewrite_retrieval_question(
             raise ValueError("Gemini returned an empty rewrite response.")
 
         rewritten = result.standalone_question.strip()
-        return rewritten or original_question
+        if not rewritten:
+            logger.warning(
+                "Gemini returned an empty rewrite; using the original question."
+            )
+            return original_question
+
+        logger.warning(
+            "RETRIEVAL_GEMINI_REWRITE_COMPLETED model=%s changed=%s",
+            RETRIEVAL_MODEL,
+            rewritten != original_question,
+        )
+        return rewritten
 
     except Exception:
         # Hybrid retrieval can still use the customer's original wording.

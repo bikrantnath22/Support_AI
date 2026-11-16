@@ -26,7 +26,13 @@ def is_staff(user: User) -> bool:
     return user.role in STAFF_ROLES
 
 
-async def create_ticket(db: AsyncSession, customer: User, data: TicketCreate) -> Ticket:
+async def create_ticket(
+    db: AsyncSession,
+    customer: User,
+    data: TicketCreate,
+    *,
+    actor_type: ActorType = ActorType.human,
+) -> Ticket:
     ticket = Ticket(
         customer_id=customer.id,
         subject=data.subject,
@@ -39,15 +45,14 @@ async def create_ticket(db: AsyncSession, customer: User, data: TicketCreate) ->
         TicketEvent(
             ticket_id=ticket.id,
             event_type=EventType.created,
-            actor_type=ActorType.human,
-            actor_id=customer.id,
+            actor_type=actor_type,
+            actor_id=customer.id if actor_type == ActorType.human else None,
             to_value=TicketStatus.open.value,
         )
     )
     await db.commit()
     await db.refresh(ticket)
     return ticket
-
 
 async def list_tickets(
     db: AsyncSession,
