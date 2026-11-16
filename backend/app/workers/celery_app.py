@@ -5,7 +5,7 @@ from app.core.config import settings
 celery_app = Celery(
     "supportai",
     broker=settings.REDIS_URL,
-    include=["app.workers.tasks"],  # loaded by the worker only, never by the API
+    include=["app.workers.tasks", "app.workers.memory_tasks"],  # loaded by the worker only, never by the API and memory
 )
 
 celery_app.conf.update(
