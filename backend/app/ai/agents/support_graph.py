@@ -12,6 +12,7 @@ from app.ai.answering import (
     GroundedAnswer,
     generate_grounded_answer,
 )
+from app.ai.agents.retrieval_agent import rewrite_retrieval_question
 from app.ai.agents.router import Route, classify_message
 from app.ai.ingestion.vector_store import get_client
 from app.ai.retrieval.hybrid import RetrievedChunk, retrieve_hybrid
@@ -29,6 +30,7 @@ class SupportState(TypedDict, total=False):
     customer_context: list[str]
     route: Route
     route_reason: str
+    retrieval_question: str
     chunks: list[RetrievedChunk]
     answer: GroundedAnswer
 
@@ -74,22 +76,35 @@ def route_message(state: SupportState) -> dict:
 
 def route_after_router(
     state: SupportState,
-) -> Literal["retrieve_evidence", "handle_non_kb"]:
+) -> Literal["rewrite_question", "handle_non_kb"]:
     """Choose the next node based on the Router's classification."""
     if state.get("route") == "knowledge_base":
-        return "retrieve_evidence"
+        return "rewrite_question"
     return "handle_non_kb"
 
 
+def rewrite_question(state: SupportState) -> dict:
+    """Resolve follow-up references before searching the knowledge base."""
+    rewritten = rewrite_retrieval_question(
+        state["question"],
+        conversation_history=state.get("conversation_history", []),
+    )
+    return {"retrieval_question": rewritten}
+
+
 def retrieve_evidence(state: SupportState) -> dict:
-    """Retrieve evidence using the production hybrid retriever."""
+    """Retrieve evidence using the cached vector + BM25 hybrid search."""
+    search_question = (
+        state.get("retrieval_question") or state["question"]
+    )
+
     with SyncSessionLocal() as session:
         index = bm25_index_cache.get(session)
         chunks = retrieve_hybrid(
             session,
             get_client(),
             index,
-            state["question"],
+            search_question,
             limit=10,
             candidate_limit=10,
         )
@@ -107,7 +122,7 @@ def route_after_retrieval(
 
 
 def generate_answer(state: SupportState) -> dict:
-    """Generate an answer from retrieved evidence and customer context."""
+    """Answer the original question using retrieved evidence and memory."""
     answer = generate_grounded_answer(
         state["question"],
         state.get("chunks", []),
@@ -129,7 +144,7 @@ def abstain(state: SupportState) -> dict:
 
 
 def handle_non_kb_route(state: SupportState) -> dict:
-    """Give a safe response for routes whose agents are added in later steps."""
+    """Respond safely while tool and handoff agents are still being built."""
     route = state.get("route")
 
     if route == "account_tool":
@@ -161,6 +176,7 @@ def _compiled_graph():
 
     builder.add_node("load_customer_memory", load_customer_memory)
     builder.add_node("route_message", route_message)
+    builder.add_node("rewrite_question", rewrite_question)
     builder.add_node("retrieve_evidence", retrieve_evidence)
     builder.add_node("generate_answer", generate_answer)
     builder.add_node("abstain", abstain)
@@ -173,10 +189,12 @@ def _compiled_graph():
         "route_message",
         route_after_router,
         {
-            "retrieve_evidence": "retrieve_evidence",
+            "rewrite_question": "rewrite_question",
             "handle_non_kb": "handle_non_kb_route",
         },
     )
+
+    builder.add_edge("rewrite_question", "retrieve_evidence")
 
     builder.add_conditional_edges(
         "retrieve_evidence",
