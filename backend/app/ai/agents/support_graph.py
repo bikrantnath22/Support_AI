@@ -51,6 +51,7 @@ class SupportState(TypedDict, total=False):
     customer_context: list[str]
     route: Route
     route_reason: str
+    route_handoff_summary: str
     retrieval_question: str
     chunks: list[RetrievedChunk]
     answer: GroundedAnswer
@@ -102,6 +103,7 @@ async def route_message(state: SupportState) -> dict:
     return {
         "route": decision.route,
         "route_reason": decision.reason,
+        "route_handoff_summary": decision.handoff_summary,
     }
 
 
@@ -269,20 +271,61 @@ def abstain(state: SupportState) -> dict:
 
 
 def handle_non_kb_route(state: SupportState) -> dict:
-    """Give safe responses for routes not implemented yet."""
+    """Respond safely and flag routes that require a human handoff."""
     route = state.get("route")
 
     if route in {"human", "sensitive"}:
-        content = "Please contact the support team for help with this request."
-    else:
-        content = (
-            "I can help with questions about the supported service, "
-            "its policies, and support options."
-        )
+        if route == "sensitive":
+            escalation_reason = "sensitive_topic"
+            content = (
+                "I've sent this sensitive request to the support team "
+                "for human review."
+            )
+            fallback_summary = (
+                "The customer raised a sensitive matter requiring human review. "
+                "Review the conversation for context."
+            )
+        elif state.get("route_reason") == "router_unavailable":
+            escalation_reason = "tool_failure"
+            content = (
+                "The assistant couldn't route this request, so I've sent it "
+                "to the support team for help."
+            )
+            fallback_summary = (
+                "The message router was unavailable; human review is needed."
+            )
+        else:
+            escalation_reason = "user_requested"
+            content = (
+                "I've sent your request to the support team for a human response."
+            )
+            fallback_summary = (
+                "The customer requested a human support representative. "
+                "Review the conversation for context."
+            )
+
+        summary = (
+            state.get("route_handoff_summary", "").strip()
+            or fallback_summary
+        )[:1000]
+
+        return {
+            "answer": GroundedAnswer(
+                content=content,
+                citations=[],
+                model_name="deterministic-router-handoff",
+            ),
+            "needs_handoff": True,
+            "escalation_reason": escalation_reason,
+            "handoff_summary": summary,
+        }
 
     return {
         "answer": GroundedAnswer(
-            content=content,
+            content=(
+                "I can help with questions about the supported service, "
+                "its policies, and support options."
+            ),
             citations=[],
             model_name="deterministic-router",
         )

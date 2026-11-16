@@ -52,20 +52,37 @@ async def _retrieve_and_answer(
     )
 
 
-async def _create_or_escalate_critic_ticket(
+async def _create_or_escalate_handoff_ticket(
     db: AsyncSession,
     user: User,
     session_id: UUID,
     linked_ticket_id: UUID | None,
     question: str,
+    escalation_reason: str | None,
     ai_summary: str | None,
 ) -> Ticket:
     """Escalate the linked ticket or create one for the human handoff."""
-    reason = EscalationReason.critic_rejected
-    summary = (ai_summary or "").strip()[:2000] or (
-        "The assistant could not verify an answer against the support "
-        "documents, so human review is needed."
+    reason = EscalationReason(
+        escalation_reason or EscalationReason.critic_rejected.value
     )
+
+    fallback_summaries = {
+        EscalationReason.critic_rejected: (
+            "The assistant could not verify an answer against the support "
+            "documents, so human review is needed."
+        ),
+        EscalationReason.user_requested: (
+            "The customer requested a human support representative."
+        ),
+        EscalationReason.sensitive_topic: (
+            "The customer raised a sensitive matter requiring human review."
+        ),
+        EscalationReason.tool_failure: (
+            "The support assistant could not route the request; human review "
+            "is needed."
+        ),
+    }
+    summary = (ai_summary or "").strip()[:2000] or fallback_summaries[reason]
 
     if linked_ticket_id is not None:
         try:
@@ -88,6 +105,14 @@ async def _create_or_escalate_critic_ticket(
             if ticket is not None:
                 return ticket
 
+    subjects = {
+        EscalationReason.critic_rejected: (
+            "Support assistant answer requires review"
+        ),
+        EscalationReason.user_requested: "Customer requested human support",
+        EscalationReason.sensitive_topic: "Sensitive support request",
+        EscalationReason.tool_failure: "Support assistant routing failure",
+    }
     description = (
         "Customer request requiring human review:\n"
         f"{question.strip()[:6000]}\n\n"
@@ -99,7 +124,7 @@ async def _create_or_escalate_critic_ticket(
         db,
         user,
         TicketCreate(
-            subject="Support assistant handoff",
+            subject=subjects[reason],
             description=description,
         ),
         actor_type=ActorType.ai,
@@ -132,6 +157,26 @@ async def _create_or_escalate_critic_ticket(
         raise RuntimeError("Could not escalate the new handoff ticket.")
 
     return escalated_ticket
+
+
+def _handoff_response(reason: str | None, ticket_id: UUID) -> str:
+    """Create a deterministic customer response for the completed handoff."""
+    if reason == EscalationReason.critic_rejected.value:
+        message = (
+            "I couldn't verify a reliable answer from the support documents. "
+            "I've sent this to the support team."
+        )
+    elif reason == EscalationReason.sensitive_topic.value:
+        message = "I've sent this sensitive request to the support team for review."
+    elif reason == EscalationReason.user_requested.value:
+        message = "I've sent your request to the support team for a human response."
+    else:
+        message = (
+            "The assistant couldn't route this request, so I've sent it "
+            "to the support team."
+        )
+
+    return f"{message} Your ticket number is {ticket_id}."
 
 
 @router.post(
@@ -290,17 +335,18 @@ async def send_chat_message(
 
     if answer.needs_handoff:
         try:
-            ticket = await _create_or_escalate_critic_ticket(
+            ticket = await _create_or_escalate_handoff_ticket(
                 db,
                 user,
                 session_id,
                 locked_session.ticket_id,
                 question,
+                answer.escalation_reason,
                 answer.ai_summary,
             )
         except Exception as exc:
             logger.exception(
-                "Could not create the Critic handoff for session %s",
+                "Could not complete human handoff for session %s",
                 session_id,
             )
             raise HTTPException(
@@ -308,10 +354,9 @@ async def send_chat_message(
                 "The support team handoff could not be completed. Please try again.",
             ) from exc
 
-        assistant_content = (
-            "I couldn't verify a reliable answer from the support documents. "
-            "I've sent this to the support team. "
-            f"Your ticket number is {ticket.id}."
+        assistant_content = _handoff_response(
+            answer.escalation_reason,
+            ticket.id,
         )
 
         # Ticket services commit their changes, so reacquire and recheck the
