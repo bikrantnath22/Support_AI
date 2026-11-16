@@ -2,7 +2,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
-
+from pydantic import SecretStr
 BACKEND_DIR = Path(__file__).resolve().parents[2]   # E:\SupportAI\backend
 ROOT_DIR = Path(__file__).resolve().parents[3]      # E:\SupportAI
 
@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     INGEST_STALE_MINUTES: int = 30
     INGEST_REQUEUE_AFTER_MINUTES: int = 5
+
+    REDIS_CACHE_URL: str = "redis://localhost:6379/1"
+    QUERY_EMBEDDING_CACHE_TTL_SECONDS: int = 86400
+    RETRIEVAL_CACHE_TTL_SECONDS: int = 1800
+
+    GROQ_API_KEY: SecretStr | None = None
+    GEMINI_API_KEY: SecretStr | None = None
 
     @property
     def database_url(self) -> URL:
