@@ -11,6 +11,17 @@ from app.ai.retrieval.hybrid import RetrievedChunk
 
 _REFERENCE = re.compile(r"\[S(\d+)\]")
 
+_CRITIC_RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "supported": {"type": "boolean"},
+        "feedback": {"type": "string"},
+        "handoff_summary": {"type": "string"},
+    },
+    "required": ["supported", "feedback", "handoff_summary"],
+    "additionalProperties": False,
+}
+
 
 class CriticVerdict(BaseModel):
     """Structured result from the answer critic."""
@@ -111,8 +122,9 @@ def critique_grounded_answer(
                     "feedback so the answer can be retried using the same "
                     "sources. Also provide a short, neutral handoff_summary "
                     "for a human support agent. Do not invent customer facts. "
-                    "Return only JSON with exactly these fields: supported "
-                    "(boolean), feedback (string), handoff_summary (string)."
+                    "Return only a JSON object with exactly these fields: "
+                    "supported (boolean), feedback (string), and "
+                    "handoff_summary (string)."
                 ),
             },
             {
@@ -121,8 +133,17 @@ def critique_grounded_answer(
             },
         ],
         temperature=0,
-        max_completion_tokens=350,
-        response_format={"type": "json_object"},
+        max_completion_tokens=1024,
+        reasoning_effort="low",
+        reasoning_format="hidden",
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "critic_verdict",
+                "strict": True,
+                "schema": _CRITIC_RESPONSE_SCHEMA,
+            },
+        },
     )
 
     raw_result = completion.choices[0].message.content or ""
