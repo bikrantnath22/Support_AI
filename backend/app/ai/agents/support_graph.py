@@ -19,7 +19,7 @@ from app.ai.agents.critic_agent import (
     critique_grounded_answer,
 )
 from app.ai.agents.retrieval_agent import rewrite_retrieval_question
-from app.ai.agents.router import Route, classify_message
+from app.ai.agents.router import HandoffReason, Route, classify_message
 from app.ai.agents.tool_agent import run_ticket_tool_agent
 from app.ai.ingestion.vector_store import get_client
 from app.ai.retrieval.hybrid import RetrievedChunk, retrieve_hybrid
@@ -51,6 +51,7 @@ class SupportState(TypedDict, total=False):
     customer_context: list[str]
     route: Route
     route_reason: str
+    route_handoff_reason: HandoffReason
     route_handoff_summary: str
     retrieval_question: str
     chunks: list[RetrievedChunk]
@@ -103,6 +104,7 @@ async def route_message(state: SupportState) -> dict:
     return {
         "route": decision.route,
         "route_reason": decision.reason,
+        "route_handoff_reason": decision.handoff_reason,
         "route_handoff_summary": decision.handoff_summary,
     }
 
@@ -294,7 +296,7 @@ def handle_non_kb_route(state: SupportState) -> dict:
             fallback_summary = (
                 "The message router was unavailable; human review is needed."
             )
-        else:
+        elif state.get("route_handoff_reason") == "user_requested":
             escalation_reason = "user_requested"
             content = (
                 "I've sent your request to the support team for a human response."
@@ -302,6 +304,16 @@ def handle_non_kb_route(state: SupportState) -> dict:
             fallback_summary = (
                 "The customer requested a human support representative. "
                 "Review the conversation for context."
+            )
+        else:
+            escalation_reason = "unsupported_action"
+            content = (
+                "I can't complete this request with the available support tools, "
+                "so I've sent it to the support team."
+            )
+            fallback_summary = (
+                "The customer requested an action that is not supported by the "
+                "available ticket tools. Review the request and assist."
             )
 
         summary = (

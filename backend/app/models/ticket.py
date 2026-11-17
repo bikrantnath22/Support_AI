@@ -26,6 +26,7 @@ class TicketPriority(str, enum.Enum):
 
 class EscalationReason(str, enum.Enum):
     user_requested = "user_requested"
+    unsupported_action = "unsupported_action"
     low_confidence = "low_confidence"
     critic_rejected = "critic_rejected"
     tool_failure = "tool_failure"

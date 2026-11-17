@@ -74,6 +74,10 @@ async def _create_or_escalate_handoff_ticket(
         EscalationReason.user_requested: (
             "The customer requested a human support representative."
         ),
+        EscalationReason.unsupported_action: (
+            "The requested action is not supported by the available ticket "
+            "tools; human assistance is needed."
+        ),
         EscalationReason.sensitive_topic: (
             "The customer raised a sensitive matter requiring human review."
         ),
@@ -110,6 +114,7 @@ async def _create_or_escalate_handoff_ticket(
             "Support assistant answer requires review"
         ),
         EscalationReason.user_requested: "Customer requested human support",
+        EscalationReason.unsupported_action: "Unsupported support request",
         EscalationReason.sensitive_topic: "Sensitive support request",
         EscalationReason.tool_failure: "Support assistant routing failure",
     }
@@ -170,6 +175,11 @@ def _handoff_response(reason: str | None, ticket_id: UUID) -> str:
         message = "I've sent this sensitive request to the support team for review."
     elif reason == EscalationReason.user_requested.value:
         message = "I've sent your request to the support team for a human response."
+    elif reason == EscalationReason.unsupported_action.value:
+        message = (
+            "I can't complete this request with the available support tools, "
+            "so I've sent it to the support team."
+        )
     else:
         message = (
             "The assistant couldn't route this request, so I've sent it "

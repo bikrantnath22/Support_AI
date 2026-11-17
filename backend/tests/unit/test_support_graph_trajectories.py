@@ -53,9 +53,22 @@ def install_base_nodes(
 
     async def fake_route(state):
         events.append("router")
+
+        if route == "sensitive":
+            handoff_reason = "sensitive_topic"
+        elif route == "human" and route_reason == "explicit_request":
+            handoff_reason = "user_requested"
+        elif route == "human" and route_reason == "router_unavailable":
+            handoff_reason = "none"
+        elif route == "human":
+            handoff_reason = "unsupported_action"
+        else:
+            handoff_reason = "none"
+
         return {
             "route": route,
             "route_reason": route_reason,
+            "route_handoff_reason": handoff_reason,
             "route_handoff_summary": "",
         }
 
