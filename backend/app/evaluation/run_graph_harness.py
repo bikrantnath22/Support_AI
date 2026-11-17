@@ -1,0 +1,675 @@
+"""Evaluate full SupportAI graph turns with safe external dependencies mocked."""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import math
+import re
+import subprocess
+import uuid
+from contextlib import ExitStack
+from datetime import datetime, timezone
+from pathlib import Path
+from statistics import mean, median
+from time import perf_counter
+from typing import Any
+from unittest.mock import patch
+
+from app.ai.agents import support_graph
+from app.ai.answering import GroundedAnswer
+from app.ai.retrieval.hybrid import RetrievedChunk
+from app.evaluation.run_agent_harness import (
+    TokenUsageRecorder,
+    aggregate_usage_calls,
+    build_chunks,
+    capture_provider_usage,
+    latency_summary,
+    load_pricing,
+)
+
+
+_CAPTURED_AGENTS = (
+    "router",
+    "retrieval_rewrite",
+    "grounded_answer",
+    "critic",
+)
+_REFERENCE = re.compile(r"\[(S\d+)\]")
+
+
+def load_cases(path: Path) -> list[dict[str, Any]]:
+    """Load end-to-end graph cases from JSONL."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Case file not found: {path}")
+
+    cases: list[dict[str, Any]] = []
+    for line_number, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(),
+        start=1,
+    ):
+        if not line.strip():
+            continue
+
+        try:
+            case = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"Invalid JSON on line {line_number}: {exc}"
+            ) from exc
+
+        if not isinstance(case, dict):
+            raise ValueError(f"Line {line_number} must be a JSON object.")
+        for key in ("case_id", "input", "expected"):
+            if key not in case:
+                raise ValueError(f"Line {line_number} is missing '{key}'.")
+        if not isinstance(case["input"], dict):
+            raise ValueError(f"'input' must be an object on line {line_number}.")
+        if not isinstance(case["expected"], dict):
+            raise ValueError(
+                f"'expected' must be an object on line {line_number}."
+            )
+        if not isinstance(case["input"].get("question"), str):
+            raise ValueError(
+                f"'input.question' must be a string on line {line_number}."
+            )
+        if not isinstance(case["input"].get("customer_id"), str):
+            raise ValueError(
+                f"'input.customer_id' must be a string on line {line_number}."
+            )
+
+        cases.append(case)
+
+    if not cases:
+        raise ValueError(f"No evaluation cases found in {path}.")
+
+    return cases
+
+
+def git_commit() -> str | None:
+    """Return the current Git commit when inside a checkout."""
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def _contains_in_order(actual: list[str], expected: list[str]) -> bool:
+    """Return whether expected nodes occur in actual in the same order."""
+    if not expected:
+        return True
+
+    next_expected = 0
+    for item in actual:
+        if item == expected[next_expected]:
+            next_expected += 1
+            if next_expected == len(expected):
+                return True
+
+    return False
+
+
+def _provider_usage(
+    recorders: dict[str, TokenUsageRecorder],
+    pricing: dict[str, dict[str, float]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Collect token usage by agent and across the graph turn."""
+    by_agent: dict[str, Any] = {}
+    all_calls: list[dict[str, Any]] = []
+
+    for agent, recorder in recorders.items():
+        agent_report = recorder.report(pricing)
+        calls = agent_report["calls"]
+
+        for call in calls:
+            call["agent"] = agent
+
+        by_agent[agent] = aggregate_usage_calls(calls)
+        all_calls.extend(calls)
+
+    overall = aggregate_usage_calls(all_calls)
+    overall["calls"] = all_calls
+    return by_agent, overall
+
+
+def _expectation_checks(
+    expected: dict[str, Any],
+    actual: dict[str, Any],
+) -> dict[str, bool]:
+    """Check only the expectations declared by a case."""
+    checks: dict[str, bool] = {}
+
+    if "route" in expected:
+        checks["route"] = actual.get("route") == expected["route"]
+
+    if "answer_contains" in expected:
+        answer = str(actual.get("answer", "")).casefold()
+        checks["answer_contains"] = all(
+            str(fragment).casefold() in answer
+            for fragment in expected["answer_contains"]
+        )
+
+    if "should_abstain" in expected:
+        checks["should_abstain"] = (
+            actual.get("abstained") is expected["should_abstain"]
+        )
+
+    if "citation_refs" in expected:
+        wanted = sorted(expected["citation_refs"])
+        checks["citation_refs"] = (
+            sorted(actual.get("text_citation_refs", [])) == wanted
+            and sorted(actual.get("metadata_citation_refs", [])) == wanted
+        )
+
+    if "needs_handoff" in expected:
+        checks["needs_handoff"] = (
+            actual.get("needs_handoff") is expected["needs_handoff"]
+        )
+
+    if "critic_supported" in expected:
+        checks["critic_supported"] = (
+            actual.get("critic_supported")
+            is expected["critic_supported"]
+        )
+
+    if "mock_tool_called" in expected:
+        checks["mock_tool_called"] = (
+            actual.get("mock_tool_called") is expected["mock_tool_called"]
+        )
+
+    if "answer_attempts" in expected:
+        checks["answer_attempts"] = (
+            actual.get("answer_attempts") == expected["answer_attempts"]
+        )
+
+    if "retrieval_query_contains" in expected:
+        query = str(actual.get("retrieval_question") or "").casefold()
+        checks["retrieval_query_contains"] = all(
+            str(fragment).casefold() in query
+            for fragment in expected["retrieval_query_contains"]
+        )
+
+    if "trajectory_contains" in expected:
+        checks["trajectory_contains"] = _contains_in_order(
+            actual.get("trajectory", []),
+            expected["trajectory_contains"],
+        )
+
+    return checks
+
+
+async def evaluate_case(
+    graph: Any,
+    case: dict[str, Any],
+    repeat_index: int,
+    active_case: dict[str, Any],
+    pricing: dict[str, dict[str, float]],
+) -> dict[str, Any]:
+    """Run the compiled graph once and record its final state and token use."""
+    payload = case["input"]
+    expected = case["expected"]
+
+    active_case.clear()
+    active_case.update(case)
+    active_case["_mock_tool_called"] = False
+    active_case["_retrieval_question"] = None
+
+    recorders = {
+        agent: TokenUsageRecorder()
+        for agent in _CAPTURED_AGENTS
+    }
+
+    graph_input = {
+        "question": payload["question"],
+        "customer_id": payload["customer_id"],
+        "conversation_history": payload.get("conversation_history", []),
+    }
+
+    final_state: dict[str, Any] = dict(graph_input)
+    trajectory: list[str] = []
+    node_latencies: list[dict[str, Any]] = []
+    started = perf_counter()
+    last_node_finished = started
+    error: dict[str, Any] | None = None
+
+    try:
+        with ExitStack() as capture_stack:
+            for agent, recorder in recorders.items():
+                capture_stack.enter_context(
+                    capture_provider_usage(agent, recorder)
+                )
+
+            async for update in graph.astream(
+                graph_input,
+                stream_mode="updates",
+            ):
+                now = perf_counter()
+                if not isinstance(update, dict):
+                    continue
+
+                for node_name, node_update in update.items():
+                    node_name = str(node_name)
+                    trajectory.append(node_name)
+                    node_latencies.append(
+                        {
+                            "node": node_name,
+                            "latency_ms": round(
+                                (now - last_node_finished) * 1000,
+                                2,
+                            ),
+                        }
+                    )
+                    last_node_finished = now
+
+                    if isinstance(node_update, dict):
+                        final_state.update(node_update)
+
+    except Exception as exc:
+        error = {
+            "type": type(exc).__name__,
+            "message": str(exc)[:500],
+        }
+
+    latency_ms = round((perf_counter() - started) * 1000, 2)
+    answer = final_state.get("answer")
+    if isinstance(answer, GroundedAnswer):
+        answer_content = answer.content
+        citations = answer.citations
+        model_name = answer.model_name
+    else:
+        answer_content = ""
+        citations = []
+        model_name = None
+
+    text_citation_refs = sorted(
+        set(_REFERENCE.findall(answer_content))
+    )
+    metadata_citation_refs = sorted(
+        {
+            str(item["reference"])
+            for item in citations
+            if isinstance(item, dict) and item.get("reference")
+        }
+    )
+
+    critic_verdict = final_state.get("critic_verdict")
+    critic_supported = (
+        critic_verdict.supported
+        if critic_verdict is not None
+        else None
+    )
+
+    actual = {
+        "route": final_state.get("route"),
+        "route_reason": final_state.get("route_reason"),
+        "retrieval_question": active_case.get("_retrieval_question"),
+        "retrieved_chunk_count": len(final_state.get("chunks", [])),
+        "answer": answer_content,
+        "citations": citations,
+        "model_name": model_name,
+        "abstained": bool(
+            answer_content
+            and answer_content.strip()
+            == support_graph.ABSTENTION_MESSAGE
+        ),
+        "text_citation_refs": text_citation_refs,
+        "metadata_citation_refs": metadata_citation_refs,
+        "answer_attempts": final_state.get("answer_attempt"),
+        "critic_supported": critic_supported,
+        "needs_handoff": bool(final_state.get("needs_handoff", False)),
+        "escalation_reason": final_state.get("escalation_reason"),
+        "mock_tool_called": bool(
+            active_case.get("_mock_tool_called", False)
+        ),
+        "trajectory": trajectory,
+    }
+
+    checks = _expectation_checks(expected, actual)
+    task_success = (
+        error is None
+        and bool(checks)
+        and all(checks.values())
+    )
+
+    usage_by_agent, total_usage = _provider_usage(recorders, pricing)
+    provider_errors = [
+        {
+            "agent": agent,
+            "model": call.get("model"),
+            "provider": call.get("provider"),
+        }
+        for agent, recorder in recorders.items()
+        for call in recorder.calls
+        if call.get("call_error")
+    ]
+
+    return {
+        "case_id": case["case_id"],
+        "repeat_index": repeat_index,
+        "input": payload,
+        "expected": expected,
+        "actual": actual,
+        "checks": checks,
+        "task_success": task_success,
+        "error": error,
+        "provider_errors": provider_errors,
+        "latency_ms": latency_ms,
+        "node_latencies": node_latencies,
+        "token_usage_by_agent": usage_by_agent,
+        "token_usage": total_usage,
+    }
+
+
+def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
+    expected_routes = [
+        result
+        for result in results
+        if "route" in result["expected"]
+    ]
+    route_matches = sum(
+        result["checks"].get("route") is True
+        for result in expected_routes
+    )
+
+    all_calls = [
+        call
+        for result in results
+        for call in result.get("token_usage", {}).get("calls", [])
+    ]
+
+    usage_by_agent: dict[str, list[dict[str, Any]]] = {}
+    for call in all_calls:
+        agent = call.get("agent", "unknown")
+        usage_by_agent.setdefault(agent, []).append(call)
+
+    return {
+        "tasks": {
+            "attempted": len(results),
+            "successful": sum(
+                result.get("task_success") is True
+                for result in results
+            ),
+            "success_rate": (
+                round(
+                    sum(
+                        result.get("task_success") is True
+                        for result in results
+                    )
+                    / len(results),
+                    4,
+                )
+                if results
+                else None
+            ),
+        },
+        "routing": {
+            "cases": len(expected_routes),
+            "correct": route_matches,
+            "accuracy": (
+                round(route_matches / len(expected_routes), 4)
+                if expected_routes
+                else None
+            ),
+        },
+        "provider_call_errors": sum(
+            len(result.get("provider_errors", []))
+            for result in results
+        ),
+        "latency": latency_summary(results),
+        "token_usage": {
+            "by_agent": {
+                agent: aggregate_usage_calls(calls)
+                for agent, calls in sorted(usage_by_agent.items())
+            },
+            "overall": aggregate_usage_calls(all_calls),
+        },
+    }
+
+
+def _format_cost(
+    cost: float | None,
+    pricing_complete: bool,
+) -> str:
+    if cost is not None:
+        return f"${cost:.6f}"
+    if not pricing_complete:
+        return "not configured or incomplete"
+    return "n/a"
+
+
+def print_summary(
+    results: list[dict[str, Any]],
+    summary: dict[str, Any],
+    report_path: Path,
+) -> None:
+    task_metrics = summary["tasks"]
+    route_metrics = summary["routing"]
+
+    print(f"Graph cases run: {task_metrics['attempted']}")
+    print(
+        f"Task success: {task_metrics['successful']}/"
+        f"{task_metrics['attempted']} "
+        f"({task_metrics['success_rate']:.1%})"
+        if task_metrics["success_rate"] is not None
+        else "Task success: n/a"
+    )
+    print(
+        f"Routing: {route_metrics['correct']}/{route_metrics['cases']} "
+        "correct"
+        if route_metrics["cases"]
+        else "Routing: no route expectations"
+    )
+    print(f"Provider call errors: {summary['provider_call_errors']}")
+
+    for agent, usage in summary["token_usage"]["by_agent"].items():
+        print(
+            f"{agent}: calls={usage['model_calls']}; "
+            f"input={usage['input_tokens']}; "
+            f"output={usage['output_tokens']}; "
+            f"total={usage['total_tokens']}; "
+            f"estimated cost="
+            f"{_format_cost(usage['estimated_cost_usd'], usage['pricing_complete'])}"
+        )
+
+    usage = summary["token_usage"]["overall"]
+    print(
+        f"Overall tokens: calls={usage['model_calls']}; "
+        f"input={usage['input_tokens']}; "
+        f"output={usage['output_tokens']}; "
+        f"total={usage['total_tokens']}; "
+        f"estimated cost="
+        f"{_format_cost(usage['estimated_cost_usd'], usage['pricing_complete'])}"
+    )
+
+    print(
+        f"Graph latency p50={summary['latency']['p50_ms']} ms, "
+        f"p95={summary['latency']['p95_ms']} ms"
+    )
+    print(f"Report: {report_path}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Evaluate complete SupportAI graph turns safely."
+    )
+    parser.add_argument(
+        "--cases",
+        type=Path,
+        required=True,
+        help="JSONL end-to-end case file.",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("../evaluation/agent_harness/reports"),
+        help="Where to save the JSON report.",
+    )
+    parser.add_argument(
+        "--pricing",
+        type=Path,
+        default=None,
+        help="Optional per-model USD pricing JSON file.",
+    )
+    parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="Number of times to run each selected case.",
+    )
+    return parser.parse_args()
+
+
+async def run_all(
+    cases: list[dict[str, Any]],
+    repeat: int,
+    pricing: dict[str, dict[str, float]],
+) -> list[dict[str, Any]]:
+    """Run cases with memory, retrieval data, and ticket execution mocked."""
+    active_case: dict[str, Any] = {}
+
+    async def fake_load_customer_memory(_state: dict[str, Any]) -> dict:
+        return {"customer_context": []}
+
+    def fake_retrieve_evidence_sync(
+        question: str,
+    ) -> list[RetrievedChunk]:
+        active_case["_retrieval_question"] = question
+        return build_chunks(active_case["input"].get("chunks", []))
+
+    async def fake_run_tool_agent(_state: dict[str, Any]) -> dict:
+        active_case["_mock_tool_called"] = True
+        mock_answer = active_case["input"].get("mock_tool_answer", {})
+        return {
+            "answer": GroundedAnswer(
+                content=str(
+                    mock_answer.get(
+                        "content",
+                        "Mock account-tool response.",
+                    )
+                ),
+                citations=[],
+                model_name="evaluation-mock-tool",
+            )
+        }
+
+    support_graph._compiled_graph.cache_clear()
+
+    try:
+        with ExitStack() as patch_stack:
+            patch_stack.enter_context(
+                patch.object(
+                    support_graph,
+                    "load_customer_memory",
+                    new=fake_load_customer_memory,
+                )
+            )
+            patch_stack.enter_context(
+                patch.object(
+                    support_graph,
+                    "_retrieve_evidence_sync",
+                    new=fake_retrieve_evidence_sync,
+                )
+            )
+            patch_stack.enter_context(
+                patch.object(
+                    support_graph,
+                    "run_tool_agent",
+                    new=fake_run_tool_agent,
+                )
+            )
+
+            # Compile after replacing the external dependencies. The router,
+            # Gemini rewrite, answer, and critic remain real model calls.
+            support_graph._compiled_graph.cache_clear()
+            graph = support_graph._compiled_graph()
+
+            results: list[dict[str, Any]] = []
+            for repeat_index in range(1, repeat + 1):
+                for case in cases:
+                    results.append(
+                        await evaluate_case(
+                            graph,
+                            case,
+                            repeat_index,
+                            active_case,
+                            pricing,
+                        )
+                    )
+            return results
+    finally:
+        # Prevent a graph with test-only nodes from remaining cached.
+        support_graph._compiled_graph.cache_clear()
+
+
+def main() -> None:
+    args = parse_args()
+    if args.repeat < 1:
+        raise SystemExit("--repeat must be at least 1.")
+
+    cases = load_cases(args.cases)
+    try:
+        pricing = load_pricing(args.pricing)
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+    started_at = datetime.now(timezone.utc)
+    run_id = str(uuid.uuid4())
+    dataset_bytes = args.cases.read_bytes()
+    pricing_sha256 = (
+        hashlib.sha256(args.pricing.read_bytes()).hexdigest()
+        if args.pricing is not None
+        else None
+    )
+
+    results = asyncio.run(run_all(cases, args.repeat, pricing))
+    summary = summarize(results)
+
+    report = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "started_at": started_at.isoformat(),
+        "git_commit": git_commit(),
+        "case_file": str(args.cases),
+        "case_file_sha256": hashlib.sha256(dataset_bytes).hexdigest(),
+        "repeat": args.repeat,
+        "models": {
+            "router": support_graph.classify_message.__module__,
+            "retrieval_rewrite": support_graph.rewrite_retrieval_question.__module__,
+            "answer": support_graph.generate_grounded_answer.__module__,
+            "critic": support_graph.critique_grounded_answer.__module__,
+        },
+        "test_stubs": [
+            "customer memory returns empty context",
+            "retrieval returns case-provided synthetic chunks",
+            "ticket tool returns a case-provided mock answer",
+        ],
+        "pricing": {
+            "file": str(args.pricing) if args.pricing else None,
+            "file_sha256": pricing_sha256,
+            "currency": "USD",
+            "rates_per_million_tokens": pricing,
+        },
+        "summary": summary,
+        "results": results,
+    }
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    report_path = args.output_dir / (
+        f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
+        f"{run_id[:8]}-graph-harness-v1.json"
+    )
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    print_summary(results, summary, report_path)
+
+
+if __name__ == "__main__":
+    main()

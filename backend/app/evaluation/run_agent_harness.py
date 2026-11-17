@@ -2,16 +2,18 @@
 
 import argparse
 import hashlib
+import importlib
 import json
 import math
 import re
 import subprocess
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean, median
 from time import perf_counter
-from typing import Any
+from typing import Any, Iterator
 from uuid import UUID
 
 from app.ai.agents.critic_agent import critique_grounded_answer
@@ -39,6 +41,27 @@ SUPPORTED_AGENTS = {
 }
 
 _REFERENCE = re.compile(r"\[S(\d+)\]")
+
+_AGENT_CLIENT_MODULES = {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "ticket_tool_selection": "app.ai.agents.tool_agent",
+    "grounded_answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+}
+
+_AGENT_PROVIDERS = {
+    "router": "google",
+    "retrieval_rewrite": "google",
+    "ticket_tool_selection": "groq",
+    "grounded_answer": "groq",
+    "critic": "groq",
+}
+
+_CAPTURED_SDK_METHODS = {
+    "models.generate_content",
+    "chat.completions.create",
+}
 
 
 def load_cases(path: Path) -> list[dict[str, Any]]:
@@ -173,11 +196,389 @@ def error_details(exc: Exception) -> dict[str, Any]:
     return details
 
 
+def _get_value(value: Any, name: str) -> Any:
+    """Read a field from an SDK object or dictionary."""
+    if isinstance(value, dict):
+        return value.get(name)
+    return getattr(value, name, None)
+
+
+def _token_count(value: Any) -> int | None:
+    """Accept nonnegative integer token counts, excluding booleans."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int) and value >= 0:
+        return value
+    return None
+
+
+class TokenUsageRecorder:
+    """Capture token counts from provider SDK responses for one evaluation case."""
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+
+    def begin_call(self, provider: str, model: Any) -> int:
+        """Record a model-call attempt and return its index."""
+        self.calls.append(
+            {
+                "provider": provider,
+                "model": model if isinstance(model, str) else None,
+                "input_tokens": None,
+                "output_tokens": None,
+                "total_tokens": None,
+                "usage_available": False,
+                "call_error": False,
+            }
+        )
+        return len(self.calls) - 1
+
+    def mark_call_error(self, call_index: int) -> None:
+        self.calls[call_index]["call_error"] = True
+
+    def record_response(self, call_index: int, response: Any) -> None:
+        """Extract usage fields from a successful Gemini or Groq response."""
+        call = self.calls[call_index]
+        provider = call["provider"]
+
+        if provider == "google":
+            usage = _get_value(response, "usage_metadata")
+            input_tokens = _token_count(
+                _get_value(usage, "prompt_token_count")
+            )
+            output_tokens = _token_count(
+                _get_value(usage, "candidates_token_count")
+            )
+            total_tokens = _token_count(
+                _get_value(usage, "total_token_count")
+            )
+        else:
+            usage = _get_value(response, "usage")
+            input_tokens = _token_count(
+                _get_value(usage, "prompt_tokens")
+            )
+            output_tokens = _token_count(
+                _get_value(usage, "completion_tokens")
+            )
+            total_tokens = _token_count(
+                _get_value(usage, "total_tokens")
+            )
+
+        if (
+            total_tokens is None
+            and input_tokens is not None
+            and output_tokens is not None
+        ):
+            total_tokens = input_tokens + output_tokens
+
+        call["input_tokens"] = input_tokens
+        call["output_tokens"] = output_tokens
+        call["total_tokens"] = total_tokens
+        call["usage_available"] = (
+            input_tokens is not None and output_tokens is not None
+        )
+
+    def report(
+        self,
+        pricing: dict[str, dict[str, float]],
+    ) -> dict[str, Any]:
+        """Return per-case token totals and optional estimated cost."""
+        calls: list[dict[str, Any]] = []
+
+        for original_call in self.calls:
+            call = dict(original_call)
+            call["estimated_cost_usd"] = estimate_call_cost(call, pricing)
+            calls.append(call)
+
+        aggregate = aggregate_usage_calls(calls)
+        aggregate["calls"] = calls
+        return aggregate
+
+
+class _ProviderNamespaceProxy:
+    """Proxy one SDK namespace and intercept its model-generation method."""
+
+    def __init__(
+        self,
+        target: Any,
+        recorder: TokenUsageRecorder,
+        provider: str,
+        path: str,
+    ) -> None:
+        self._target = target
+        self._recorder = recorder
+        self._provider = provider
+        self._path = path
+
+    def __getattr__(self, name: str) -> Any:
+        value = getattr(self._target, name)
+        next_path = f"{self._path}.{name}"
+
+        if next_path in _CAPTURED_SDK_METHODS and callable(value):
+
+            def captured_call(*args: Any, **kwargs: Any) -> Any:
+                call_index = self._recorder.begin_call(
+                    self._provider,
+                    kwargs.get("model"),
+                )
+                try:
+                    response = value(*args, **kwargs)
+                except Exception:
+                    self._recorder.mark_call_error(call_index)
+                    raise
+
+                self._recorder.record_response(call_index, response)
+                return response
+
+            return captured_call
+
+        if next_path == "chat.completions":
+            return _ProviderNamespaceProxy(
+                value,
+                self._recorder,
+                self._provider,
+                next_path,
+            )
+
+        return value
+
+
+class _ProviderClientProxy:
+    """Proxy the provider client while preserving normal SDK call behavior."""
+
+    def __init__(
+        self,
+        target: Any,
+        recorder: TokenUsageRecorder,
+        provider: str,
+    ) -> None:
+        self._target = target
+        self._recorder = recorder
+        self._provider = provider
+
+    def __getattr__(self, name: str) -> Any:
+        value = getattr(self._target, name)
+
+        if name in {"models", "chat"}:
+            return _ProviderNamespaceProxy(
+                value,
+                self._recorder,
+                self._provider,
+                name,
+            )
+
+        return value
+
+
+@contextmanager
+def capture_provider_usage(
+    agent: str,
+    recorder: TokenUsageRecorder,
+) -> Iterator[None]:
+    """Temporarily wrap an agent's SDK client without changing agent code."""
+    module_name = _AGENT_CLIENT_MODULES.get(agent)
+    provider = _AGENT_PROVIDERS.get(agent)
+
+    if module_name is None or provider is None:
+        yield
+        return
+
+    module = importlib.import_module(module_name)
+    original_client_factory = module._client
+    proxied_client: _ProviderClientProxy | None = None
+
+    def client_with_usage_capture() -> _ProviderClientProxy:
+        nonlocal proxied_client
+        if proxied_client is None:
+            proxied_client = _ProviderClientProxy(
+                original_client_factory(),
+                recorder,
+                provider,
+            )
+        return proxied_client
+
+    module._client = client_with_usage_capture
+    try:
+        yield
+    finally:
+        module._client = original_client_factory
+
+
+def load_pricing(path: Path | None) -> dict[str, dict[str, float]]:
+    """Load optional per-million-token USD rates keyed by exact model name."""
+    if path is None:
+        return {}
+
+    if not path.is_file():
+        raise FileNotFoundError(f"Pricing file not found: {path}")
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid pricing JSON: {exc}") from exc
+
+    if not isinstance(payload, dict):
+        raise ValueError("Pricing file must contain a JSON object.")
+
+    model_rates: Any = payload.get("models", payload)
+    if not isinstance(model_rates, dict) or not model_rates:
+        raise ValueError(
+            "Pricing file must map model names to input/output token rates."
+        )
+
+    pricing: dict[str, dict[str, float]] = {}
+    required_keys = {
+        "input_usd_per_million_tokens",
+        "output_usd_per_million_tokens",
+    }
+
+    for model, rates in model_rates.items():
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError("Pricing model names must be nonempty strings.")
+        if not isinstance(rates, dict):
+            raise ValueError(f"Rates for {model!r} must be an object.")
+
+        missing = required_keys - rates.keys()
+        if missing:
+            raise ValueError(
+                f"Rates for {model!r} are missing: "
+                + ", ".join(sorted(missing))
+            )
+
+        validated_rates: dict[str, float] = {}
+        for key in required_keys:
+            value = rates[key]
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"{model!r}.{key} must be a nonnegative number."
+                )
+            validated_rates[key] = float(value)
+
+        pricing[model] = validated_rates
+
+    return pricing
+
+
+def estimate_call_cost(
+    call: dict[str, Any],
+    pricing: dict[str, dict[str, float]],
+) -> float | None:
+    """Estimate USD cost when usage and rates are available for the model."""
+    model = call.get("model")
+    rates = pricing.get(model) if isinstance(model, str) else None
+
+    input_tokens = call.get("input_tokens")
+    output_tokens = call.get("output_tokens")
+
+    if (
+        not rates
+        or not isinstance(input_tokens, int)
+        or not isinstance(output_tokens, int)
+    ):
+        return None
+
+    cost = (
+        input_tokens * rates["input_usd_per_million_tokens"]
+        + output_tokens * rates["output_usd_per_million_tokens"]
+    ) / 1_000_000
+
+    return round(cost, 10)
+
+
+def aggregate_usage_calls(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate model calls, retaining whether usage/cost is complete."""
+    if not calls:
+        return {
+            "model_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
+            "usage_complete": True,
+            "pricing_complete": True,
+            "estimated_cost_usd": 0.0,
+        }
+
+    input_tokens = sum(
+        call["input_tokens"]
+        for call in calls
+        if isinstance(call.get("input_tokens"), int)
+    )
+    output_tokens = sum(
+        call["output_tokens"]
+        for call in calls
+        if isinstance(call.get("output_tokens"), int)
+    )
+    total_tokens = sum(
+        call["total_tokens"]
+        for call in calls
+        if isinstance(call.get("total_tokens"), int)
+    )
+
+    usage_complete = all(
+        call.get("usage_available") is True for call in calls
+    )
+    call_costs = [call.get("estimated_cost_usd") for call in calls]
+    pricing_complete = all(
+        isinstance(cost, (int, float)) for cost in call_costs
+    )
+
+    estimated_cost = (
+        round(sum(float(cost) for cost in call_costs), 10)
+        if pricing_complete
+        else None
+    )
+
+    return {
+        "model_calls": len(calls),
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": total_tokens,
+        "usage_complete": usage_complete,
+        "pricing_complete": pricing_complete,
+        "estimated_cost_usd": estimated_cost,
+    }
+
+
+def summarize_token_usage(
+    results: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Aggregate captured token usage by agent and across the run."""
+    by_agent: dict[str, list[dict[str, Any]]] = {}
+
+    for result in results:
+        agent = result["agent"]
+        usage = result.get("token_usage", {})
+        calls = usage.get("calls", [])
+        by_agent.setdefault(agent, []).extend(calls)
+
+    agent_summaries = {
+        agent: aggregate_usage_calls(calls)
+        for agent, calls in sorted(by_agent.items())
+    }
+
+    all_calls = [
+        call
+        for calls in by_agent.values()
+        for call in calls
+    ]
+
+    return {
+        "by_agent": agent_summaries,
+        "overall": aggregate_usage_calls(all_calls),
+    }
+
+
 def evaluate_case(
     case: dict[str, Any],
     repeat_index: int,
+    pricing: dict[str, dict[str, float]],
 ) -> dict[str, Any]:
-    """Run one case and record output, errors, and timing."""
+    """Run one case and record output, errors, timing, and model usage."""
     agent = case["agent"]
     payload = case["input"]
     question = payload["question"]
@@ -196,141 +597,150 @@ def evaluate_case(
     if agent == "retrieval_rewrite":
         result["gemini_call_expected"] = bool(history)
 
+    recorder = TokenUsageRecorder()
     started = perf_counter()
+
     try:
-        if agent == "router":
-            decision = classify_message(
-                question,
-                conversation_history=history,
-                raise_on_error=True,
-            )
-            result["actual"] = {
-                "route": decision.route,
-                "reason": decision.reason,
-            }
-            result["route_match"] = (
-                decision.route == expected.get("route")
-            )
-
-        elif agent == "retrieval_rewrite":
-            rewritten = rewrite_retrieval_question(
-                question,
-                conversation_history=history,
-                raise_on_error=True,
-            )
-            expected_question = expected.get("standalone_question", "")
-            result["actual"] = {"standalone_question": rewritten}
-            result["rewrite_exact_match"] = (
-                rewritten.strip().casefold()
-                == expected_question.strip().casefold()
-            )
-            result["manual_semantic_review_required"] = True
-
-        elif agent == "ticket_tool_selection":
-            # This selects and validates a tool but does not execute it.
-            selected = _choose_tool_sync(question, history)
-
-            if selected is None:
-                actual_tool = None
-                actual_arguments: dict[str, Any] = {}
-            else:
-                actual_tool, arguments_model = selected
-                actual_arguments = arguments_model.model_dump(mode="json")
-
-            expected_tool = expected.get("tool")
-            expected_arguments = expected.get("arguments", {})
-            tool_match = actual_tool == expected_tool
-
-            result["actual"] = {
-                "tool": actual_tool,
-                "arguments": actual_arguments,
-            }
-            result["tool_match"] = tool_match
-            result["arguments_exact_match"] = (
-                actual_arguments == expected_arguments
-                if tool_match
-                else False
-            )
-            result["manual_argument_review_required"] = bool(
-                expected.get("text_arguments_need_review", False)
-            )
-
-        elif agent == "grounded_answer":
-            chunks = build_chunks(payload.get("chunks", []))
-            answer = generate_grounded_answer(
-                question,
-                chunks,
-                customer_context=payload.get("customer_context", []),
-                conversation_history=history,
-            )
-
-            text_references = {
-                f"S{number}" for number in _REFERENCE.findall(answer.content)
-            }
-            metadata_references = {
-                str(item.get("reference"))
-                for item in answer.citations
-                if isinstance(item, dict) and item.get("reference")
-            }
-
-            should_abstain = expected.get("should_abstain")
-            expected_references = set(
-                expected.get("expected_citation_refs", [])
-            )
-
-            result["actual"] = {
-                "content": answer.content,
-                "citations": answer.citations,
-                "model_name": answer.model_name,
-                "abstained": answer.content.strip() == ABSTENTION_MESSAGE,
-                "references_in_text": sorted(text_references),
-                "references_in_metadata": sorted(metadata_references),
-            }
-
-            if should_abstain is not None:
-                result["abstention_match"] = (
-                    result["actual"]["abstained"] is should_abstain
+        with capture_provider_usage(agent, recorder):
+            if agent == "router":
+                decision = classify_message(
+                    question,
+                    conversation_history=history,
+                    raise_on_error=True,
+                )
+                result["actual"] = {
+                    "route": decision.route,
+                    "reason": decision.reason,
+                }
+                result["route_match"] = (
+                    decision.route == expected.get("route")
                 )
 
-            if expected_references:
-                result["citation_refs_match"] = (
-                    text_references == expected_references
-                    and metadata_references == expected_references
+            elif agent == "retrieval_rewrite":
+                rewritten = rewrite_retrieval_question(
+                    question,
+                    conversation_history=history,
+                    raise_on_error=True,
+                )
+                expected_question = expected.get(
+                    "standalone_question",
+                    "",
+                )
+                result["actual"] = {
+                    "standalone_question": rewritten,
+                }
+                result["rewrite_exact_match"] = (
+                    rewritten.strip().casefold()
+                    == expected_question.strip().casefold()
+                )
+                result["manual_semantic_review_required"] = True
+
+            elif agent == "ticket_tool_selection":
+                # This selects and validates a tool but does not execute it.
+                selected = _choose_tool_sync(question, history)
+
+                if selected is None:
+                    actual_tool = None
+                    actual_arguments: dict[str, Any] = {}
+                else:
+                    actual_tool, arguments_model = selected
+                    actual_arguments = arguments_model.model_dump(mode="json")
+
+                expected_tool = expected.get("tool")
+                expected_arguments = expected.get("arguments", {})
+                tool_match = actual_tool == expected_tool
+
+                result["actual"] = {
+                    "tool": actual_tool,
+                    "arguments": actual_arguments,
+                }
+                result["tool_match"] = tool_match
+                result["arguments_exact_match"] = (
+                    actual_arguments == expected_arguments
+                    if tool_match
+                    else False
+                )
+                result["manual_argument_review_required"] = bool(
+                    expected.get("text_arguments_need_review", False)
                 )
 
-            result["manual_quality_review_required"] = bool(
-                expected.get("manual_review_required", True)
-            )
+            elif agent == "grounded_answer":
+                chunks = build_chunks(payload.get("chunks", []))
+                answer = generate_grounded_answer(
+                    question,
+                    chunks,
+                    customer_context=payload.get("customer_context", []),
+                    conversation_history=history,
+                )
 
-        else:  # critic
-            chunks = build_chunks(payload.get("chunks", []))
-            raw_answer = payload["answer"]
-            answer = GroundedAnswer(
-                content=str(raw_answer["content"]),
-                citations=list(raw_answer.get("citations", [])),
-                model_name=str(
-                    raw_answer.get("model_name", DEFAULT_CHAT_MODEL)
-                ),
-            )
+                text_references = {
+                    f"S{number}" for number in _REFERENCE.findall(answer.content)
+                }
+                metadata_references = {
+                    str(item.get("reference"))
+                    for item in answer.citations
+                    if isinstance(item, dict) and item.get("reference")
+                }
 
-            verdict = critique_grounded_answer(
-                question,
-                answer,
-                chunks,
-            )
-            result["actual"] = {
-                "supported": verdict.supported,
-                "feedback": verdict.feedback,
-                "handoff_summary": verdict.handoff_summary,
-            }
-            result["verdict_match"] = (
-                verdict.supported is expected.get("supported")
-            )
+                should_abstain = expected.get("should_abstain")
+                expected_references = set(
+                    expected.get("expected_citation_refs", [])
+                )
+
+                result["actual"] = {
+                    "content": answer.content,
+                    "citations": answer.citations,
+                    "model_name": answer.model_name,
+                    "abstained": answer.content.strip() == ABSTENTION_MESSAGE,
+                    "references_in_text": sorted(text_references),
+                    "references_in_metadata": sorted(metadata_references),
+                }
+
+                if should_abstain is not None:
+                    result["abstention_match"] = (
+                        result["actual"]["abstained"] is should_abstain
+                    )
+
+                if expected_references:
+                    result["citation_refs_match"] = (
+                        text_references == expected_references
+                        and metadata_references == expected_references
+                    )
+
+                result["manual_quality_review_required"] = bool(
+                    expected.get("manual_review_required", True)
+                )
+
+            else:  # critic
+                chunks = build_chunks(payload.get("chunks", []))
+                raw_answer = payload["answer"]
+                answer = GroundedAnswer(
+                    content=str(raw_answer["content"]),
+                    citations=list(raw_answer.get("citations", [])),
+                    model_name=str(
+                        raw_answer.get("model_name", DEFAULT_CHAT_MODEL)
+                    ),
+                )
+
+                verdict = critique_grounded_answer(
+                    question,
+                    answer,
+                    chunks,
+                )
+                result["actual"] = {
+                    "supported": verdict.supported,
+                    "feedback": verdict.feedback,
+                    "handoff_summary": verdict.handoff_summary,
+                }
+                result["verdict_match"] = (
+                    verdict.supported is expected.get("supported")
+                )
 
     except Exception as exc:
         result["error"] = error_details(exc)
 
     result["latency_ms"] = round((perf_counter() - started) * 1000, 2)
+    result["token_usage"] = recorder.report(pricing)
     return result
 
 
@@ -451,8 +861,7 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
                 "citation_refs_match" in item for item in answers_ok
             ),
             "citation_matches": sum(
-                item.get("citation_refs_match") is True
-                for item in answers_ok
+                item.get("citation_refs_match") is True for item in answers_ok
             ),
             "manual_quality_review_required": True,
             "latency": latency_summary(answers),
@@ -467,6 +876,7 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             ),
             "latency": latency_summary(critics),
         },
+        "token_usage": summarize_token_usage(results),
         "total_errors": sum("error" in item for item in results),
         "overall_latency": latency_summary(results),
     }
@@ -489,6 +899,16 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("../evaluation/agent_harness/reports"),
         help="Directory where the JSON report will be written.",
+    )
+    parser.add_argument(
+        "--pricing",
+        type=Path,
+        default=None,
+        help=(
+            "Optional JSON file with current USD input/output rates per "
+            "million tokens. Without it, token counts are recorded but "
+            "estimated cost is unavailable."
+        ),
     )
     parser.add_argument(
         "--agent",
@@ -516,6 +936,47 @@ def parse_args() -> argparse.Namespace:
         help="Number of times to run each selected case.",
     )
     return parser.parse_args()
+
+
+def _format_cost(value: float | None, pricing_complete: bool) -> str:
+    if value is not None:
+        return f"${value:.6f}"
+    if not pricing_complete:
+        return "not configured or incomplete"
+    return "n/a"
+
+
+def print_token_usage(
+    results: list[dict[str, Any]],
+    summary: dict[str, Any],
+) -> None:
+    """Print token counts and configured cost estimates for active agents."""
+    active_agents = sorted({item["agent"] for item in results})
+    usage_by_agent = summary["token_usage"]["by_agent"]
+
+    print("Token usage and estimated cost:")
+    for agent in active_agents:
+        item = usage_by_agent[agent]
+        observed = "" if item["usage_complete"] else " (partial/incomplete)"
+        print(
+            f"  {agent}: model calls={item['model_calls']}; "
+            f"input={item['input_tokens']}; "
+            f"output={item['output_tokens']}; "
+            f"total={item['total_tokens']}{observed}; "
+            f"estimated cost="
+            f"{_format_cost(item['estimated_cost_usd'], item['pricing_complete'])}"
+        )
+
+    overall = summary["token_usage"]["overall"]
+    observed = "" if overall["usage_complete"] else " (partial/incomplete)"
+    print(
+        f"  overall: model calls={overall['model_calls']}; "
+        f"input={overall['input_tokens']}; "
+        f"output={overall['output_tokens']}; "
+        f"total={overall['total_tokens']}{observed}; "
+        f"estimated cost="
+        f"{_format_cost(overall['estimated_cost_usd'], overall['pricing_complete'])}"
+    )
 
 
 def print_summary(
@@ -591,6 +1052,8 @@ def print_summary(
             f"latency {latency_text(item['latency'])}"
         )
 
+    print_token_usage(results, summary)
+
     errors = [item for item in results if "error" in item]
     if errors:
         error_counts: dict[tuple[str, str, Any, str], int] = {}
@@ -633,6 +1096,11 @@ def main() -> None:
     if args.repeat < 1:
         raise SystemExit("--repeat must be at least 1.")
 
+    try:
+        pricing = load_pricing(args.pricing)
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
+
     cases = load_cases(args.cases)
 
     if args.agent != "all":
@@ -655,14 +1123,20 @@ def main() -> None:
     run_id = str(uuid.uuid4())
     dataset_bytes = args.cases.read_bytes()
 
+    pricing_sha256 = None
+    if args.pricing is not None:
+        pricing_sha256 = hashlib.sha256(
+            args.pricing.read_bytes()
+        ).hexdigest()
+
     results = [
-        evaluate_case(case, repeat_index)
+        evaluate_case(case, repeat_index, pricing)
         for repeat_index in range(1, args.repeat + 1)
         for case in cases
     ]
 
     report = {
-        "schema_version": 4,
+        "schema_version": 5,
         "run_id": run_id,
         "started_at": started_at.isoformat(),
         "git_commit": git_commit(),
@@ -677,6 +1151,12 @@ def main() -> None:
             "grounded_answer": DEFAULT_CHAT_MODEL,
             "critic": DEFAULT_CHAT_MODEL,
         },
+        "pricing": {
+            "file": str(args.pricing) if args.pricing else None,
+            "file_sha256": pricing_sha256,
+            "currency": "USD",
+            "rates_per_million_tokens": pricing,
+        },
         "summary": summarize(results),
         "results": results,
     }
@@ -684,7 +1164,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report_path = args.output_dir / (
         f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
-        f"{run_id[:8]}-agent-harness-v4.json"
+        f"{run_id[:8]}-agent-harness-v5.json"
     )
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
