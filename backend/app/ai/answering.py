@@ -1,6 +1,7 @@
 """Generate answers grounded in retrieved knowledge-base chunks."""
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -11,12 +12,14 @@ from app.ai.retrieval.hybrid import RetrievedChunk
 from app.core.config import settings
 
 
+logger = logging.getLogger(__name__)
+
 DEFAULT_CHAT_MODEL = "openai/gpt-oss-20b"
 ABSTENTION_MESSAGE = (
     "I couldn't find that in the support documents. "
     "I can connect you with the support team."
 )
-_REFERENCE = re.compile(r"\[S(\d+)\]")
+_REFERENCE = re.compile(r"(?:\[|【)S(\d+)(?:\]|】)")
 
 
 @dataclass(frozen=True)
@@ -143,7 +146,23 @@ def generate_grounded_answer(
 
     raw_answer = completion.choices[0].message.content or ""
     answer = raw_answer.strip()
+
     if not answer:
+        logger.warning(
+            "ANSWER_MODEL_EMPTY model=%s",
+            model_name,
+        )
+        return GroundedAnswer(
+            content=ABSTENTION_MESSAGE,
+            citations=[],
+            model_name=model_name,
+        )
+
+    if answer == ABSTENTION_MESSAGE:
+        logger.warning(
+            "ANSWER_MODEL_EXPLICIT_ABSTENTION model=%s",
+            model_name,
+        )
         return GroundedAnswer(
             content=ABSTENTION_MESSAGE,
             citations=[],
@@ -159,15 +178,29 @@ def generate_grounded_answer(
 
     # If the model gives no valid source reference, don't return an unsupported answer.
     if not referenced_numbers:
+        observed_references = sorted(
+            {f"S{number}" for number in _REFERENCE.findall(answer)}
+        )
+        valid_reference_labels = [
+            f"S{number}" for number in sorted(valid_references)
+        ]
+        logger.warning(
+            "ANSWER_REJECTED_NO_VALID_CITATION "
+            "model=%s observed_refs=%s valid_refs=%s",
+            model_name,
+            observed_references,
+            valid_reference_labels,
+        )
         return GroundedAnswer(
             content=ABSTENTION_MESSAGE,
             citations=[],
             model_name=model_name,
         )
 
+    # Normalize accepted citation styles to the standard [S1] format.
     answer = _REFERENCE.sub(
         lambda match: (
-            match.group(0)
+            f"[S{int(match.group(1))}]"
             if int(match.group(1)) in referenced_numbers
             else ""
         ),

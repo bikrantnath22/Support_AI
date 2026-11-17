@@ -59,6 +59,8 @@ def _bounded_history(
 def rewrite_retrieval_question(
     question: str,
     conversation_history: list[dict[str, str]] | None = None,
+    *,
+    raise_on_error: bool = False,
 ) -> str:
     """Resolve references in a follow-up without answering the question."""
     original_question = question.strip()
@@ -130,7 +132,11 @@ def rewrite_retrieval_question(
         return rewritten
 
     except Exception:
-        # Hybrid retrieval can still use the customer's original wording.
+        # The evaluation runner can surface provider failures as errors.
+        # Normal chat keeps using the original wording as a safe fallback.
+        if raise_on_error:
+            raise
+
         logger.exception(
             "Follow-up rewrite failed; using the original question."
         )

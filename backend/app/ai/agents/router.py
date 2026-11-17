@@ -82,6 +82,8 @@ def _history_for_prompt(
 def classify_message(
     question: str,
     conversation_history: list[dict[str, str]] | None = None,
+    *,
+    raise_on_error: bool = False,
 ) -> RouteDecision:
     """Choose the workflow route for the customer's latest message."""
     if not question.strip():
@@ -143,8 +145,11 @@ def classify_message(
         )
 
     except Exception:
-        # Fail safely: do not guess an account action or generate an answer
-        # if the Router is unavailable.
+        # The evaluation runner can surface provider failures as errors.
+        # Normal chat keeps the safe human-route fallback.
+        if raise_on_error:
+            raise
+
         logger.exception("Message routing failed; sending to human route.")
         return RouteDecision(
             route="human",
