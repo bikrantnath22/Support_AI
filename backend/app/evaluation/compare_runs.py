@@ -5,7 +5,20 @@ import json
 from pathlib import Path
 
 
-METRICS = ("hit@1", "hit@3", "mrr@10", "ndcg@10")
+METRICS = (
+    "hit@1",
+    "hit@3",
+    "hit@5",
+    "hit@10",
+    "precision@5",
+    "precision@10",
+    "recall@5",
+    "recall@10",
+    "mrr@10",
+    "ndcg@10",
+)
+
+RANKING_METRICS = tuple(name for name in METRICS if name != "hit@3")
 
 
 def load_report(path: Path) -> tuple[dict, dict[str, dict]]:
@@ -18,7 +31,11 @@ def load_report(path: Path) -> tuple[dict, dict[str, dict]]:
         raise ValueError(f"{path} must contain a JSON object.")
 
     dataset = report.get("dataset")
-    if not isinstance(dataset, dict) or not dataset.get("name") or not dataset.get("version"):
+    if (
+        not isinstance(dataset, dict)
+        or not dataset.get("name")
+        or not dataset.get("version")
+    ):
         raise ValueError(f"{path} is missing dataset name or version.")
 
     questions = report.get("questions")
@@ -27,7 +44,9 @@ def load_report(path: Path) -> tuple[dict, dict[str, dict]]:
 
     by_id = {}
     for question in questions:
-        if not isinstance(question, dict) or not isinstance(question.get("id"), str):
+        if not isinstance(question, dict) or not isinstance(
+            question.get("id"), str
+        ):
             raise ValueError(f"{path} contains a question without a string id.")
 
         question_id = question["id"]
@@ -92,7 +111,9 @@ def print_question_changes(
             old_value = metric(before, name)
             new_value = metric(after, name)
             if changed(old_value, new_value):
-                changes.append(f"{name} {fmt(old_value)} -> {fmt(new_value)}")
+                changes.append(
+                    f"{name} {fmt(old_value)} -> {fmt(new_value)}"
+                )
 
         question_text = after.get("question") or before.get("question") or ""
         change_text = "; ".join(changes) or "no metric change"
@@ -146,9 +167,15 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
             "comparing the scored retrieval cases."
         )
 
-    shared_ids = sorted(baseline_questions.keys() & candidate_questions.keys())
-    only_baseline = sorted(baseline_questions.keys() - candidate_questions.keys())
-    only_candidate = sorted(candidate_questions.keys() - baseline_questions.keys())
+    shared_ids = sorted(
+        baseline_questions.keys() & candidate_questions.keys()
+    )
+    only_baseline = sorted(
+        baseline_questions.keys() - candidate_questions.keys()
+    )
+    only_candidate = sorted(
+        candidate_questions.keys() - baseline_questions.keys()
+    )
 
     improved = []
     regressed = []
@@ -167,7 +194,7 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
                 regressed.append(question_id)
             elif any(
                 changed(metric(before, name), metric(after, name))
-                for name in ("hit@1", "mrr@10", "ndcg@10")
+                for name in RANKING_METRICS
             ):
                 rank_only.append(question_id)
 
@@ -187,7 +214,10 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
             f"candidate {candidate_dataset['version']})"
         )
     else:
-        print(f"Dataset: {baseline_dataset['name']}@{baseline_dataset['version']}")
+        print(
+            f"Dataset: {baseline_dataset['name']}@"
+            f"{baseline_dataset['version']}"
+        )
 
     print(
         f"Questions: {len(shared_ids)} shared, "
@@ -210,11 +240,11 @@ def compare_reports(baseline_path: Path, candidate_path: Path) -> None:
         METRICS,
     )
     print_question_changes(
-        "Other ranking changes (same hit@3)",
+        "Other metric changes (same hit@3)",
         rank_only,
         baseline_questions,
         candidate_questions,
-        ("hit@1", "mrr@10", "ndcg@10"),
+        RANKING_METRICS,
     )
 
     if only_baseline:

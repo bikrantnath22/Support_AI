@@ -206,7 +206,9 @@ def run_retrieval_eval(
     run = EvalRun(
         name=name[:120],
         dataset_name=dataset_path.stem,
-        dataset_version=hashlib.sha256(dataset_path.read_bytes()).hexdigest()[:12],
+        dataset_version=hashlib.sha256(
+            dataset_path.read_bytes()
+        ).hexdigest()[:12],
         git_commit=sha,
         num_cases=len(questions),
         config={
@@ -363,18 +365,26 @@ def print_outcome(outcome: RunOutcome) -> None:
 
     print("\noverall")
     for metric_name in METRIC_NAMES:
-        print(f"  {metric_name:<10} {metrics['overall'][metric_name]:.3f}")
+        print(f"  {metric_name:<12} {metrics['overall'][metric_name]:.3f}")
 
     print("\nby category")
     print(
         f"  {'category':<16}{'n':>3}  "
-        f"{'hit@1':>6} {'hit@3':>6} {'mrr@10':>7} {'ndcg@10':>8}"
+        f"{'hit@1':>6} {'hit@3':>6} "
+        f"{'p@5':>6} {'p@10':>6} "
+        f"{'rec@5':>6} {'rec@10':>7} "
+        f"{'mrr@10':>7} {'ndcg@10':>8}"
     )
     for category, row in metrics["by_category"].items():
         print(
             f"  {category:<16}{row['n']:>3}  "
             f"{row['hit@1']:>6.2f} {row['hit@3']:>6.2f} "
-            f"{row['mrr@10']:>7.2f} {row['ndcg@10']:>8.2f}"
+            f"{row['precision@5']:>6.2f} "
+            f"{row['precision@10']:>6.2f} "
+            f"{row['recall@5']:>6.2f} "
+            f"{row['recall@10']:>7.2f} "
+            f"{row['mrr@10']:>7.2f} "
+            f"{row['ndcg@10']:>8.2f}"
         )
 
     print("\ntop-1 retrieval score, median per expected behavior")
