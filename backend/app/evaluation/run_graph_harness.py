@@ -1,17 +1,15 @@
-"""Evaluate full SupportAI graph turns with safe external dependencies mocked."""
+"""Evaluate full SupportAI graph turns with selectable retrieval and safe tools."""
 
 import argparse
 import asyncio
 import hashlib
 import json
-import math
 import re
 import subprocess
 import uuid
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
-from statistics import mean, median
 from time import perf_counter
 from typing import Any
 from unittest.mock import patch
@@ -60,9 +58,11 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
 
         if not isinstance(case, dict):
             raise ValueError(f"Line {line_number} must be a JSON object.")
+
         for key in ("case_id", "input", "expected"):
             if key not in case:
                 raise ValueError(f"Line {line_number} is missing '{key}'.")
+
         if not isinstance(case["input"], dict):
             raise ValueError(f"'input' must be an object on line {line_number}.")
         if not isinstance(case["expected"], dict):
@@ -164,6 +164,17 @@ def _expectation_checks(
         checks["citation_refs"] = (
             sorted(actual.get("text_citation_refs", [])) == wanted
             and sorted(actual.get("metadata_citation_refs", [])) == wanted
+        )
+
+    if "citations_present" in expected:
+        has_citations = bool(actual.get("citations"))
+        refs_match = (
+            sorted(actual.get("text_citation_refs", []))
+            == sorted(actual.get("metadata_citation_refs", []))
+        )
+        checks["citations_present"] = (
+            has_citations is expected["citations_present"]
+            and refs_match
         )
 
     if "needs_handoff" in expected:
@@ -286,9 +297,7 @@ async def evaluate_case(
         citations = []
         model_name = None
 
-    text_citation_refs = sorted(
-        set(_REFERENCE.findall(answer_content))
-    )
+    text_citation_refs = sorted(set(_REFERENCE.findall(answer_content)))
     metadata_citation_refs = sorted(
         {
             str(item["reference"])
@@ -307,7 +316,10 @@ async def evaluate_case(
     actual = {
         "route": final_state.get("route"),
         "route_reason": final_state.get("route_reason"),
-        "retrieval_question": active_case.get("_retrieval_question"),
+        "retrieval_question": (
+            final_state.get("retrieval_question")
+            or active_case.get("_retrieval_question")
+        ),
         "retrieved_chunk_count": len(final_state.get("chunks", [])),
         "answer": answer_content,
         "citations": citations,
@@ -443,13 +455,14 @@ def _format_cost(
 
 
 def print_summary(
-    results: list[dict[str, Any]],
     summary: dict[str, Any],
     report_path: Path,
+    retrieval_mode: str,
 ) -> None:
     task_metrics = summary["tasks"]
     route_metrics = summary["routing"]
 
+    print(f"Retrieval mode: {retrieval_mode}")
     print(f"Graph cases run: {task_metrics['attempted']}")
     print(
         f"Task success: {task_metrics['successful']}/"
@@ -495,7 +508,7 @@ def print_summary(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Evaluate complete SupportAI graph turns safely."
+        description="Evaluate complete SupportAI graph turns."
     )
     parser.add_argument(
         "--cases",
@@ -521,6 +534,14 @@ def parse_args() -> argparse.Namespace:
         default=1,
         help="Number of times to run each selected case.",
     )
+    parser.add_argument(
+        "--real-retrieval",
+        action="store_true",
+        help=(
+            "Use SupportAI's configured production retrieval function. "
+            "Customer memory and ticket execution remain mocked."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -528,8 +549,10 @@ async def run_all(
     cases: list[dict[str, Any]],
     repeat: int,
     pricing: dict[str, dict[str, float]],
+    *,
+    real_retrieval: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run cases with memory, retrieval data, and ticket execution mocked."""
+    """Run cases, optionally using the production retrieval function."""
     active_case: dict[str, Any] = {}
 
     async def fake_load_customer_memory(_state: dict[str, Any]) -> dict:
@@ -568,13 +591,16 @@ async def run_all(
                     new=fake_load_customer_memory,
                 )
             )
-            patch_stack.enter_context(
-                patch.object(
-                    support_graph,
-                    "_retrieve_evidence_sync",
-                    new=fake_retrieve_evidence_sync,
+
+            if not real_retrieval:
+                patch_stack.enter_context(
+                    patch.object(
+                        support_graph,
+                        "_retrieve_evidence_sync",
+                        new=fake_retrieve_evidence_sync,
+                    )
                 )
-            )
+
             patch_stack.enter_context(
                 patch.object(
                     support_graph,
@@ -583,8 +609,8 @@ async def run_all(
                 )
             )
 
-            # Compile after replacing the external dependencies. The router,
-            # Gemini rewrite, answer, and critic remain real model calls.
+            # Compile after replacing test-only dependencies. In real retrieval
+            # mode, keep the graph's configured evidence retrieval function.
             support_graph._compiled_graph.cache_clear()
             graph = support_graph._compiled_graph()
 
@@ -602,7 +628,6 @@ async def run_all(
                     )
             return results
     finally:
-        # Prevent a graph with test-only nodes from remaining cached.
         support_graph._compiled_graph.cache_clear()
 
 
@@ -617,6 +642,14 @@ def main() -> None:
     except (FileNotFoundError, ValueError) as exc:
         raise SystemExit(str(exc)) from exc
 
+    if args.real_retrieval and any(
+        case["input"].get("chunks") for case in cases
+    ):
+        print(
+            "Note: input.chunks are ignored in real-retrieval mode; "
+            "the configured retrieval function is used."
+        )
+
     started_at = datetime.now(timezone.utc)
     run_id = str(uuid.uuid4())
     dataset_bytes = args.cases.read_bytes()
@@ -626,8 +659,29 @@ def main() -> None:
         else None
     )
 
-    results = asyncio.run(run_all(cases, args.repeat, pricing))
+    results = asyncio.run(
+        run_all(
+            cases,
+            args.repeat,
+            pricing,
+            real_retrieval=args.real_retrieval,
+        )
+    )
     summary = summarize(results)
+
+    retrieval_mode = (
+        "production"
+        if args.real_retrieval
+        else "case-provided synthetic chunks"
+    )
+    test_stubs = [
+        "customer memory returns empty context",
+        "ticket tool returns a case-provided mock answer",
+    ]
+    if not args.real_retrieval:
+        test_stubs.append(
+            "retrieval returns case-provided synthetic chunks"
+        )
 
     report = {
         "schema_version": 1,
@@ -637,17 +691,21 @@ def main() -> None:
         "case_file": str(args.cases),
         "case_file_sha256": hashlib.sha256(dataset_bytes).hexdigest(),
         "repeat": args.repeat,
+        "retrieval_mode": retrieval_mode,
         "models": {
             "router": support_graph.classify_message.__module__,
-            "retrieval_rewrite": support_graph.rewrite_retrieval_question.__module__,
+            "retrieval_rewrite": (
+                support_graph.rewrite_retrieval_question.__module__
+            ),
             "answer": support_graph.generate_grounded_answer.__module__,
             "critic": support_graph.critique_grounded_answer.__module__,
         },
-        "test_stubs": [
-            "customer memory returns empty context",
-            "retrieval returns case-provided synthetic chunks",
-            "ticket tool returns a case-provided mock answer",
-        ],
+        "test_stubs": test_stubs,
+        "token_usage_scope": (
+            "Router, retrieval rewrite, grounded answer, and critic calls are "
+            "captured. Calls made internally by the production retrieval "
+            "function are not instrumented by this harness."
+        ),
         "pricing": {
             "file": str(args.pricing) if args.pricing else None,
             "file_sha256": pricing_sha256,
@@ -668,7 +726,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print_summary(results, summary, report_path)
+    print_summary(summary, report_path, retrieval_mode)
 
 
 if __name__ == "__main__":
