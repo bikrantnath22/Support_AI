@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import subprocess
+import unicodedata
 import uuid
 from contextlib import ExitStack
 from datetime import datetime, timezone
@@ -34,6 +35,16 @@ _CAPTURED_AGENTS = (
     "critic",
 )
 _REFERENCE = re.compile(r"\[(S\d+)\]")
+_DASH_TRANSLATION = str.maketrans(
+    {
+        "\u2010": "-",  # hyphen
+        "\u2011": "-",  # non-breaking hyphen
+        "\u2012": "-",  # figure dash
+        "\u2013": "-",  # en dash
+        "\u2014": "-",  # em dash
+        "\u2212": "-",  # minus sign
+    }
+)
 
 
 def load_cases(path: Path) -> list[dict[str, Any]]:
@@ -114,6 +125,18 @@ def _contains_in_order(actual: list[str], expected: list[str]) -> bool:
     return False
 
 
+def _normalize_match_text(value: str) -> str:
+    """Normalize Unicode spaces and numeric-range punctuation for phrase checks."""
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    normalized = normalized.translate(_DASH_TRANSLATION)
+
+    # Treat forms such as "5-7" and "5 to 7" as equivalent.
+    normalized = re.sub(r"(?<=\d)\s*-\s*(?=\d)", " to ", normalized)
+
+    # NFKC handles many special spaces; collapse any remaining whitespace.
+    return " ".join(normalized.split())
+
+
 def _provider_usage(
     recorders: dict[str, TokenUsageRecorder],
     pricing: dict[str, dict[str, float]],
@@ -148,9 +171,9 @@ def _expectation_checks(
         checks["route"] = actual.get("route") == expected["route"]
 
     if "answer_contains" in expected:
-        answer = str(actual.get("answer", "")).casefold()
+        answer = _normalize_match_text(str(actual.get("answer", "")))
         checks["answer_contains"] = all(
-            str(fragment).casefold() in answer
+            _normalize_match_text(str(fragment)) in answer
             for fragment in expected["answer_contains"]
         )
 
