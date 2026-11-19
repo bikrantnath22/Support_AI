@@ -6,5 +6,9 @@
   "openai/gpt-oss-20b": {
     "input_usd_per_million_tokens": 0.075,
     "output_usd_per_million_tokens": 0.30
-  }
+  },
+  "qwen/qwen3.8-27b": {
+  "input_usd_per_million_tokens": 0.80,
+  "output_usd_per_million_tokens": 4.00
+}
 }

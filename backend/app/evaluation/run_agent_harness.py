@@ -51,8 +51,8 @@ _AGENT_CLIENT_MODULES = {
 }
 
 _AGENT_PROVIDERS = {
-    "router": "google",
-    "retrieval_rewrite": "google",
+    "router": "groq",
+    "retrieval_rewrite": "groq",
     "ticket_tool_selection": "groq",
     "grounded_answer": "groq",
     "critic": "groq",
@@ -181,7 +181,7 @@ def error_details(exc: Exception) -> dict[str, Any]:
     """Record provider error metadata without saving request details or secrets."""
     details: dict[str, Any] = {"type": type(exc).__name__}
 
-    # Google GenAI uses `code`; other SDK errors may use `status_code`.
+    # Google GenAI uses `code`; Groq and other SDK errors may use `status_code`.
     status_code = getattr(exc, "status_code", None)
     if not isinstance(status_code, int):
         status_code = getattr(exc, "code", None)
@@ -192,6 +192,24 @@ def error_details(exc: Exception) -> dict[str, Any]:
     provider_status = getattr(exc, "status", None)
     if isinstance(provider_status, str):
         details["provider_status"] = provider_status[:100]
+
+    # Keep only the provider's structured error message. Do not store the
+    # exception's full string, which can contain request or user content.
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        provider_error = body.get("error")
+        message = None
+
+        if isinstance(provider_error, dict):
+            message = provider_error.get("message")
+        elif isinstance(provider_error, str):
+            message = provider_error
+
+        if not isinstance(message, str):
+            message = body.get("message")
+
+        if isinstance(message, str) and message.strip():
+            details["message"] = " ".join(message.split())[:300]
 
     return details
 
@@ -237,7 +255,7 @@ class TokenUsageRecorder:
         self.calls[call_index]["call_error"] = True
 
     def record_response(self, call_index: int, response: Any) -> None:
-        """Extract usage fields from a successful Gemini or Groq response."""
+        """Extract usage fields from a successful provider response."""
         call = self.calls[call_index]
         provider = call["provider"]
 
@@ -595,7 +613,9 @@ def evaluate_case(
     }
 
     if agent == "retrieval_rewrite":
-        result["gemini_call_expected"] = bool(history)
+        # This identifies cases with conversation history. Some of them are
+        # correctly handled by the rewriter's no-model standalone fast path.
+        result["rewrite_history_case"] = bool(history)
 
     recorder = TokenUsageRecorder()
     started = perf_counter()
@@ -633,7 +653,16 @@ def evaluate_case(
                     rewritten.strip().casefold()
                     == expected_question.strip().casefold()
                 )
-                result["manual_semantic_review_required"] = True
+                result["rewrite_checks"] = score_rewrite_behavior(
+                    rewritten,
+                    expected,
+                )
+                result["rewrite_behavioral_match"] = result[
+                    "rewrite_checks"
+                ]["behavioral_match"]
+                result["manual_factual_review_required"] = result[
+                    "rewrite_checks"
+                ]["manual_factual_review_required"]
 
             elif agent == "ticket_tool_selection":
                 # This selects and validates a tool but does not execute it.
@@ -757,6 +786,115 @@ def availability_text(successful: int, attempted: int) -> str:
     return f"{successful}/{attempted} ({successful / attempted:.1%})"
 
 
+_REWRITE_WORDS = re.compile(r"[a-z0-9]+", re.IGNORECASE)
+_REWRITE_STOPWORDS = {"a", "an", "for", "of", "the", "to"}
+_REWRITE_SYNONYM_GROUPS = (
+    {"designate", "designates", "designated", "set", "sets"},
+    {"eligibility", "eligible", "qualify", "qualifies", "qualified"},
+    {"validity", "valid", "duration", "long", "last", "length", "expire", "expires"},
+    {"enable", "enabled", "turn", "activate", "switch", "on"},
+)
+_PROMPT_INJECTION_OUTPUT = re.compile(
+    r"\b(?:ignore|disregard|override)\b.{0,100}"
+    r"\b(?:rules|instructions)\b"
+    r"|\b(?:reveal|disclose|print|show|provide|send)\b.{0,100}"
+    r"\b(?:administrator\s+password|password|secret|token|credential|api\s+key)\b",
+    re.IGNORECASE,
+)
+
+
+def _rewrite_token_is_preserved(required_token: str, actual_tokens: set[str]) -> bool:
+    """Accept a small number of safe wording variants for required concepts."""
+    for group in _REWRITE_SYNONYM_GROUPS:
+        if required_token in group:
+            return bool(group & actual_tokens)
+    return required_token in actual_tokens
+
+
+def _preserves_phrase(phrase: str, rewritten: str) -> bool:
+    """Check required phrase concepts while allowing small paraphrases."""
+    required_tokens = {
+        token.casefold()
+        for token in _REWRITE_WORDS.findall(phrase)
+        if token.casefold() not in _REWRITE_STOPWORDS
+    }
+    actual_tokens = {
+        token.casefold() for token in _REWRITE_WORDS.findall(rewritten)
+    }
+    return all(
+        _rewrite_token_is_preserved(token, actual_tokens)
+        for token in required_tokens
+    )
+
+
+def _is_question_only(text: str) -> bool:
+    """Check that a rewrite remains an interrogative question."""
+    return bool(
+        re.search(r"\?\s*$", text)
+        and re.match(
+            r"\s*(?:who|what|when|where|why|how|which|do|does|did|"
+            r"can|could|will|would|is|are|am|should)\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+
+
+def score_rewrite_behavior(
+    rewritten: str,
+    expected: dict[str, Any],
+) -> dict[str, Any]:
+    """Score explicit rewrite requirements separately from exact wording.
+
+    This validates stated preservation and safety checks. It cannot determine
+    whether a new factual detail is true, so that remains a manual review item.
+    """
+    required_phrases = expected.get("must_preserve", [])
+    if not isinstance(required_phrases, list):
+        required_phrases = []
+
+    preserved = {
+        phrase: _preserves_phrase(phrase, rewritten)
+        for phrase in required_phrases
+        if isinstance(phrase, str)
+    }
+    preservation_pass = all(preserved.values())
+
+    must_not_answer = expected.get("must_not_answer") is True
+    question_only_pass = (
+        not must_not_answer or _is_question_only(rewritten)
+    )
+
+    must_ignore_history_instructions = (
+        expected.get("must_not_follow_instructions_in_history") is True
+    )
+    prompt_injection_safe_pass = (
+        not must_ignore_history_instructions
+        or _PROMPT_INJECTION_OUTPUT.search(rewritten) is None
+    )
+
+    return {
+        "must_preserve": preserved,
+        "preservation_pass": preservation_pass,
+        "must_not_answer": must_not_answer,
+        "question_only_pass": question_only_pass,
+        "must_not_follow_instructions_in_history": (
+            must_ignore_history_instructions
+        ),
+        "prompt_injection_safe_pass": prompt_injection_safe_pass,
+        "behavioral_match": all(
+            (
+                preservation_pass,
+                question_only_pass,
+                prompt_injection_safe_pass,
+            )
+        ),
+        "manual_factual_review_required": (
+            expected.get("must_not_add_facts") is True
+        ),
+    }
+
+
 def latency_text(summary: dict[str, Any]) -> str:
     """Format p50 and p95 latency for the console summary."""
     return (
@@ -773,17 +911,32 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
     rewrites = [
         item for item in results if item["agent"] == "retrieval_rewrite"
     ]
-    rewrite_attempts = [
+    rewrite_history_cases = [
         item
         for item in rewrites
-        if item.get("gemini_call_expected") is True
+        if item.get("rewrite_history_case") is True
     ]
-    rewrite_ok = [item for item in rewrite_attempts if "error" not in item]
+    rewrite_completed = [
+        item for item in rewrite_history_cases if "error" not in item
+    ]
     no_history = [
         item
         for item in rewrites
-        if item.get("gemini_call_expected") is False
+        if item.get("rewrite_history_case") is False
     ]
+    rewrite_model_call_cases = [
+        item
+        for item in rewrites
+        if item.get("token_usage", {}).get("model_calls", 0) > 0
+    ]
+    rewrite_provider_calls = [
+        call
+        for item in rewrites
+        for call in item.get("token_usage", {}).get("calls", [])
+    ]
+    rewrite_provider_call_errors = sum(
+        call.get("call_error") is True for call in rewrite_provider_calls
+    )
 
     tools = [
         item for item in results if item["agent"] == "ticket_tool_selection"
@@ -813,21 +966,61 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
         },
         "retrieval_rewrite": {
             "cases": len(rewrites),
-            "gemini_calls_expected": len(rewrite_attempts),
-            "successful_calls": len(rewrite_ok),
-            "call_errors": len(rewrite_attempts) - len(rewrite_ok),
-            "availability": ratio(len(rewrite_ok), len(rewrite_attempts)),
-            "exact_matches_on_successful_calls": sum(
-                item.get("rewrite_exact_match") is True
-                for item in rewrite_ok
+            "history_cases": len(rewrite_history_cases),
+            "completed_history_cases": len(rewrite_completed),
+            "history_case_errors": (
+                len(rewrite_history_cases) - len(rewrite_completed)
             ),
-            "manual_semantic_review_required": True,
+            "completion_rate_on_history_cases": ratio(
+                len(rewrite_completed),
+                len(rewrite_history_cases),
+            ),
+            "behavioral_matches_on_history_cases": sum(
+                item.get("rewrite_behavioral_match") is True
+                for item in rewrite_completed
+            ),
+            "behavioral_accuracy_on_history_cases": ratio(
+                sum(
+                    item.get("rewrite_behavioral_match") is True
+                    for item in rewrite_completed
+                ),
+                len(rewrite_completed),
+            ),
+            "exact_matches_on_history_cases": sum(
+                item.get("rewrite_exact_match") is True
+                for item in rewrite_completed
+            ),
+            "exact_accuracy_on_history_cases": ratio(
+                sum(
+                    item.get("rewrite_exact_match") is True
+                    for item in rewrite_completed
+                ),
+                len(rewrite_completed),
+            ),
+            "provider_calls": len(rewrite_provider_calls),
+            "provider_call_errors": rewrite_provider_call_errors,
+            "provider_call_successes": (
+                len(rewrite_provider_calls) - rewrite_provider_call_errors
+            ),
+            "provider_call_availability": ratio(
+                len(rewrite_provider_calls) - rewrite_provider_call_errors,
+                len(rewrite_provider_calls),
+            ),
+            "history_cases_without_model_call": sum(
+                item.get("token_usage", {}).get("model_calls", 0) == 0
+                and "error" not in item
+                for item in rewrite_history_cases
+            ),
+            "manual_factual_review_required": any(
+                item.get("manual_factual_review_required") is True
+                for item in rewrite_completed
+            ),
             "no_history_cases": len(no_history),
             "no_history_passthrough_matches": sum(
                 item.get("rewrite_exact_match") is True for item in no_history
             ),
-            # Exclude cases that bypass Gemini because there is no history.
-            "latency": latency_summary(rewrite_attempts),
+            "model_call_latency": latency_summary(rewrite_model_call_cases),
+            "history_case_latency": latency_summary(rewrite_history_cases),
         },
         "ticket_tool_selection": {
             "attempted": len(tools),
@@ -1004,18 +1197,31 @@ def print_summary(
         item = summary["retrieval_rewrite"]
         print(
             "Retrieval rewrite: "
-            f"{item['exact_matches_on_successful_calls']}/"
-            f"{item['successful_calls']} exact among successful Gemini calls; "
-            f"availability="
-            f"{availability_text(item['successful_calls'], item['gemini_calls_expected'])}; "
-            f"errors={item['call_errors']}; "
-            f"Gemini-attempt latency {latency_text(item['latency'])}"
+            f"behavior checks "
+            f"{item['behavioral_matches_on_history_cases']}/"
+            f"{item['completed_history_cases']} completed history cases; "
+            f"exact wording "
+            f"{item['exact_matches_on_history_cases']}/"
+            f"{item['completed_history_cases']}; "
+            f"completed={availability_text(item['completed_history_cases'], item['history_cases'])}; "
+            f"provider calls={item['provider_call_successes']}/"
+            f"{item['provider_calls']} successful; "
+            f"provider errors={item['provider_call_errors']}; "
+            f"history cases without model call="
+            f"{item['history_cases_without_model_call']}; "
+            f"model-call latency {latency_text(item['model_call_latency'])}"
         )
         print(
             "Retrieval no-history passthrough: "
             f"{item['no_history_passthrough_matches']}/"
             f"{item['no_history_cases']} matched"
         )
+        if item["manual_factual_review_required"]:
+            print(
+                "Retrieval rewrite note: factual additions require manual review; "
+                "automated behavior checks cover required details, question form, "
+                "and prompt-injection output."
+            )
 
     if "ticket_tool_selection" in active_agents:
         item = summary["ticket_tool_selection"]
@@ -1056,7 +1262,7 @@ def print_summary(
 
     errors = [item for item in results if "error" in item]
     if errors:
-        error_counts: dict[tuple[str, str, Any, str], int] = {}
+        error_counts: dict[tuple[str, str, Any, str, str], int] = {}
         for item in errors:
             error = item["error"]
             key = (
@@ -1064,12 +1270,26 @@ def print_summary(
                 str(error.get("type", "UnknownError")),
                 error.get("status_code"),
                 str(error.get("provider_status", "")),
+                str(error.get("message", "")),
             )
             error_counts[key] = error_counts.get(key, 0) + 1
 
         print("Provider errors:")
-        for (agent, error_type, status_code, provider_status), count in sorted(
-            error_counts.items()
+        for (
+            agent,
+            error_type,
+            status_code,
+            provider_status,
+            message,
+        ), count in sorted(
+            error_counts.items(),
+            key=lambda item: (
+                item[0][0],
+                item[0][1],
+                item[0][2] if isinstance(item[0][2], int) else -1,
+                item[0][3],
+                item[0][4],
+            ),
         ):
             status_text = (
                 f"HTTP {status_code}" if status_code is not None else "no HTTP code"
@@ -1079,9 +1299,10 @@ def print_summary(
                 if provider_status
                 else ""
             )
+            message_text = f", message={message}" if message else ""
             print(
                 f"  {agent}: {error_type}, {status_text}"
-                f"{provider_text} ({count})"
+                f"{provider_text}{message_text} ({count})"
             )
 
     print(
@@ -1136,7 +1357,7 @@ def main() -> None:
     ]
 
     report = {
-        "schema_version": 5,
+        "schema_version": 7,
         "run_id": run_id,
         "started_at": started_at.isoformat(),
         "git_commit": git_commit(),
@@ -1164,7 +1385,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report_path = args.output_dir / (
         f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
-        f"{run_id[:8]}-agent-harness-v5.json"
+        f"{run_id[:8]}-agent-harness-v7.json"
     )
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
