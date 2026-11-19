@@ -21,6 +21,60 @@ ABSTENTION_MESSAGE = (
 )
 _REFERENCE = re.compile(r"(?:\[|【)S(\d+)(?:\]|】)")
 
+_PAID_LEAVE_DURATION_QUESTION = re.compile(
+    r"\b(?:duration|how long|how many|how much|weeks?|days?|months?)\b",
+    re.IGNORECASE,
+)
+
+_DURATION_AMOUNT = (
+    r"(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|"
+    r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|"
+    r"nineteen|twenty(?:[- ]one|[- ]two|[- ]three|[- ]four|[- ]five|"
+    r"[- ]six|[- ]seven|[- ]eight|[- ]nine)?|thirty)"
+)
+_LEAVE_DURATION = (
+    rf"\b{_DURATION_AMOUNT}\s*(?:work[\s-]*)?"
+    r"(?:weeks?|days?|months?|years?)\b"
+)
+_PAID_LEAVE_TERM = (
+    r"(?:(?:parental|family|maternity|paternity)\s+)?leave"
+)
+
+# Each pattern ties a duration to paid leave in the same sentence:
+# "12 weeks of paid parental leave" or "paid leave lasts 12 weeks".
+_EXPLICIT_PAID_LEAVE_DURATION_PATTERNS = (
+    re.compile(
+        rf"\bpaid\s+{_PAID_LEAVE_TERM}\b.{{0,45}}{_LEAVE_DURATION}",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"{_LEAVE_DURATION}.{{0,35}}\b(?:of\s+)?paid\s+"
+        rf"{_PAID_LEAVE_TERM}\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"\b{_PAID_LEAVE_TERM}\b.{{0,35}}"
+        rf"\b(?:is|are|will be|must be)\s+paid\b.{{0,35}}"
+        rf"{_LEAVE_DURATION}",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"{_LEAVE_DURATION}.{{0,30}}\bof\s+{_PAID_LEAVE_TERM}\b"
+        rf".{{0,30}}\b(?:is|are|will be|must be)\s+paid\b",
+        re.IGNORECASE,
+    ),
+)
+
+# These statements do not establish a fixed duration of paid leave.
+_AMBIGUOUS_PAID_LEAVE_EVIDENCE = re.compile(
+    r"\b(?:may|might|could|can)\s+be\s+paid\b"
+    r"|\bpaid\b.{0,40}\bunpaid\b"
+    r"|\bunpaid\b.{0,40}\bpaid\b"
+    r"|\bcombination\b"
+    r"|\bsubstitut(?:e|ed|ing)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class GroundedAnswer:
@@ -41,6 +95,44 @@ def _client() -> Groq:
         raise RuntimeError("GROQ_API_KEY is not configured.")
 
     return Groq(api_key=api_key)
+
+
+def _asks_paid_leave_duration(question: str) -> bool:
+    """Check whether the customer asks for a paid-leave duration."""
+    question_text = " ".join(question.casefold().split())
+    asks_about_paid_leave = (
+        re.search(r"\bpaid\b", question_text) is not None
+        and re.search(
+            r"\b(?:leave|parental|maternity|paternity)\b",
+            question_text,
+        )
+        is not None
+    )
+    asks_for_duration = (
+        _PAID_LEAVE_DURATION_QUESTION.search(question_text) is not None
+    )
+    return asks_about_paid_leave and asks_for_duration
+
+
+def _sources_explicitly_support_paid_leave(
+    chunks: list[RetrievedChunk],
+) -> bool:
+    """Require a source sentence to tie a duration directly to paid leave."""
+    for chunk in chunks:
+        normalized_text = " ".join(chunk.content.split())
+        sentences = re.split(r"(?<=[.!?;])\s+", normalized_text)
+
+        for sentence in sentences:
+            if _AMBIGUOUS_PAID_LEAVE_EVIDENCE.search(sentence):
+                continue
+
+            if any(
+                pattern.search(sentence)
+                for pattern in _EXPLICIT_PAID_LEAVE_DURATION_PATTERNS
+            ):
+                return True
+
+    return False
 
 
 def generate_grounded_answer(
@@ -90,6 +182,24 @@ def generate_grounded_answer(
 
     # Keep the prompt bounded for the model and Groq token limits.
     selected_chunks = chunks[:6]
+
+    # A general leave duration does not establish a paid-leave duration.
+    # Abstain unless a source sentence explicitly connects the duration
+    # to paid leave.
+    if (
+        _asks_paid_leave_duration(question)
+        and not _sources_explicitly_support_paid_leave(selected_chunks)
+    ):
+        logger.warning(
+            "ANSWER_ABSTAINED_UNVERIFIED_PAID_LEAVE_DURATION model=%s",
+            model_name,
+        )
+        return GroundedAnswer(
+            content=ABSTENTION_MESSAGE,
+            citations=[],
+            model_name=model_name,
+        )
+
     sources = [
         {
             "reference": f"S{index}",
@@ -117,6 +227,16 @@ def generate_grounded_answer(
         "from the current sources, such as [S1]. A citation next to a claim "
         "does not make the claim supported; the cited source must state or "
         "clearly entail it. "
+        "Answer every material qualifier in the customer's question. "
+        "Qualifiers include whether something is paid or unpaid, who is "
+        "eligible, when a rule applies, and any minimum, maximum, or waiting "
+        "period. A related fact does not establish a missing qualifier. "
+        "For example, a source that gives 12 workweeks of qualifying family "
+        "leave but does not say whether the leave is paid does not establish "
+        "the duration of paid parental leave. If the customer asks for the "
+        "paid-leave duration and the sources do not establish paid status, "
+        "do not present the 12-week duration as an answer or imply that it "
+        "is paid. Reply exactly with the abstention message instead. "
         "Preserve all conditions, qualifications, thresholds, time periods, "
         "and exceptions attached to a source fact. Never broaden a "
         "conditional claim by dropping its condition. For example, if a "
