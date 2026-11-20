@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     QUERY_EMBEDDING_CACHE_TTL_SECONDS: int = 86400
     RETRIEVAL_CACHE_TTL_SECONDS: int = 1800
 
+    RETRIEVAL_RERANKER_ENABLED: bool = False
+    RETRIEVAL_RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L6-v2"
+
     GROQ_API_KEY: SecretStr | None = None
     GEMINI_API_KEY: SecretStr | None = None
 

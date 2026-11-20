@@ -24,6 +24,13 @@ from app.ai.agents.tool_agent import run_ticket_tool_agent
 from app.ai.ingestion.vector_store import get_client
 from app.ai.retrieval.hybrid import RetrievedChunk, retrieve_hybrid
 from app.ai.retrieval.index_cache import bm25_index_cache
+from app.ai.retrieval.reranker import (
+    DEFAULT_RERANKER_BATCH_SIZE,
+    DEFAULT_RERANKER_CANDIDATE_LIMIT,
+    DEFAULT_RERANKER_OUTPUT_LIMIT,
+    rerank_chunks,
+)
+from app.core.config import settings
 from app.db.sync_session import SyncSessionLocal
 
 
@@ -130,7 +137,8 @@ async def rewrite_question(state: SupportState) -> dict:
     return {"retrieval_question": rewritten}
 
 
-def _retrieve_evidence_sync(question: str) -> list[RetrievedChunk]:
+def _retrieve_hybrid_candidates_sync(question: str) -> list[RetrievedChunk]:
+    """Return the production hybrid candidates before any reranking."""
     with SyncSessionLocal() as session:
         index = bm25_index_cache.get(session)
         return retrieve_hybrid(
@@ -138,9 +146,42 @@ def _retrieve_evidence_sync(question: str) -> list[RetrievedChunk]:
             get_client(),
             index,
             question,
-            limit=10,
-            candidate_limit=10,
+            limit=DEFAULT_RERANKER_CANDIDATE_LIMIT,
+            candidate_limit=DEFAULT_RERANKER_CANDIDATE_LIMIT,
         )
+
+
+def _retrieve_evidence_sync(question: str) -> list[RetrievedChunk]:
+    chunks = _retrieve_hybrid_candidates_sync(question)
+    if not settings.RETRIEVAL_RERANKER_ENABLED or not chunks:
+        return chunks
+
+    model_name = settings.RETRIEVAL_RERANKER_MODEL
+    try:
+        logger.info(
+            "RETRIEVAL_CROSS_ENCODER_STARTED model=%s candidates=%d",
+            model_name,
+            len(chunks),
+        )
+        ranked_chunks = rerank_chunks(
+            question,
+            chunks,
+            model_name=model_name,
+            limit=DEFAULT_RERANKER_OUTPUT_LIMIT,
+            batch_size=DEFAULT_RERANKER_BATCH_SIZE,
+        )
+        logger.info(
+            "RETRIEVAL_CROSS_ENCODER_COMPLETED model=%s returned=%d",
+            model_name,
+            len(ranked_chunks),
+        )
+        return ranked_chunks
+    except Exception:
+        logger.exception(
+            "RETRIEVAL_CROSS_ENCODER_FAILED using hybrid order model=%s",
+            model_name,
+        )
+        return chunks
 
 
 async def retrieve_evidence(state: SupportState) -> dict:

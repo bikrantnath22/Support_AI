@@ -9,7 +9,6 @@ import subprocess
 import unicodedata
 import uuid
 from contextlib import ExitStack
-from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -613,18 +612,21 @@ def print_summary(
 
 
 def _evaluation_reranker_settings() -> dict[str, Any]:
-    """Return the reranker settings used by the retrieval evaluator."""
-    from app.evaluation.cross_encoder import DEFAULT_RERANKER_MODEL
-    from app.evaluation.retrieval_eval import DEPTH
-    from app.evaluation.run_retrieval import RERANKER_BATCH_SIZE
+    """Return the shared runtime reranker settings for evaluation mode."""
+    from app.ai.retrieval.reranker import (
+        DEFAULT_RERANKER_BATCH_SIZE,
+        DEFAULT_RERANKER_CANDIDATE_LIMIT,
+        DEFAULT_RERANKER_OUTPUT_LIMIT,
+    )
+    from app.core.config import settings as app_settings
 
     return {
         "enabled": True,
         "candidate_source": "configured production hybrid retrieval",
-        "candidate_limit": DEPTH,
-        "output_limit": DEPTH,
-        "model": DEFAULT_RERANKER_MODEL,
-        "batch_size": RERANKER_BATCH_SIZE,
+        "candidate_limit": DEFAULT_RERANKER_CANDIDATE_LIMIT,
+        "output_limit": DEFAULT_RERANKER_OUTPUT_LIMIT,
+        "model": app_settings.RETRIEVAL_RERANKER_MODEL,
+        "batch_size": DEFAULT_RERANKER_BATCH_SIZE,
     }
 
 
@@ -632,13 +634,11 @@ def _build_evaluation_reranked_retriever(
     base_retriever: Callable[[str], list[RetrievedChunk]],
     settings: dict[str, Any],
 ) -> Callable[[str], list[RetrievedChunk]]:
-    """Build a harness-only reranker over production hybrid candidates."""
-    from sentence_transformers import CrossEncoder
-
-    from app.ai.retrieval.hybrid import RetrievedChunk
-    from app.db.sync_session import SyncSessionLocal
-    from app.evaluation.cross_encoder import cross_encoder_reranker
-    from app.evaluation.retrieval_eval import Retrieved
+    """Build an evaluator wrapper using the shared runtime reranker."""
+    from app.ai.retrieval.reranker import (
+        load_reranker_model,
+        rerank_chunks,
+    )
 
     model_name = str(settings["model"])
     candidate_limit = int(settings["candidate_limit"])
@@ -646,47 +646,18 @@ def _build_evaluation_reranked_retriever(
     batch_size = int(settings["batch_size"])
 
     print(f"Loading evaluation cross-encoder: {model_name}")
-    model = CrossEncoder(model_name)
+    model = load_reranker_model(model_name)
 
     def reranked_retrieval(question: str) -> list[RetrievedChunk]:
         candidates = base_retriever(question)[:candidate_limit]
-        if not candidates:
-            return []
-
-        chunks_by_id = {
-            chunk.id: chunk
-            for chunk in candidates
-        }
-        candidate_hits = [
-            Retrieved(
-                chunk_id=chunk.id,
-                score=float(chunk.score),
-            )
-            for chunk in candidates
-        ]
-
-        def provide_candidates(_question: str) -> list[Retrieved]:
-            return candidate_hits
-
-        with SyncSessionLocal() as session:
-            rerank = cross_encoder_reranker(
-                session,
-                provide_candidates,
-                model_name=model_name,
-                limit=output_limit,
-                batch_size=batch_size,
-                model=model,
-            )
-            ranked_hits = rerank(question)
-
-        return [
-            replace(
-                chunks_by_id[hit.chunk_id],
-                score=float(hit.score),
-            )
-            for hit in ranked_hits
-            if hit.chunk_id in chunks_by_id
-        ]
+        return rerank_chunks(
+            question,
+            candidates,
+            model_name=model_name,
+            limit=output_limit,
+            batch_size=batch_size,
+            model=model,
+        )
 
     return reranked_retrieval
 
@@ -799,7 +770,9 @@ async def run_all(
             )
 
             if reranker_settings is not None:
-                production_retriever = support_graph._retrieve_evidence_sync
+                production_retriever = (
+                    support_graph._retrieve_hybrid_candidates_sync
+                )
                 evaluation_retriever = (
                     _build_evaluation_reranked_retriever(
                         production_retriever,
