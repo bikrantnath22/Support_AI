@@ -163,8 +163,15 @@ def _provider_usage(
 def _expectation_checks(
     expected: dict[str, Any],
     actual: dict[str, Any],
+    *,
+    real_retrieval: bool = False,
 ) -> dict[str, bool]:
-    """Check only the expectations declared by a case."""
+    """Check declared expectations using mode-appropriate validation.
+
+    Synthetic cases have stable, fixture-provided S1/S2 labels. Production
+    retrieval assigns labels from that run's chunks, so validate citation and
+    retrieved-chunk consistency instead of fixture-specific label numbers.
+    """
     checks: dict[str, bool] = {}
 
     if "route" in expected:
@@ -183,11 +190,45 @@ def _expectation_checks(
         )
 
     if "citation_refs" in expected:
-        wanted = sorted(expected["citation_refs"])
-        checks["citation_refs"] = (
-            sorted(actual.get("text_citation_refs", [])) == wanted
-            and sorted(actual.get("metadata_citation_refs", [])) == wanted
-        )
+        if real_retrieval:
+            text_refs = set(actual.get("text_citation_refs", []))
+            metadata_refs = set(actual.get("metadata_citation_refs", []))
+            citations = actual.get("citations", [])
+            citation_refs = {
+                str(item.get("reference"))
+                for item in citations
+                if isinstance(item, dict) and item.get("reference")
+            }
+            retrieved_chunk_ids = set(actual.get("retrieved_chunk_ids", []))
+            citation_chunk_ids = [
+                str(item.get("chunk_id"))
+                for item in citations
+                if isinstance(item, dict) and item.get("chunk_id")
+            ]
+            expected_citations = bool(expected["citation_refs"])
+            citation_presence_matches = (
+                bool(citations)
+                if expected_citations
+                else not citations
+            )
+            chunks_are_retrieved = (
+                len(citation_chunk_ids) == len(citations)
+                and all(
+                    chunk_id in retrieved_chunk_ids
+                    for chunk_id in citation_chunk_ids
+                )
+            )
+            checks["citation_refs"] = (
+                citation_presence_matches
+                and text_refs == metadata_refs == citation_refs
+                and chunks_are_retrieved
+            )
+        else:
+            wanted = sorted(expected["citation_refs"])
+            checks["citation_refs"] = (
+                sorted(actual.get("text_citation_refs", [])) == wanted
+                and sorted(actual.get("metadata_citation_refs", [])) == wanted
+            )
 
     if "citations_present" in expected:
         has_citations = bool(actual.get("citations"))
@@ -229,10 +270,27 @@ def _expectation_checks(
         )
 
     if "trajectory_contains" in expected:
-        checks["trajectory_contains"] = _contains_in_order(
-            actual.get("trajectory", []),
-            expected["trajectory_contains"],
-        )
+        expected_trajectory = expected["trajectory_contains"]
+        actual_trajectory = actual.get("trajectory", [])
+        if (
+            real_retrieval
+            and expected_trajectory
+            and expected_trajectory[-1] == "abstain"
+        ):
+            # The production model may abstain through the normal answer and
+            # critic nodes instead of the synthetic deterministic abstain node.
+            checks["trajectory_contains"] = (
+                _contains_in_order(
+                    actual_trajectory,
+                    expected_trajectory[:-1],
+                )
+                and actual.get("abstained") is True
+            )
+        else:
+            checks["trajectory_contains"] = _contains_in_order(
+                actual_trajectory,
+                expected_trajectory,
+            )
 
     return checks
 
@@ -243,6 +301,8 @@ async def evaluate_case(
     repeat_index: int,
     active_case: dict[str, Any],
     pricing: dict[str, dict[str, float]],
+    *,
+    real_retrieval: bool = False,
 ) -> dict[str, Any]:
     """Run the compiled graph once and record its final state and token use."""
     payload = case["input"]
@@ -328,6 +388,13 @@ async def evaluate_case(
             if isinstance(item, dict) and item.get("reference")
         }
     )
+    retrieved_chunk_ids = sorted(
+        {
+            str(chunk.id)
+            for chunk in final_state.get("chunks", [])
+            if getattr(chunk, "id", None) is not None
+        }
+    )
 
     critic_verdict = final_state.get("critic_verdict")
     critic_supported = (
@@ -354,6 +421,12 @@ async def evaluate_case(
         ),
         "text_citation_refs": text_citation_refs,
         "metadata_citation_refs": metadata_citation_refs,
+        "retrieved_chunk_ids": retrieved_chunk_ids,
+        "citation_validation_mode": (
+            "retrieved_chunk_consistency"
+            if real_retrieval
+            else "fixture_reference_ids"
+        ),
         "answer_attempts": final_state.get("answer_attempt"),
         "critic_supported": critic_supported,
         "needs_handoff": bool(final_state.get("needs_handoff", False)),
@@ -362,9 +435,18 @@ async def evaluate_case(
             active_case.get("_mock_tool_called", False)
         ),
         "trajectory": trajectory,
+        "trajectory_validation_mode": (
+            "abstention_path_compatible"
+            if real_retrieval
+            else "fixture_path"
+        ),
     }
 
-    checks = _expectation_checks(expected, actual)
+    checks = _expectation_checks(
+        expected,
+        actual,
+        real_retrieval=real_retrieval,
+    )
     task_success = (
         error is None
         and bool(checks)
@@ -558,6 +640,12 @@ def parse_args() -> argparse.Namespace:
         help="Number of times to run each selected case.",
     )
     parser.add_argument(
+        "--case-id",
+        action="append",
+        default=[],
+        help="Run only this case ID. May be supplied more than once.",
+    )
+    parser.add_argument(
         "--real-retrieval",
         action="store_true",
         help=(
@@ -647,6 +735,7 @@ async def run_all(
                             repeat_index,
                             active_case,
                             pricing,
+                            real_retrieval=real_retrieval,
                         )
                     )
             return results
@@ -660,6 +749,18 @@ def main() -> None:
         raise SystemExit("--repeat must be at least 1.")
 
     cases = load_cases(args.cases)
+    if args.case_id:
+        known_ids = {case["case_id"] for case in cases}
+        missing_ids = set(args.case_id) - known_ids
+        if missing_ids:
+            raise SystemExit(
+                "Unknown case ID(s): " + ", ".join(sorted(missing_ids))
+            )
+        selected_ids = set(args.case_id)
+        cases = [case for case in cases if case["case_id"] in selected_ids]
+
+    if not cases:
+        raise SystemExit("No evaluation cases selected.")
     try:
         pricing = load_pricing(args.pricing)
     except (FileNotFoundError, ValueError) as exc:
@@ -707,14 +808,25 @@ def main() -> None:
         )
 
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "run_id": run_id,
         "started_at": started_at.isoformat(),
         "git_commit": git_commit(),
         "case_file": str(args.cases),
         "case_file_sha256": hashlib.sha256(dataset_bytes).hexdigest(),
         "repeat": args.repeat,
+        "selected_case_ids": [case["case_id"] for case in cases],
         "retrieval_mode": retrieval_mode,
+        "citation_validation_mode": (
+            "retrieved_chunk_consistency"
+            if args.real_retrieval
+            else "fixture_reference_ids"
+        ),
+        "trajectory_validation_mode": (
+            "production_abstention_path_compatible"
+            if args.real_retrieval
+            else "fixture_path"
+        ),
         "models": {
             "router": support_graph.classify_message.__module__,
             "retrieval_rewrite": (
@@ -742,7 +854,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report_path = args.output_dir / (
         f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
-        f"{run_id[:8]}-graph-harness-v1.json"
+        f"{run_id[:8]}-graph-harness-v2.json"
     )
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
