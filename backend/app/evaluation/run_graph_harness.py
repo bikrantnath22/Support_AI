@@ -9,10 +9,11 @@ import subprocess
 import unicodedata
 import uuid
 from contextlib import ExitStack
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
-from typing import Any
+from typing import Any, Callable
 from unittest.mock import patch
 
 from app.ai.agents import support_graph
@@ -611,6 +612,85 @@ def print_summary(
     print(f"Report: {report_path}")
 
 
+def _evaluation_reranker_settings() -> dict[str, Any]:
+    """Return the reranker settings used by the retrieval evaluator."""
+    from app.evaluation.cross_encoder import DEFAULT_RERANKER_MODEL
+    from app.evaluation.retrieval_eval import DEPTH
+    from app.evaluation.run_retrieval import RERANKER_BATCH_SIZE
+
+    return {
+        "enabled": True,
+        "candidate_source": "configured production hybrid retrieval",
+        "candidate_limit": DEPTH,
+        "output_limit": DEPTH,
+        "model": DEFAULT_RERANKER_MODEL,
+        "batch_size": RERANKER_BATCH_SIZE,
+    }
+
+
+def _build_evaluation_reranked_retriever(
+    base_retriever: Callable[[str], list[RetrievedChunk]],
+    settings: dict[str, Any],
+) -> Callable[[str], list[RetrievedChunk]]:
+    """Build a harness-only reranker over production hybrid candidates."""
+    from sentence_transformers import CrossEncoder
+
+    from app.ai.retrieval.hybrid import RetrievedChunk
+    from app.db.sync_session import SyncSessionLocal
+    from app.evaluation.cross_encoder import cross_encoder_reranker
+    from app.evaluation.retrieval_eval import Retrieved
+
+    model_name = str(settings["model"])
+    candidate_limit = int(settings["candidate_limit"])
+    output_limit = int(settings["output_limit"])
+    batch_size = int(settings["batch_size"])
+
+    print(f"Loading evaluation cross-encoder: {model_name}")
+    model = CrossEncoder(model_name)
+
+    def reranked_retrieval(question: str) -> list[RetrievedChunk]:
+        candidates = base_retriever(question)[:candidate_limit]
+        if not candidates:
+            return []
+
+        chunks_by_id = {
+            chunk.id: chunk
+            for chunk in candidates
+        }
+        candidate_hits = [
+            Retrieved(
+                chunk_id=chunk.id,
+                score=float(chunk.score),
+            )
+            for chunk in candidates
+        ]
+
+        def provide_candidates(_question: str) -> list[Retrieved]:
+            return candidate_hits
+
+        with SyncSessionLocal() as session:
+            rerank = cross_encoder_reranker(
+                session,
+                provide_candidates,
+                model_name=model_name,
+                limit=output_limit,
+                batch_size=batch_size,
+                model=model,
+            )
+            ranked_hits = rerank(question)
+
+        return [
+            replace(
+                chunks_by_id[hit.chunk_id],
+                score=float(hit.score),
+            )
+            for hit in ranked_hits
+            if hit.chunk_id in chunks_by_id
+        ]
+
+    return reranked_retrieval
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Evaluate complete SupportAI graph turns."
@@ -653,6 +733,15 @@ def parse_args() -> argparse.Namespace:
             "Customer memory and ticket execution remain mocked."
         ),
     )
+    parser.add_argument(
+        "--evaluation-reranker",
+        action="store_true",
+        help=(
+            "Rerank the configured production hybrid's top 10 chunks with "
+            "the retrieval evaluator's cross-encoder. Requires "
+            "--real-retrieval and does not change production settings."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -662,8 +751,9 @@ async def run_all(
     pricing: dict[str, dict[str, float]],
     *,
     real_retrieval: bool = False,
+    reranker_settings: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Run cases, optionally using the production retrieval function."""
+    """Run cases with synthetic, production, or evaluation-reranked retrieval."""
     active_case: dict[str, Any] = {}
 
     async def fake_load_customer_memory(_state: dict[str, Any]) -> dict:
@@ -691,6 +781,11 @@ async def run_all(
             )
         }
 
+    if reranker_settings is not None and not real_retrieval:
+        raise ValueError(
+            "Evaluation reranking requires real production retrieval."
+        )
+
     support_graph._compiled_graph.cache_clear()
 
     try:
@@ -703,7 +798,22 @@ async def run_all(
                 )
             )
 
-            if not real_retrieval:
+            if reranker_settings is not None:
+                production_retriever = support_graph._retrieve_evidence_sync
+                evaluation_retriever = (
+                    _build_evaluation_reranked_retriever(
+                        production_retriever,
+                        reranker_settings,
+                    )
+                )
+                patch_stack.enter_context(
+                    patch.object(
+                        support_graph,
+                        "_retrieve_evidence_sync",
+                        new=evaluation_retriever,
+                    )
+                )
+            elif not real_retrieval:
                 patch_stack.enter_context(
                     patch.object(
                         support_graph,
@@ -720,8 +830,9 @@ async def run_all(
                 )
             )
 
-            # Compile after replacing test-only dependencies. In real retrieval
-            # mode, keep the graph's configured evidence retrieval function.
+            # Compile after replacing test-only dependencies. Production mode
+            # keeps its configured retrieval function unless the explicit
+            # evaluation-reranker option wraps it.
             support_graph._compiled_graph.cache_clear()
             graph = support_graph._compiled_graph()
 
@@ -747,6 +858,10 @@ def main() -> None:
     args = parse_args()
     if args.repeat < 1:
         raise SystemExit("--repeat must be at least 1.")
+    if args.evaluation_reranker and not args.real_retrieval:
+        raise SystemExit(
+            "--evaluation-reranker requires --real-retrieval."
+        )
 
     cases = load_cases(args.cases)
     if args.case_id:
@@ -771,8 +886,14 @@ def main() -> None:
     ):
         print(
             "Note: input.chunks are ignored in real-retrieval mode; "
-            "the configured retrieval function is used."
+            "the selected real retrieval path is used."
         )
+
+    reranker_settings = (
+        _evaluation_reranker_settings()
+        if args.evaluation_reranker
+        else None
+    )
 
     started_at = datetime.now(timezone.utc)
     run_id = str(uuid.uuid4())
@@ -789,15 +910,20 @@ def main() -> None:
             args.repeat,
             pricing,
             real_retrieval=args.real_retrieval,
+            reranker_settings=reranker_settings,
         )
     )
     summary = summarize(results)
 
-    retrieval_mode = (
-        "production"
-        if args.real_retrieval
-        else "case-provided synthetic chunks"
-    )
+    if not args.real_retrieval:
+        retrieval_mode = "case-provided synthetic chunks"
+    elif args.evaluation_reranker:
+        retrieval_mode = (
+            "production hybrid candidates + evaluation cross-encoder"
+        )
+    else:
+        retrieval_mode = "production"
+
     test_stubs = [
         "customer memory returns empty context",
         "ticket tool returns a case-provided mock answer",
@@ -808,7 +934,7 @@ def main() -> None:
         )
 
     report = {
-        "schema_version": 2,
+        "schema_version": 3,
         "run_id": run_id,
         "started_at": started_at.isoformat(),
         "git_commit": git_commit(),
@@ -817,6 +943,11 @@ def main() -> None:
         "repeat": args.repeat,
         "selected_case_ids": [case["case_id"] for case in cases],
         "retrieval_mode": retrieval_mode,
+        "retrieval_reranking": (
+            reranker_settings
+            if reranker_settings is not None
+            else {"enabled": False}
+        ),
         "citation_validation_mode": (
             "retrieved_chunk_consistency"
             if args.real_retrieval
@@ -834,12 +965,18 @@ def main() -> None:
             ),
             "answer": support_graph.generate_grounded_answer.__module__,
             "critic": support_graph.critique_grounded_answer.__module__,
+            "evaluation_reranker": (
+                reranker_settings["model"]
+                if reranker_settings is not None
+                else None
+            ),
         },
         "test_stubs": test_stubs,
         "token_usage_scope": (
             "Router, retrieval rewrite, grounded answer, and critic calls are "
-            "captured. Calls made internally by the production retrieval "
-            "function are not instrumented by this harness."
+            "captured. The evaluation cross-encoder adds retrieval latency "
+            "but has no token usage. Production retrieval calls are not "
+            "instrumented by this harness."
         ),
         "pricing": {
             "file": str(args.pricing) if args.pricing else None,
@@ -854,7 +991,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report_path = args.output_dir / (
         f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
-        f"{run_id[:8]}-graph-harness-v2.json"
+        f"{run_id[:8]}-graph-harness-v3.json"
     )
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
