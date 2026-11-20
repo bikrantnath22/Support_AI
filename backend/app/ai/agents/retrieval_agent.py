@@ -49,6 +49,16 @@ _QUALIFIER_PATTERNS = (
     re.compile(r"\bseasonal\b", re.IGNORECASE),
 )
 
+_STANDALONE_SYNONYM_PATTERNS = (
+    (
+        re.compile(
+            r"\bcurrent\s+version\s+of\s+(?:(?:the|these|those)\s+)?rules\b",
+            re.IGNORECASE,
+        ),
+        "current copy of the policies",
+    ),
+)
+
 
 @lru_cache(maxsize=1)
 def _client() -> Groq:
@@ -84,6 +94,16 @@ def _bounded_history(
             )
 
     return bounded
+
+
+def _normalize_standalone_question(question: str) -> str:
+    """Normalize known equivalent wording for better KB retrieval."""
+    normalized = question
+
+    for pattern, replacement in _STANDALONE_SYNONYM_PATTERNS:
+        normalized = pattern.sub(replacement, normalized)
+
+    return normalized
 
 
 def _needs_context_resolution(question: str) -> bool:
@@ -221,7 +241,7 @@ def rewrite_retrieval_question(
     *,
     raise_on_error: bool = False,
 ) -> str:
-    """Resolve references in a follow-up without answering the question."""
+    """Resolve follow-up references and normalize known standalone wording."""
     original_question = question.strip()
     if not original_question:
         raise ValueError("question must not be empty.")
@@ -233,10 +253,24 @@ def rewrite_retrieval_question(
     )
 
     if not history:
+        normalized_question = _normalize_standalone_question(original_question)
+        if normalized_question != original_question:
+            logger.warning(
+                "RETRIEVAL_QUERY_NORMALIZED reason=known_policy_synonyms"
+            )
+            return normalized_question
+
         logger.warning("RETRIEVAL_REWRITE_SKIPPED reason=no_history")
         return original_question
 
     if not _needs_context_resolution(original_question):
+        normalized_question = _normalize_standalone_question(original_question)
+        if normalized_question != original_question:
+            logger.warning(
+                "RETRIEVAL_QUERY_NORMALIZED reason=known_policy_synonyms"
+            )
+            return normalized_question
+
         logger.warning(
             "RETRIEVAL_REWRITE_SKIPPED reason=question_already_standalone"
         )
