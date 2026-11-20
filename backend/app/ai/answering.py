@@ -293,6 +293,7 @@ def generate_grounded_answer(
         messages=messages,
         temperature=0,
         max_completion_tokens=1024,
+        reasoning_effort="low",
     )
 
     choice = completion.choices[0]
