@@ -37,7 +37,7 @@ def get_memory() -> Memory:
                 "model": GROQ_MODEL,
                 "api_key": groq_api_key,
                 "temperature": 0.1,
-                "max_tokens": 256,
+                "max_tokens": 128,
             },
         },
         "embedder": {

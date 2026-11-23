@@ -26,6 +26,21 @@ _SENSITIVE_CONTENT = re.compile(
     re.IGNORECASE,
 )
 
+_RESPONSE_STYLE_PREFERENCE = re.compile(
+    r"^\s*(?:(?:please\s+)?remember(?:\s+that)?\s+)?"
+    r"(?:"
+    r"i\s+(?:prefer|want|like)\s+"
+    r"(?:(?:my\s+)?(?:answers?|responses?|replies?)\s+to\s+be\s+)?"
+    r"(?:concise|brief|short|simple|detailed)\s*"
+    r"(?:answers?|responses?|replies?)?"
+    r"|"
+    r"please\s+(?:keep|make)\s+(?:your\s+)?"
+    r"(?:answers?|responses?|replies?)\s+"
+    r"(?:concise|brief|short|simple|detailed)"
+    r")\s*[.!]?\s*$",
+    re.IGNORECASE,
+)
+
 
 def _caused_by_http_413(error: BaseException) -> bool:
     """Check whether a wrapped provider error is a request-size/token-limit 413."""
@@ -37,14 +52,29 @@ def _caused_by_http_413(error: BaseException) -> bool:
     return False
 
 
+def _caused_by_json_validation_failure(error: BaseException) -> bool:
+    """Check whether a wrapped provider error is Groq's JSON validation failure."""
+    current: BaseException | None = error
+    while current is not None:
+        details = f"{current!s} {getattr(current, 'body', '')!r}".lower()
+        if (
+            "json_validate_failed" in details
+            or "failed to validate json" in details
+        ):
+            return True
+        current = current.__cause__
+    return False
+
+
 @celery_app.task(bind=True, name="memory.process_chat_turn", max_retries=3)
 def process_chat_turn_memory(
     self,
     session_id: str,
     user_message_id: str,
     assistant_message_id: str,
+    response_language_saved: bool = False,
 ) -> str:
-    """Extract durable customer memories from one completed chat turn."""
+    """Save support-chat language and response-style preferences."""
     try:
         session_uuid = uuid.UUID(session_id)
         user_uuid = uuid.UUID(user_message_id)
@@ -57,7 +87,10 @@ def process_chat_turn_memory(
         with SyncSessionLocal() as session:
             chat_session = session.get(ChatSession, session_uuid)
             if chat_session is None:
-                logger.info("Skipping memory extraction for missing session %s.", session_id)
+                logger.info(
+                    "Skipping memory extraction for missing session %s.",
+                    session_id,
+                )
                 return "skipped: session not found"
 
             user_message = session.execute(
@@ -77,7 +110,10 @@ def process_chat_turn_memory(
             ).scalar_one_or_none()
 
             if user_message is None or assistant_reply_exists is None:
-                logger.info("Skipping incomplete or mismatched chat turn for session %s.", session_id)
+                logger.info(
+                    "Skipping incomplete or mismatched chat turn for session %s.",
+                    session_id,
+                )
                 return "skipped: completed turn not found"
 
             # Resolve tenant scope from the database, never from a task argument.
@@ -95,14 +131,53 @@ def process_chat_turn_memory(
             logger.info("Skipping sensitive customer message for session %s.", session_id)
             return "skipped: sensitive content"
 
-        # Only customer-authored text is extracted; assistant answers are never
-        # treated as facts about the customer.
+        # Only customer-authored text is considered.
         from app.memory.client import get_memory
+        from app.memory.language_preferences import (
+            extract_response_language,
+            replace_saved_response_language,
+            strip_response_language_directives,
+        )
 
-        get_memory().add(
-            [{"role": "user", "content": customer_text}],
+        memory = get_memory()
+        response_language = extract_response_language(customer_text)
+        memory_text = customer_text
+
+        # Language preferences are handled by the dedicated helper.
+        if response_language:
+            if not response_language_saved:
+                replace_saved_response_language(
+                    customer_id,
+                    response_language,
+                    memory=memory,
+                )
+            memory_text = strip_response_language_directives(customer_text)
+
+        if not memory_text:
+            logger.info(
+                "Processed response-language preference for session %s.",
+                session_id,
+            )
+            return "stored"
+
+        # Save only support-chat response-style preferences.
+        is_response_style_preference = bool(
+            _RESPONSE_STYLE_PREFERENCE.match(memory_text)
+            and not memory_text.rstrip().endswith("?")
+        )
+
+        if not is_response_style_preference:
+            logger.info(
+                "Skipping non-response-preference memory for session %s.",
+                session_id,
+            )
+            return "skipped: not a response preference"
+
+        memory.add(
+            [{"role": "user", "content": memory_text}],
             user_id=customer_id,
             metadata={"source": "support_chat"},
+            infer=False,
         )
 
     except Exception as exc:
@@ -113,11 +188,18 @@ def process_chat_turn_memory(
             )
             return "skipped: Groq token limit"
 
+        if _caused_by_json_validation_failure(exc):
+            logger.warning(
+                "Skipping memory extraction for session %s because Groq returned invalid JSON.",
+                session_id,
+            )
+            return "skipped: Groq JSON validation failure"
+
         logger.exception("Memory extraction failed for session %s.", session_id)
         raise self.retry(
             exc=exc,
             countdown=min(30 * 2**self.request.retries, 600),
         )
 
-    logger.info("Processed customer memory for session %s.", session_id)
+    logger.info("Processed response-style preference for session %s.", session_id)
     return "stored"

@@ -18,6 +18,10 @@ from app.models.chat_session import ChatSession, SessionStatus
 from app.models.ticket import EscalationReason, Ticket
 from app.models.ticket_event import ActorType
 from app.models.user import User
+from app.memory.language_preferences import (
+    extract_response_language,
+    replace_saved_response_language,
+)
 from app.schemas.chat import (
     ChatMessageCreate,
     ChatMessageOut,
@@ -281,6 +285,22 @@ async def send_chat_message(
             "This chat session is not active",
         )
 
+    response_language = extract_response_language(question)
+    response_language_saved = False
+    if response_language:
+        try:
+            await asyncio.to_thread(
+                replace_saved_response_language,
+                str(user.id),
+                response_language,
+            )
+            response_language_saved = True
+        except Exception:
+            logger.exception(
+                "Could not immediately update response language for customer %s",
+                user.id,
+            )
+
     history_rows = (
         await db.execute(
             select(ChatMessage.role, ChatMessage.content)
@@ -417,6 +437,7 @@ async def send_chat_message(
             str(session_id),
             str(user_message.id),
             str(assistant_message.id),
+            response_language_saved,
         )
     except Exception:
         logger.exception(

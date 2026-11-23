@@ -32,6 +32,12 @@ from app.ai.retrieval.reranker import (
 )
 from app.core.config import settings
 from app.db.sync_session import SyncSessionLocal
+from app.memory.language_preferences import (
+    extract_response_language,
+    is_response_language_preference_only,
+    preference_acknowledgement,
+    resolve_response_language,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -56,6 +62,7 @@ class SupportState(TypedDict, total=False):
     customer_id: str
     conversation_history: list[dict[str, str]]
     customer_context: list[str]
+    response_language: str
     route: Route
     route_reason: str
     route_handoff_reason: HandoffReason
@@ -103,16 +110,34 @@ async def load_customer_memory(state: SupportState) -> dict:
 
 async def route_message(state: SupportState) -> dict:
     """Classify the customer's message with the Router agent."""
+    question = state["question"]
+    conversation_history = state.get("conversation_history", [])
+    response_language = resolve_response_language(
+        question,
+        conversation_history,
+        state.get("customer_context", []),
+    )
+
+    if is_response_language_preference_only(question):
+        return {
+            "route": "off_topic",
+            "route_reason": "response_language_preference",
+            "route_handoff_reason": "none",
+            "route_handoff_summary": "",
+            "response_language": extract_response_language(question),
+        }
+
     decision = await asyncio.to_thread(
         classify_message,
-        state["question"],
-        conversation_history=state.get("conversation_history", []),
+        question,
+        conversation_history=conversation_history,
     )
     return {
         "route": decision.route,
         "route_reason": decision.reason,
         "route_handoff_reason": decision.handoff_reason,
         "route_handoff_summary": decision.handoff_summary,
+        "response_language": response_language,
     }
 
 
@@ -209,6 +234,7 @@ async def generate_answer(state: SupportState) -> dict:
         customer_context=state.get("customer_context", []),
         conversation_history=state.get("conversation_history", []),
         critic_feedback=state.get("critic_feedback"),
+        response_language=state.get("response_language"),
     )
     return {
         "answer": answer,
@@ -371,6 +397,16 @@ def handle_non_kb_route(state: SupportState) -> dict:
             "needs_handoff": True,
             "escalation_reason": escalation_reason,
             "handoff_summary": summary,
+        }
+
+    if state.get("route_reason") == "response_language_preference":
+        language = state.get("response_language") or "English"
+        return {
+            "answer": GroundedAnswer(
+                content=preference_acknowledgement(language),
+                citations=[],
+                model_name="deterministic-language-preference",
+            )
         }
 
     return {

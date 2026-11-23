@@ -142,6 +142,7 @@ def generate_grounded_answer(
     customer_context: list[str] | None = None,
     conversation_history: list[dict[str, str]] | None = None,
     critic_feedback: str | None = None,
+    response_language: str | None = None,
     model_name: str = DEFAULT_CHAT_MODEL,
 ) -> GroundedAnswer:
     """Answer from retrieved evidence and return valid source citations."""
@@ -269,6 +270,13 @@ def generate_grounded_answer(
         "the current sources provide no useful relevant facts, reply exactly: "
         f"{ABSTENTION_MESSAGE}"
     )
+    if response_language:
+        system_content += (
+            f" The required response language for this turn is {response_language}. "
+            "Follow the newest customer language preference even when an older "
+            "conversation message or saved preference uses a different language. "
+            "Keep source citations in their exact reference format."
+        )
 
     user_payload = {
         "question": question.strip(),
