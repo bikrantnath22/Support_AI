@@ -1,7 +1,7 @@
 import math
 
 import pytest
-
+from app.ai.ingestion import embeddings
 from app.ai.ingestion.embeddings import embed_passages, embed_query, embedding_dimension
 
 PASSAGES = [
@@ -63,3 +63,50 @@ def test_very_long_text_does_not_crash():
     vectors = embed_passages(["word " * 20000])
     assert len(vectors) == 1
     assert len(vectors[0]) == 384
+
+def test_embed_query_uses_cached_vector_without_reembedding(monkeypatch):
+    cached_vector = [0.1, 0.2]
+    writes = []
+
+    monkeypatch.setattr(embeddings, "get_json", lambda key: cached_vector)
+    monkeypatch.setattr(
+        embeddings,
+        "embed_passages",
+        lambda texts: pytest.fail("A cache hit should not embed the query"),
+    )
+    monkeypatch.setattr(
+        embeddings,
+        "set_json",
+        lambda *args, **kwargs: writes.append((args, kwargs)),
+    )
+
+    assert embeddings.embed_query("  Reset my password?  ") == cached_vector
+    assert writes == []
+
+
+def test_embed_query_computes_and_caches_on_miss(monkeypatch):
+    embedded_texts = []
+    writes = []
+    expected_vector = [0.3, 0.4]
+
+    monkeypatch.setattr(embeddings, "get_json", lambda key: None)
+
+    def fake_embed_passages(texts):
+        embedded_texts.append(texts)
+        return [expected_vector]
+
+    monkeypatch.setattr(embeddings, "embed_passages", fake_embed_passages)
+    monkeypatch.setattr(
+        embeddings,
+        "set_json",
+        lambda *args, **kwargs: writes.append((args, kwargs)),
+    )
+
+    question = "  How do I reset my password?  "
+    assert embeddings.embed_query(question) == expected_vector
+    assert embedded_texts == [["How do I reset my password?"]]
+    assert len(writes) == 1
+    assert writes[0][0][1] == expected_vector
+    assert writes[0][1]["ttl_seconds"] == (
+        embeddings.settings.QUERY_EMBEDDING_CACHE_TTL_SECONDS
+    )
