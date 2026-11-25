@@ -10,11 +10,13 @@ from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.agents.support_graph import run_support_graph
+from app.ai.usage_tracking import capture_model_usage
 from app.api.deps import require_roles
 from app.core.roles import Role
 from app.db.session import get_db
 from app.models.chat_message import ChatMessage, MessageRole
 from app.models.chat_session import ChatSession, SessionStatus
+from app.models.model_usage_event import ModelUsageEvent
 from app.models.ticket import EscalationReason, Ticket
 from app.models.ticket_event import ActorType
 from app.models.user import User
@@ -329,18 +331,31 @@ async def send_chat_message(
     ]
 
     started = perf_counter()
-    try:
-        answer = await _retrieve_and_answer(
-            question,
-            str(user.id),
-            conversation_history,
-        )
-    except Exception as exc:
-        logger.exception("Chat graph failed for session %s", session_id)
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "The support assistant is temporarily unavailable. Please try again.",
-        ) from exc
+    with capture_model_usage(user.id, session_id) as model_usage:
+        try:
+            answer = await _retrieve_and_answer(
+                question,
+                str(user.id),
+                conversation_history,
+            )
+        except Exception as exc:
+            logger.exception("Chat graph failed for session %s", session_id)
+            if model_usage:
+                db.add_all(
+                    ModelUsageEvent(**event) for event in model_usage
+                )
+                try:
+                    await db.commit()
+                except Exception:
+                    await db.rollback()
+                    logger.exception(
+                        "Could not save model usage for session %s",
+                        session_id,
+                    )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "The support assistant is temporarily unavailable. Please try again.",
+            ) from exc
     latency_ms = round((perf_counter() - started) * 1000)
 
     # Recheck ownership and status after the model call, then lock the session
@@ -427,6 +442,8 @@ async def send_chat_message(
         latency_ms=latency_ms,
     )
     db.add_all([user_message, assistant_message])
+    if model_usage:
+        db.add_all(ModelUsageEvent(**event) for event in model_usage)
     await db.commit()
     await db.refresh(user_message)
     await db.refresh(assistant_message)

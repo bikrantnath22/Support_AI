@@ -10,6 +10,7 @@ from uuid import UUID
 from groq import Groq
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
+from app.ai.usage_tracking import tracked_chat_completion
 from app.ai.answering import GroundedAnswer
 from app.core.config import settings
 from app.core.roles import Role
@@ -202,7 +203,9 @@ def _choose_tool_sync(
 
     messages.append({"role": "user", "content": question[:2000]})
 
-    completion = _client().chat.completions.create(
+    completion = tracked_chat_completion(
+        "ticket_tool",
+        _client(),
         model=TOOL_MODEL,
         messages=messages,
         tools=_TICKET_TOOLS,

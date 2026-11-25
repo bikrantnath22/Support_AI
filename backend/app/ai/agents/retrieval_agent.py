@@ -7,6 +7,7 @@ from functools import lru_cache
 
 from groq import Groq
 
+from app.ai.usage_tracking import tracked_chat_completion
 from app.core.config import settings
 
 
@@ -319,7 +320,9 @@ def rewrite_retrieval_question(
                 attempt,
             )
 
-            response = _client().chat.completions.create(
+            response = tracked_chat_completion(
+                "retrieval_rewrite",
+                _client(),
                 model=RETRIEVAL_MODEL,
                 messages=[
                     {"role": "system", "content": system_instruction},

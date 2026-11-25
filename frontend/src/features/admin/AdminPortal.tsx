@@ -1,0 +1,949 @@
+import { useState, type ChangeEvent } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router'
+import type { AppDispatch, RootState } from '../../app/store'
+import {
+  supportApi,
+  useAssignAdminTicketMutation,
+  useGetAdminDocumentsQuery,
+  useGetAdminModelUsageQuery,
+  useGetAdminQueueQuery,
+  useGetAdminStaffResolutionsQuery,
+  useGetAdminUsersQuery,
+  useReindexAdminDocumentMutation,
+  useUpdateAdminUserMutation,
+  useUploadAdminDocumentMutation,
+  type AdminQueueItem,
+  type AdminUser,
+  type KnowledgeDocument,
+  type ModelUsageSummary,
+  type StaffResolutionSummary,
+} from '../../app/services/supportApi'
+import { clearAccessToken } from '../../api'
+import { loggedOut } from '../auth/authSlice'
+import './AdminPortal.css'
+
+type AdminSection = 'overview' | 'escalations' | 'users' | 'knowledge' | 'reports'
+
+function errorText(error: unknown, fallback: string): string {
+  if (error && typeof error === 'object' && 'data' in error) {
+    const data = error.data
+    if (data && typeof data === 'object' && 'detail' in data) {
+      return String(data.detail)
+    }
+  }
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String(error.message)
+  }
+  return fallback
+}
+
+function formatDate(value: string | null): string {
+  if (!value) return '—'
+  return new Date(value).toLocaleString()
+}
+
+function formatSize(size: number): string {
+  if (size < 1024) return `${size} B`
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat().format(value)
+}
+
+function formatLatency(value: number | null): string {
+  return value === null ? '—' : `${Math.round(value).toLocaleString()} ms`
+}
+
+function formatCost(value: number | null): string {
+  if (value === null) return 'Unavailable'
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 6,
+  }).format(value)
+}
+
+function localDateBoundary(value: string, isEnd: boolean): string {
+  if (!value) return ''
+  const time = isEnd ? '23:59:59.999' : '00:00:00.000'
+  return new Date(`${value}T${time}`).toISOString()
+}
+
+function QueueRow({
+  item,
+  selected,
+  onSelect,
+}: {
+  item: AdminQueueItem
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <button
+      aria-current={selected ? 'true' : undefined}
+      className={selected ? 'admin-queue-row admin-queue-row-selected' : 'admin-queue-row'}
+      onClick={onSelect}
+      type="button"
+    >
+      <div className="admin-queue-row-top">
+        <span>#{item.id.slice(0, 8)}</span>
+        <span className={`admin-priority priority-${item.priority}`}>{item.priority}</span>
+      </div>
+      <strong>{item.subject}</strong>
+      <span className="admin-queue-customer">
+        {item.customer_name || item.customer_email}
+      </span>
+      <time dateTime={item.escalated_at ?? item.created_at}>
+        {formatDate(item.escalated_at ?? item.created_at)}
+      </time>
+    </button>
+  )
+}
+
+function EscalationsSection({
+  queue,
+  users,
+  selectedId,
+  onSelect,
+  onAssigned,
+}: {
+  queue: AdminQueueItem[]
+  users: AdminUser[]
+  selectedId: string | null
+  onSelect: (ticketId: string) => void
+  onAssigned: () => void
+}) {
+  const [assignTicket, assignState] = useAssignAdminTicketMutation()
+  const [assigneeId, setAssigneeId] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [error, setError] = useState('')
+  const activeStaff = users.filter(
+    (user) => user.role === 'staff' && user.is_active,
+  )
+  const selected = queue.find((item) => item.id === selectedId) ?? null
+
+  async function assignSelected() {
+    if (!selected || !assigneeId) return
+    setError('')
+    setFeedback('')
+
+    try {
+      await assignTicket({ ticketId: selected.id, assigneeId }).unwrap()
+      setFeedback(`Ticket #${selected.id.slice(0, 8)} was assigned.`)
+      setAssigneeId('')
+      onAssigned()
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not assign this ticket.'))
+    }
+  }
+
+  return (
+    <section className="admin-workspace-card">
+      <div className="admin-section-heading">
+        <div>
+          <p className="admin-eyebrow">Human support</p>
+          <h2>Escalation queue</h2>
+          <p>Review requests waiting for a staff member.</p>
+        </div>
+        <span className="admin-count-pill">{queue.length} waiting</span>
+      </div>
+
+      {feedback && <p className="admin-success" role="status">{feedback}</p>}
+      {error && <p className="admin-error" role="alert">{error}</p>}
+
+      <div className="admin-queue-layout">
+        <div className="admin-queue-list">
+          {queue.length === 0 ? (
+            <div className="admin-empty-state">
+              <span className="admin-empty-icon" aria-hidden="true">✓</span>
+              <strong>Queue is clear</strong>
+              <p>New requests that need human support will appear here.</p>
+            </div>
+          ) : (
+            queue.map((item) => (
+              <QueueRow
+                item={item}
+                key={item.id}
+                onSelect={() => onSelect(item.id)}
+                selected={selected?.id === item.id}
+              />
+            ))
+          )}
+        </div>
+
+        <div className="admin-queue-detail">
+          {selected ? (
+            <>
+              <div className="admin-queue-detail-heading">
+                <p className="admin-eyebrow">Ticket · {selected.id.slice(0, 8)}</p>
+                <h3>{selected.subject}</h3>
+                <div className="admin-detail-tags">
+                  <span className={`admin-priority priority-${selected.priority}`}>
+                    {selected.priority} priority
+                  </span>
+                  {selected.escalation_reason && (
+                    <span className="admin-reason">
+                      {selected.escalation_reason.replaceAll('_', ' ')}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="admin-info-block">
+                <span>Customer</span>
+                <strong>{selected.customer_name || 'Customer'}</strong>
+                <a href={`mailto:${selected.customer_email}`}>{selected.customer_email}</a>
+              </div>
+
+              <div className="admin-info-block">
+                <span>Request</span>
+                <p>{selected.description}</p>
+              </div>
+
+              {selected.ai_summary && (
+                <div className="admin-ai-summary">
+                  <span>AI handoff summary</span>
+                  <p>{selected.ai_summary}</p>
+                </div>
+              )}
+
+              <div className="admin-assignment">
+                <label htmlFor="ticket-assignee">Assign to active staff</label>
+                <div className="admin-assignment-controls">
+                  <select
+                    id="ticket-assignee"
+                    onChange={(event) => setAssigneeId(event.target.value)}
+                    value={assigneeId}
+                  >
+                    <option value="">Choose a staff member</option>
+                    {activeStaff.map((staff) => (
+                      <option key={staff.id} value={staff.id}>
+                        {staff.full_name || staff.email}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="admin-primary-button"
+                    disabled={!assigneeId || assignState.isLoading}
+                    onClick={() => void assignSelected()}
+                    type="button"
+                  >
+                    {assignState.isLoading ? 'Assigning…' : 'Assign ticket'}
+                  </button>
+                </div>
+                {activeStaff.length === 0 && (
+                  <small>No active staff accounts are available. Activate or add one in Users.</small>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="admin-detail-placeholder">
+              <span aria-hidden="true">↖</span>
+              <strong>Select an escalation</strong>
+              <p>Review the customer request and choose an active staff member.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function UsersSection({ users, currentUserId }: {
+  users: AdminUser[]
+  currentUserId: string | undefined
+}) {
+  const [updateUser] = useUpdateAdminUserMutation()
+  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const [filter, setFilter] = useState<'all' | AdminUser['role']>('all')
+
+  const visibleUsers = filter === 'all'
+    ? users
+    : users.filter((user) => user.role === filter)
+
+  async function changeUser(
+    user: AdminUser,
+    changes: { role?: AdminUser['role']; is_active?: boolean },
+  ) {
+    setError('')
+    setFeedback('')
+    setSavingId(user.id)
+    try {
+      await updateUser({ userId: user.id, ...changes }).unwrap()
+      setFeedback(`Updated ${user.full_name || user.email}.`)
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not update this user.'))
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  return (
+    <section className="admin-workspace-card">
+      <div className="admin-section-heading admin-users-heading">
+        <div>
+          <p className="admin-eyebrow">Access and roles</p>
+          <h2>User management</h2>
+          <p>Manage account roles and active access.</p>
+        </div>
+        <label className="admin-filter-label">
+          <span>Role</span>
+          <select onChange={(event) => setFilter(event.target.value as typeof filter)} value={filter}>
+            <option value="all">All roles</option>
+            <option value="customer">Customer</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+      </div>
+
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {feedback && <p className="admin-success" role="status">{feedback}</p>}
+
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Account status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visibleUsers.map((user) => {
+              const isSelf = user.id === currentUserId
+              const isSaving = savingId === user.id
+              return (
+                <tr key={user.id}>
+                  <td>
+                    <div className="admin-user-cell">
+                      <span className="admin-user-avatar">
+                        {(user.full_name || user.email).slice(0, 1).toUpperCase()}
+                      </span>
+                      <span>
+                        <strong>{user.full_name || 'Unnamed user'}</strong>
+                        <small>{user.email}{isSelf ? ' · You' : ''}</small>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <select
+                      aria-label={`Role for ${user.email}`}
+                      disabled={isSelf || isSaving}
+                      onChange={(event) => void changeUser(user, {
+                        role: event.target.value as AdminUser['role'],
+                      })}
+                      value={user.role}
+                    >
+                      <option value="customer">Customer</option>
+                      <option value="staff">Staff</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button
+                      aria-label={`${user.is_active ? 'Deactivate' : 'Activate'} ${user.email}`}
+                      className={user.is_active ? 'admin-user-status is-active' : 'admin-user-status is-inactive'}
+                      disabled={isSelf || isSaving}
+                      onClick={() => void changeUser(user, { is_active: !user.is_active })}
+                      type="button"
+                    >
+                      <span /> {isSaving ? 'Saving…' : user.is_active ? 'Active' : 'Inactive'}
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {visibleUsers.length === 0 && (
+          <div className="admin-empty-state"><strong>No users in this role</strong></div>
+        )}
+      </div>
+      <p className="admin-table-note">
+        Your own role and account status are locked to prevent accidental loss of administrator access.
+      </p>
+    </section>
+  )
+}
+
+function ReportsSection({
+  staffRows,
+  modelRows,
+  isLoading,
+  error,
+  startDate,
+  endDate,
+  rangeInvalid,
+  onDateChange,
+  onClearDates,
+}: {
+  staffRows: StaffResolutionSummary[]
+  modelRows: ModelUsageSummary[]
+  isLoading: boolean
+  error: unknown
+  startDate: string
+  endDate: string
+  rangeInvalid: boolean
+  onDateChange: (field: 'startDate' | 'endDate', value: string) => void
+  onClearDates: () => void
+}) {
+  const resolvedCount = staffRows.reduce((total, row) => total + row.resolved_tickets, 0)
+  const modelCalls = modelRows.reduce((total, row) => total + row.calls, 0)
+  const tokenCount = modelRows.reduce((total, row) => total + row.total_tokens, 0)
+
+  return (
+    <div className="admin-reports">
+      <section className="admin-report-filters" aria-label="Report date range">
+        <div>
+          <p className="admin-eyebrow">Reporting period</p>
+          <span>Leave dates blank to see all recorded activity.</span>
+        </div>
+        <label>
+          <span>From</span>
+          <input
+            max={endDate || undefined}
+            onChange={(event) => onDateChange('startDate', event.target.value)}
+            type="date"
+            value={startDate}
+          />
+        </label>
+        <label>
+          <span>To</span>
+          <input
+            min={startDate || undefined}
+            onChange={(event) => onDateChange('endDate', event.target.value)}
+            type="date"
+            value={endDate}
+          />
+        </label>
+        {(startDate || endDate) && (
+          <button className="admin-inline-link" onClick={onClearDates} type="button">
+            Clear dates
+          </button>
+        )}
+      </section>
+
+      {rangeInvalid ? (
+        <p className="admin-error" role="alert">Choose a start date on or before the end date.</p>
+      ) : (
+        <>
+          <section className="admin-metric-grid admin-report-metrics" aria-label="Support reports summary">
+        <div className="admin-metric-card">
+          <span className="admin-metric-icon metric-green" aria-hidden="true">✓</span>
+          <span className="admin-metric-label">Tickets resolved</span>
+          <strong>{isLoading ? '—' : formatNumber(resolvedCount)}</strong>
+          <small>Across the staff accounts shown below</small>
+        </div>
+        <div className="admin-metric-card">
+          <span className="admin-metric-icon metric-blue" aria-hidden="true">↗</span>
+          <span className="admin-metric-label">AI model calls</span>
+          <strong>{isLoading ? '—' : formatNumber(modelCalls)}</strong>
+          <small>Successful and failed provider calls</small>
+        </div>
+        <div className="admin-metric-card">
+          <span className="admin-metric-icon metric-purple" aria-hidden="true">#</span>
+          <span className="admin-metric-label">Tokens recorded</span>
+          <strong>{isLoading ? '—' : formatNumber(tokenCount)}</strong>
+          <small>Input and output tokens combined</small>
+        </div>
+      </section>
+
+      {error !== undefined && error !== null && (
+        <p className="admin-error" role="alert">
+          {errorText(error, 'Could not load the admin reports.')}
+        </p>
+      )}
+
+      {isLoading ? (
+        <section className="admin-workspace-card" aria-live="polite">
+          <p className="admin-report-loading">Loading support reports…</p>
+        </section>
+      ) : (
+        <>
+          <section className="admin-workspace-card">
+            <div className="admin-section-heading">
+              <div>
+                <p className="admin-eyebrow">Team performance</p>
+                <h2>Tickets resolved by staff</h2>
+                <p>Resolved ticket totals for each staff account.</p>
+              </div>
+              <span className="admin-count-pill">{staffRows.length} staff</span>
+            </div>
+            <div className="admin-table-wrap">
+              <table className="admin-table admin-report-table">
+                <thead>
+                  <tr><th>Staff member</th><th>Email</th><th>Resolved tickets</th></tr>
+                </thead>
+                <tbody>
+                  {staffRows.map((row) => (
+                    <tr key={row.staff_id}>
+                      <td><strong>{row.staff_name || 'Unnamed staff member'}</strong></td>
+                      <td>{row.email}</td>
+                      <td><span className="admin-report-count">{formatNumber(row.resolved_tickets)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {staffRows.length === 0 && !error && (
+                <div className="admin-empty-state">
+                  <strong>No staff resolution data yet</strong>
+                  <p>Resolved tickets will appear here when available.</p>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="admin-workspace-card">
+            <div className="admin-section-heading">
+              <div>
+                <p className="admin-eyebrow">AI operations</p>
+                <h2>Model usage</h2>
+                <p>Calls, token counts, failures, average response time, and estimated cost by model and agent.</p>
+              </div>
+              <span className="admin-count-pill">{modelRows.length} model groups</span>
+            </div>
+            <div className="admin-table-wrap">
+              <table className="admin-table admin-report-table admin-model-usage-table">
+                <thead>
+                  <tr>
+                    <th>Model / provider</th><th>Agent</th><th>Calls</th>
+                    <th>Failed</th><th>Input tokens</th><th>Output tokens</th>
+                    <th>Total tokens</th><th>Avg. latency</th><th>Est. cost (USD)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {modelRows.map((row) => (
+                    <tr key={`${row.provider}-${row.model_name}-${row.agent_name}`}>
+                      <td>
+                        <strong>{row.model_name}</strong>
+                        <small className="admin-report-subline">{row.provider}</small>
+                      </td>
+                      <td>{row.agent_name}</td>
+                      <td>{formatNumber(row.calls)}</td>
+                      <td>{formatNumber(row.failed_calls)}</td>
+                      <td>{formatNumber(row.input_tokens)}</td>
+                      <td>{formatNumber(row.output_tokens)}</td>
+                      <td><span className="admin-report-count">{formatNumber(row.total_tokens)}</span></td>
+                      <td>{formatLatency(row.average_latency_ms)}</td>
+                      <td>{formatCost(row.estimated_cost_usd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {modelRows.length === 0 && !error && (
+                <div className="admin-empty-state">
+                  <strong>No model usage recorded yet</strong>
+                  <p>Usage will appear after the system records AI provider calls.</p>
+                </div>
+              )}
+            </div>
+            {modelRows.some((row) => row.calls_without_usage > 0) && (
+              <p className="admin-table-note">
+                Some calls did not return token usage. Token totals include only usage reported by the provider.
+              </p>
+            )}
+            <p className="admin-table-note">
+              Cost is estimated using the configured standard token rates. It is unavailable when usage is incomplete or a model rate is not configured; cached-input discounts are not included.
+            </p>
+          </section>
+        </>
+      )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function DocumentStatus({ status }: { status: KnowledgeDocument['status'] }) {
+  return <span className={`admin-document-status document-${status}`}>{status}</span>
+}
+
+function DocumentsSection({ documents }: { documents: KnowledgeDocument[] }) {
+  const [upload, uploadState] = useUploadAdminDocumentMutation()
+  const [reindex, reindexState] = useReindexAdminDocumentMutation()
+  const [file, setFile] = useState<File | null>(null)
+  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [reindexingId, setReindexingId] = useState<string | null>(null)
+
+  async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    setFile(event.target.files?.[0] ?? null)
+    setError('')
+    setFeedback('')
+  }
+
+  async function uploadDocument() {
+    if (!file) return
+    setError('')
+    setFeedback('')
+    try {
+      await upload(file).unwrap()
+      setFeedback(`${file.name} uploaded and queued for processing.`)
+      setFile(null)
+      const picker = document.getElementById('knowledge-upload') as HTMLInputElement | null
+      if (picker) picker.value = ''
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not upload this document.'))
+    }
+  }
+
+  async function reindexDocument(item: KnowledgeDocument) {
+    setError('')
+    setFeedback('')
+    setReindexingId(item.id)
+    try {
+      await reindex(item.id).unwrap()
+      setFeedback(`Reindexing queued for ${item.filename}.`)
+    } catch (requestError) {
+      setError(errorText(requestError, `Could not reindex ${item.filename}.`))
+    } finally {
+      setReindexingId(null)
+    }
+  }
+
+  return (
+    <section className="admin-workspace-card">
+      <div className="admin-section-heading">
+        <div>
+          <p className="admin-eyebrow">Knowledge base</p>
+          <h2>Documents</h2>
+          <p>Upload and monitor the files used to answer customer questions.</p>
+        </div>
+        <span className="admin-count-pill">{documents.length} files</span>
+      </div>
+
+      <div className="admin-upload-panel">
+        <div className="admin-upload-icon" aria-hidden="true">↑</div>
+        <div className="admin-upload-copy">
+          <strong>Add a knowledge document</strong>
+          <p>Supported formats: PDF, TXT, DOCX, and Markdown.</p>
+        </div>
+        <label className="admin-file-picker" htmlFor="knowledge-upload">
+          Choose file
+        </label>
+        <input
+          accept=".pdf,.txt,.docx,.md"
+          className="admin-file-input"
+          id="knowledge-upload"
+          onChange={(event) => void chooseFile(event)}
+          type="file"
+        />
+      </div>
+
+      {file && (
+        <div className="admin-selected-file">
+          <span>{file.name} · {formatSize(file.size)}</span>
+          <button
+            className="admin-primary-button"
+            disabled={uploadState.isLoading}
+            onClick={() => void uploadDocument()}
+            type="button"
+          >
+            {uploadState.isLoading ? 'Uploading…' : 'Upload and process'}
+          </button>
+        </div>
+      )}
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {feedback && <p className="admin-success" role="status">{feedback}</p>}
+
+      <div className="admin-table-wrap admin-documents-table-wrap">
+        <table className="admin-table admin-documents-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Status</th>
+              <th>Chunks</th>
+              <th>Updated</th>
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody>
+            {documents.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  <div className="admin-document-cell">
+                    <span className="admin-document-icon">{item.file_type.toUpperCase()}</span>
+                    <span>
+                      <strong>{item.filename}</strong>
+                      <small>{formatSize(item.size_bytes)}</small>
+                      {item.error_message && <em>{item.error_message}</em>}
+                    </span>
+                  </div>
+                </td>
+                <td><DocumentStatus status={item.status} /></td>
+                <td>{item.chunk_count}</td>
+                <td>{new Date(item.updated_at).toLocaleDateString()}</td>
+                <td>
+                  <button
+                    className="admin-reindex-button"
+                    disabled={item.status === 'processing' || reindexState.isLoading}
+                    onClick={() => void reindexDocument(item)}
+                    type="button"
+                  >
+                    {reindexingId === item.id ? 'Queueing…' : 'Reindex'}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {documents.length === 0 && (
+          <div className="admin-empty-state">
+            <strong>No documents yet</strong>
+            <p>Upload a policy or support guide to add it to the knowledge base.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export default function AdminPortal() {
+  const dispatch = useDispatch<AppDispatch>()
+  const navigate = useNavigate()
+  const user = useSelector((state: RootState) => state.auth.user)
+  const [section, setSection] = useState<AdminSection>('overview')
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
+  const [reportStartDate, setReportStartDate] = useState('')
+  const [reportEndDate, setReportEndDate] = useState('')
+  const rangeInvalid = Boolean(
+    reportStartDate && reportEndDate && reportStartDate > reportEndDate,
+  )
+  const reportRange = {
+    startAt: localDateBoundary(reportStartDate, false),
+    endAt: localDateBoundary(reportEndDate, true),
+  }
+  const queueQuery = useGetAdminQueueQuery()
+  const usersQuery = useGetAdminUsersQuery()
+  const documentsQuery = useGetAdminDocumentsQuery()
+  const staffResolutionsQuery = useGetAdminStaffResolutionsQuery(reportRange, {
+    skip: section !== 'reports' || rangeInvalid,
+  })
+  const modelUsageQuery = useGetAdminModelUsageQuery(reportRange, {
+    skip: section !== 'reports' || rangeInvalid,
+  })
+
+  const queue = queueQuery.data ?? []
+  const users = usersQuery.data ?? []
+  const documents = documentsQuery.data ?? []
+  const activeStaffCount = users.filter(
+    (item) => item.role === 'staff' && item.is_active,
+  ).length
+  const readyDocuments = documents.filter((item) => item.status === 'ready').length
+
+  function logOut() {
+    clearAccessToken()
+    dispatch(loggedOut())
+    dispatch(supportApi.util.resetApiState())
+    navigate('/login')
+  }
+
+  function goTo(nextSection: AdminSection) {
+    setSection(nextSection)
+  }
+
+  const pageTitle: Record<AdminSection, string> = {
+    overview: 'Workspace overview',
+    escalations: 'Escalation queue',
+    users: 'User management',
+    knowledge: 'Knowledge documents',
+    reports: 'Support reports',
+  }
+
+  return (
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <span className="admin-brand-mark">S</span>
+          <span>Support<span>AI</span></span>
+        </div>
+        <p className="admin-sidebar-label">ADMINISTRATION</p>
+        <nav aria-label="Admin navigation" className="admin-nav">
+          <button
+            className={section === 'overview' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('overview')}
+            type="button"
+          ><span aria-hidden="true">⌂</span> Overview</button>
+          <button
+            className={section === 'escalations' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('escalations')}
+            type="button"
+          ><span aria-hidden="true">▤</span> Escalations
+            {queue.length > 0 && <b>{queue.length}</b>}
+          </button>
+          <button
+            className={section === 'users' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('users')}
+            type="button"
+          ><span aria-hidden="true">♙</span> Users</button>
+          <button
+            className={section === 'knowledge' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('knowledge')}
+            type="button"
+          ><span aria-hidden="true">▧</span> Knowledge base</button>
+          <button
+            className={section === 'reports' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('reports')}
+            type="button"
+          ><span aria-hidden="true">▥</span> Reports</button>
+        </nav>
+
+        <div className="admin-sidebar-bottom">
+          <div className="admin-account">
+            <span className="admin-account-avatar">
+              {(user?.full_name || user?.email || 'A').slice(0, 1).toUpperCase()}
+            </span>
+            <span>
+              <strong>{user?.full_name || 'Administrator'}</strong>
+              <small>{user?.email}</small>
+            </span>
+          </div>
+          <button className="admin-signout" onClick={logOut} type="button">
+            <span aria-hidden="true">↪</span> Sign out
+          </button>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-header">
+          <div>
+            <p className="admin-eyebrow">SUPPORTAI · ADMIN</p>
+            <h1>{pageTitle[section]}</h1>
+          </div>
+          <span className="admin-secure-label"><i /> Admin access</span>
+        </header>
+
+        <div className="admin-content">
+          {section === 'overview' && (
+            <>
+              <section className="admin-welcome-banner">
+                <div>
+                  <p>OPERATIONS</p>
+                  <h2>Keep support running smoothly.</h2>
+                  <span>Review escalations, manage access, and keep your knowledge current.</span>
+                </div>
+                <span className="admin-banner-mark" aria-hidden="true">✦</span>
+              </section>
+
+              <section className="admin-metric-grid" aria-label="Workspace summary">
+                <button className="admin-metric-card" onClick={() => goTo('escalations')}>
+                  <span className="admin-metric-icon metric-blue">▤</span>
+                  <span className="admin-metric-label">Waiting for assignment</span>
+                  <strong>{queueQuery.isLoading ? '—' : queue.length}</strong>
+                  <small>Escalated requests in the queue</small>
+                </button>
+                <button className="admin-metric-card" onClick={() => goTo('users')}>
+                  <span className="admin-metric-icon metric-green">♙</span>
+                  <span className="admin-metric-label">Active staff</span>
+                  <strong>{usersQuery.isLoading ? '—' : activeStaffCount}</strong>
+                  <small>Available support team accounts</small>
+                </button>
+                <button className="admin-metric-card" onClick={() => goTo('knowledge')}>
+                  <span className="admin-metric-icon metric-purple">▧</span>
+                  <span className="admin-metric-label">Ready documents</span>
+                  <strong>{documentsQuery.isLoading ? '—' : readyDocuments}</strong>
+                  <small>Documents ready for retrieval</small>
+                </button>
+              </section>
+
+              <section className="admin-overview-lower">
+                <div className="admin-overview-card">
+                  <div className="admin-overview-card-heading">
+                    <div>
+                      <p className="admin-eyebrow">Needs attention</p>
+                      <h3>Escalations</h3>
+                    </div>
+                    <button className="admin-inline-link" onClick={() => goTo('escalations')}>
+                      Open queue →
+                    </button>
+                  </div>
+                  {queue.slice(0, 3).map((item) => (
+                    <button
+                      className="admin-mini-row"
+                      key={item.id}
+                      onClick={() => {
+                        setSelectedTicketId(item.id)
+                        goTo('escalations')
+                      }}
+                    >
+                      <span className="admin-mini-dot" />
+                      <span><strong>{item.subject}</strong><small>{item.customer_email}</small></span>
+                      <span className={`admin-priority priority-${item.priority}`}>{item.priority}</span>
+                    </button>
+                  ))}
+                  {!queueQuery.isLoading && queue.length === 0 && (
+                    <p className="admin-overview-empty">There are no tickets waiting for assignment.</p>
+                  )}
+                </div>
+
+                <div className="admin-overview-card admin-quick-links">
+                  <p className="admin-eyebrow">Quick actions</p>
+                  <h3>Manage your workspace</h3>
+                  <button onClick={() => goTo('knowledge')}><span>＋</span> Upload a support document <b>→</b></button>
+                  <button onClick={() => goTo('users')}><span>♙</span> Review user access <b>→</b></button>
+                  <button onClick={() => goTo('escalations')}><span>▤</span> Assign an escalated ticket <b>→</b></button>
+                </div>
+              </section>
+            </>
+          )}
+
+          {section === 'escalations' && (
+            <EscalationsSection
+              key="escalations"
+              onAssigned={() => setSelectedTicketId(null)}
+              onSelect={setSelectedTicketId}
+              queue={queue}
+              selectedId={queue.some((item) => item.id === selectedTicketId)
+                ? selectedTicketId
+                : queue[0]?.id ?? null}
+              users={users}
+            />
+          )}
+
+          {section === 'users' && (
+            <UsersSection currentUserId={user?.id} users={users} />
+          )}
+
+          {section === 'knowledge' && <DocumentsSection documents={documents} />}
+
+          {section === 'reports' && (
+            <ReportsSection
+              error={staffResolutionsQuery.error || modelUsageQuery.error}
+              endDate={reportEndDate}
+              isLoading={staffResolutionsQuery.isFetching || modelUsageQuery.isFetching}
+              modelRows={modelUsageQuery.currentData ?? []}
+              onClearDates={() => {
+                setReportStartDate('')
+                setReportEndDate('')
+              }}
+              onDateChange={(field, value) => {
+                if (field === 'startDate') setReportStartDate(value)
+                else setReportEndDate(value)
+              }}
+              rangeInvalid={rangeInvalid}
+              startDate={reportStartDate}
+              staffRows={staffResolutionsQuery.currentData ?? []}
+            />
+          )}
+
+          {(queueQuery.error || usersQuery.error || documentsQuery.error) && (
+            <p className="admin-error" role="alert">
+              {errorText(
+                queueQuery.error || usersQuery.error || documentsQuery.error,
+                'Some workspace information could not be loaded.',
+              )}
+            </p>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}

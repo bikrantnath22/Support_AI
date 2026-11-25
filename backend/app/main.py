@@ -1,15 +1,47 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
+from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # from app.api.routes import admin_documents, admin_tickets, admin_users, auth, staff_tickets, tickets
 from app.core.config import settings
 from app.db.session import get_db
-from app.api.routes import admin_documents, admin_tickets, admin_users, auth, chat, staff_tickets, tickets ,customer_memories
+from app.middleware.rate_limit import RateLimitMiddleware
+from app.api.routes import (
+    admin_analytics,
+    admin_documents,
+    admin_tickets,
+    admin_users,
+    auth,
+    chat,
+    customer_memories,
+    staff_tickets,
+    tickets,
+)
 
-app = FastAPI(title=settings.APP_NAME)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    rate_limit_redis = Redis.from_url(
+        settings.RATE_LIMIT_REDIS_URL or settings.REDIS_URL,
+        decode_responses=True,
+        socket_connect_timeout=0.5,
+        socket_timeout=0.5,
+        health_check_interval=30,
+    )
+    app.state.rate_limit_redis = rate_limit_redis
+    try:
+        yield
+    finally:
+        await rate_limit_redis.aclose()
+
+
+app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
+app.add_middleware(RateLimitMiddleware)
 app.include_router(auth.router)
 app.include_router(admin_users.router)
+app.include_router(admin_analytics.router)
 app.include_router(tickets.router)
 app.include_router(admin_tickets.router)
 app.include_router(staff_tickets.router)

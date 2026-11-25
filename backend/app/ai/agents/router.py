@@ -10,6 +10,7 @@ from typing import Literal
 from groq import Groq
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.ai.usage_tracking import tracked_chat_completion
 from app.core.config import settings
 
 
@@ -240,7 +241,9 @@ def classify_message(
     }
 
     try:
-        response = _client().chat.completions.create(
+        response = tracked_chat_completion(
+            "router",
+            _client(),
             model=ROUTER_MODEL,
             messages=[
                 {"role": "system", "content": system_instruction},

@@ -1,0 +1,59 @@
+:root {
+  --color-beige: #f3eddd;
+  --color-beige-light: #faf8f2;
+  --color-green: #315b49;
+  --color-green-dark: #254638;
+  --color-green-soft: #edf2e9;
+  --color-white: #fff;
+  --color-ink: #292b25;
+  --color-muted: #6d6b62;
+  --color-border: #e5dece;
+  font-family: 'Inter', 'Aptos', 'Segoe UI', sans-serif;
+  color: var(--color-ink);
+  background: var(--color-beige);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-beige);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

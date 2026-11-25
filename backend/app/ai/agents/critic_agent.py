@@ -5,6 +5,7 @@ import re
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.ai.usage_tracking import tracked_chat_completion
 from app.ai.answering import ABSTENTION_MESSAGE, GroundedAnswer, _client
 from app.ai.retrieval.hybrid import RetrievedChunk
 
@@ -154,7 +155,9 @@ def critique_grounded_answer(
         "retrieved_sources": sources,
     }
 
-    completion = _client().chat.completions.create(
+    completion = tracked_chat_completion(
+        "critic",
+        _client(),
         model=answer.model_name,
         messages=[
             {

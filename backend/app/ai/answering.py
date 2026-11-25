@@ -8,6 +8,7 @@ from functools import lru_cache
 
 from groq import Groq
 
+from app.ai.usage_tracking import tracked_chat_completion
 from app.ai.retrieval.hybrid import RetrievedChunk
 from app.core.config import settings
 
@@ -296,7 +297,9 @@ def generate_grounded_answer(
         }
     )
 
-    completion = _client().chat.completions.create(
+    completion = tracked_chat_completion(
+        "grounded_answer",
+        _client(),
         model=model_name,
         messages=messages,
         temperature=0,

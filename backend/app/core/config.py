@@ -37,6 +37,14 @@ class Settings(BaseSettings):
 
 
     REDIS_URL: str = "redis://localhost:6379/0"
+    RATE_LIMIT_REDIS_URL: str | None = None
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_FAIL_OPEN: bool = True
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
+    RATE_LIMIT_DEFAULT_REQUESTS: int = 120
+    RATE_LIMIT_LOGIN_REQUESTS: int = 10
+    RATE_LIMIT_REGISTER_REQUESTS: int = 5
+    RATE_LIMIT_CHAT_REQUESTS: int = 30
     INGEST_STALE_MINUTES: int = 30
     INGEST_REQUEUE_AFTER_MINUTES: int = 5
 
