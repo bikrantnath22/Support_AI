@@ -913,6 +913,32 @@
   min-width: 920px;
 }
 
+.admin-turn-metrics {
+  margin-top: 16px;
+}
+
+.admin-turn-breakdowns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.admin-turn-breakdown {
+  min-width: 0;
+}
+
+.admin-turn-breakdown h3 {
+  margin: 0 0 10px;
+  color: #254638;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-turn-usage-table {
+  min-width: 720px;
+}
+
 .admin-report-table td strong {
   color: #254638;
   font-size: 9px;
@@ -1299,6 +1325,10 @@
 
   .admin-workspace-card {
     padding: 16px;
+  }
+
+  .admin-turn-breakdowns {
+    grid-template-columns: 1fr;
   }
 
   .admin-report-filters {

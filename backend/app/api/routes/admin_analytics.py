@@ -1,6 +1,7 @@
 """Admin-only operational summaries for tickets and model usage."""
 
 from datetime import datetime, timezone
+from math import ceil
 from typing import Any
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import require_admin
 from app.core.roles import Role
 from app.db.session import get_db
+from app.models.chat_turn_usage import ChatTurnUsage
 from app.models.model_usage_event import ModelUsageEvent
 from app.models.ticket_event import ActorType, EventType, TicketEvent
 from app.models.user import User
@@ -64,6 +66,71 @@ class ModelUsageSummary(BaseModel):
     total_tokens: int
     average_latency_ms: float | None
     estimated_cost_usd: float | None
+
+
+class TurnUsageGroup(BaseModel):
+    key: str
+    turns: int
+    turns_with_complete_usage: int
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    p50_tokens_per_turn: int | None
+    p95_tokens_per_turn: int | None
+    p50_latency_ms: int | None
+    p95_latency_ms: int | None
+    estimated_cost_usd: float | None
+
+
+class TurnUsageReport(BaseModel):
+    overall: TurnUsageGroup
+    by_route: list[TurnUsageGroup]
+    by_outcome: list[TurnUsageGroup]
+
+
+def _nearest_rank_percentile(values: list[int], percentile: float) -> int | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    rank = max(1, ceil(percentile * len(ordered)))
+    return ordered[rank - 1]
+
+
+def _turn_usage_group(
+    key: str,
+    turns: list[ChatTurnUsage],
+    usage_by_turn: dict[UUID, dict[str, Any]],
+) -> TurnUsageGroup:
+    turn_usage = [usage_by_turn[turn.id] for turn in turns]
+    complete_usage = [item for item in turn_usage if item["complete"]]
+    costs = [item["cost"] for item in turn_usage]
+    cost_is_complete = all(cost is not None for cost in costs)
+
+    return TurnUsageGroup(
+        key=key,
+        turns=len(turns),
+        turns_with_complete_usage=len(complete_usage),
+        input_tokens=sum(item["input_tokens"] for item in turn_usage),
+        output_tokens=sum(item["output_tokens"] for item in turn_usage),
+        total_tokens=sum(item["total_tokens"] for item in turn_usage),
+        p50_tokens_per_turn=_nearest_rank_percentile(
+            [item["total_tokens"] for item in complete_usage], 0.50
+        ),
+        p95_tokens_per_turn=_nearest_rank_percentile(
+            [item["total_tokens"] for item in complete_usage], 0.95
+        ),
+        p50_latency_ms=_nearest_rank_percentile(
+            [turn.latency_ms for turn in turns], 0.50
+        ),
+        p95_latency_ms=_nearest_rank_percentile(
+            [turn.latency_ms for turn in turns], 0.95
+        ),
+        estimated_cost_usd=(
+            round(sum(cost for cost in costs if cost is not None), 8)
+            if cost_is_complete
+            else None
+        ),
+    )
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -233,3 +300,107 @@ async def model_usage_summary(
         )
         for row in rows
     ]
+
+
+@router.get("/turn-usage", response_model=TurnUsageReport)
+async def chat_turn_usage_summary(
+    start_at: datetime | None = Query(None),
+    end_at: datetime | None = Query(None),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Summarize token use, cost, and latency by chat turn, route, and outcome."""
+    start_at, end_at = _validate_date_range(start_at, end_at)
+    turn_rows = list(
+        (
+            await db.scalars(
+                select(ChatTurnUsage)
+                .where(
+                    *_date_filters(
+                        ChatTurnUsage.created_at,
+                        start_at,
+                        end_at,
+                    )
+                )
+                .order_by(ChatTurnUsage.created_at.asc())
+            )
+        ).all()
+    )
+
+    usage_by_turn: dict[UUID, dict[str, Any]] = {
+        turn.id: {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
+            "complete": True,
+            "cost": 0.0,
+        }
+        for turn in turn_rows
+    }
+
+    turn_ids = list(usage_by_turn)
+    if turn_ids:
+        events = (
+            await db.scalars(
+                select(ModelUsageEvent).where(
+                    ModelUsageEvent.turn_id.in_(turn_ids)
+                )
+            )
+        ).all()
+        for event in events:
+            if event.turn_id is None:
+                continue
+            usage = usage_by_turn[event.turn_id]
+            input_tokens = event.input_tokens
+            output_tokens = event.output_tokens
+            total_tokens = event.total_tokens
+            if (
+                total_tokens is None
+                and input_tokens is not None
+                and output_tokens is not None
+            ):
+                total_tokens = input_tokens + output_tokens
+
+            usage["input_tokens"] += input_tokens or 0
+            usage["output_tokens"] += output_tokens or 0
+            usage["total_tokens"] += total_tokens or 0
+
+            if (
+                not event.usage_available
+                or input_tokens is None
+                or output_tokens is None
+                or total_tokens is None
+            ):
+                usage["complete"] = False
+                usage["cost"] = None
+                continue
+
+            event_cost = _estimate_cost_usd(
+                event.provider,
+                event.model_name,
+                input_tokens,
+                output_tokens,
+                calls_without_usage=0,
+            )
+            if event_cost is None:
+                usage["cost"] = None
+            elif usage["cost"] is not None:
+                usage["cost"] += event_cost
+
+    by_route: dict[str, list[ChatTurnUsage]] = {}
+    by_outcome: dict[str, list[ChatTurnUsage]] = {}
+    for turn in turn_rows:
+        by_route.setdefault(turn.route or "unknown", []).append(turn)
+        by_outcome.setdefault(turn.outcome, []).append(turn)
+
+    return TurnUsageReport(
+        overall=_turn_usage_group("overall", turn_rows, usage_by_turn),
+        by_route=[
+            _turn_usage_group(key, rows, usage_by_turn)
+            for key, rows in sorted(by_route.items())
+        ],
+        by_outcome=[
+            _turn_usage_group(key, rows, usage_by_turn)
+            for key, rows in sorted(by_outcome.items())
+        ],
+    )

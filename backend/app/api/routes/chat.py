@@ -3,7 +3,7 @@
 import asyncio
 import logging
 from time import perf_counter
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import case, select
@@ -16,6 +16,7 @@ from app.core.roles import Role
 from app.db.session import get_db
 from app.models.chat_message import ChatMessage, MessageRole
 from app.models.chat_session import ChatSession, SessionStatus
+from app.models.chat_turn_usage import ChatTurnUsage
 from app.models.model_usage_event import ModelUsageEvent
 from app.models.ticket import EscalationReason, Ticket
 from app.models.ticket_event import ActorType
@@ -330,8 +331,9 @@ async def send_chat_message(
         for role, content in reversed(history_rows)
     ]
 
+    turn_id = uuid4()
     started = perf_counter()
-    with capture_model_usage(user.id, session_id) as model_usage:
+    with capture_model_usage(user.id, session_id, turn_id) as model_usage:
         try:
             answer = await _retrieve_and_answer(
                 question,
@@ -340,18 +342,28 @@ async def send_chat_message(
             )
         except Exception as exc:
             logger.exception("Chat graph failed for session %s", session_id)
+            db.add(
+                ChatTurnUsage(
+                    id=turn_id,
+                    customer_id=user.id,
+                    session_id=session_id,
+                    route=None,
+                    outcome="failed",
+                    latency_ms=round((perf_counter() - started) * 1000),
+                )
+            )
             if model_usage:
                 db.add_all(
                     ModelUsageEvent(**event) for event in model_usage
                 )
-                try:
-                    await db.commit()
-                except Exception:
-                    await db.rollback()
-                    logger.exception(
-                        "Could not save model usage for session %s",
-                        session_id,
-                    )
+            try:
+                await db.commit()
+            except Exception:
+                await db.rollback()
+                logger.exception(
+                    "Could not save usage for failed chat turn %s",
+                    turn_id,
+                )
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE,
                 "The support assistant is temporarily unavailable. Please try again.",
@@ -394,6 +406,28 @@ async def send_chat_message(
                 "Could not complete human handoff for session %s",
                 session_id,
             )
+            db.add(
+                ChatTurnUsage(
+                    id=turn_id,
+                    customer_id=user.id,
+                    session_id=session_id,
+                    route=answer.route,
+                    outcome="failed",
+                    latency_ms=latency_ms,
+                )
+            )
+            if model_usage:
+                db.add_all(
+                    ModelUsageEvent(**event) for event in model_usage
+                )
+            try:
+                await db.commit()
+            except Exception:
+                await db.rollback()
+                logger.exception(
+                    "Could not save usage for failed handoff turn %s",
+                    turn_id,
+                )
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE,
                 "The support team handoff could not be completed. Please try again.",
@@ -442,6 +476,16 @@ async def send_chat_message(
         latency_ms=latency_ms,
     )
     db.add_all([user_message, assistant_message])
+    db.add(
+        ChatTurnUsage(
+            id=turn_id,
+            customer_id=user.id,
+            session_id=session_id,
+            route=answer.route,
+            outcome="handed_off" if answer.needs_handoff else "no_handoff",
+            latency_ms=latency_ms,
+        )
+    )
     if model_usage:
         db.add_all(ModelUsageEvent(**event) for event in model_usage)
     await db.commit()

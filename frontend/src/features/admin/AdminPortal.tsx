@@ -9,6 +9,7 @@ import {
   useGetAdminModelUsageQuery,
   useGetAdminQueueQuery,
   useGetAdminStaffResolutionsQuery,
+  useGetAdminTurnUsageQuery,
   useGetAdminUsersQuery,
   useReindexAdminDocumentMutation,
   useUpdateAdminUserMutation,
@@ -18,6 +19,8 @@ import {
   type KnowledgeDocument,
   type ModelUsageSummary,
   type StaffResolutionSummary,
+  type TurnUsageGroup,
+  type TurnUsageReport,
 } from '../../app/services/supportApi'
 import { clearAccessToken } from '../../api'
 import { loggedOut } from '../auth/authSlice'
@@ -55,6 +58,10 @@ function formatNumber(value: number): string {
 
 function formatLatency(value: number | null): string {
   return value === null ? '—' : `${Math.round(value).toLocaleString()} ms`
+}
+
+function formatOptionalNumber(value: number | null): string {
+  return value === null ? '—' : formatNumber(value)
 }
 
 function formatCost(value: number | null): string {
@@ -374,9 +381,57 @@ function UsersSection({ users, currentUserId }: {
   )
 }
 
+function TurnUsageBreakdownTable({
+  title,
+  rows,
+}: {
+  title: string
+  rows: TurnUsageGroup[]
+}) {
+  return (
+    <div className="admin-turn-breakdown">
+      <h3>{title}</h3>
+      <div className="admin-table-wrap">
+        <table className="admin-table admin-report-table admin-turn-usage-table">
+          <thead>
+            <tr>
+              <th>Group</th><th>Turns</th><th>Total tokens</th>
+              <th>P50 / P95 tokens</th><th>P50 / P95 latency</th><th>Est. cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <td><strong>{row.key.replaceAll('_', ' ')}</strong></td>
+                <td>{formatNumber(row.turns)}</td>
+                <td>{formatNumber(row.total_tokens)}</td>
+                <td>
+                  {formatOptionalNumber(row.p50_tokens_per_turn)} /{' '}
+                  {formatOptionalNumber(row.p95_tokens_per_turn)}
+                </td>
+                <td>
+                  {formatLatency(row.p50_latency_ms)} / {formatLatency(row.p95_latency_ms)}
+                </td>
+                <td>{formatCost(row.estimated_cost_usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.length === 0 && (
+          <div className="admin-empty-state">
+            <strong>No turn data for this period</strong>
+            <p>New chat turns will appear here after the migration is applied.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function ReportsSection({
   staffRows,
   modelRows,
+  turnUsage,
   isLoading,
   error,
   startDate,
@@ -387,6 +442,7 @@ function ReportsSection({
 }: {
   staffRows: StaffResolutionSummary[]
   modelRows: ModelUsageSummary[]
+  turnUsage: TurnUsageReport | undefined
   isLoading: boolean
   error: unknown
   startDate: string
@@ -553,6 +609,60 @@ function ReportsSection({
             <p className="admin-table-note">
               Cost is estimated using the configured standard token rates. It is unavailable when usage is incomplete or a model rate is not configured; cached-input discounts are not included.
             </p>
+          </section>
+
+          <section className="admin-workspace-card">
+            <div className="admin-section-heading">
+              <div>
+                <p className="admin-eyebrow">Turn-level operations</p>
+                <h2>Usage by chat turn</h2>
+                <p>Token and latency percentiles, estimated cost, route, and handoff outcome.</p>
+              </div>
+              <span className="admin-count-pill">
+                {formatNumber(turnUsage?.overall.turns ?? 0)} turns
+              </span>
+            </div>
+            {turnUsage ? (
+              <>
+                <div className="admin-metric-grid admin-turn-metrics">
+                  <div className="admin-metric-card">
+                    <span className="admin-metric-label">Estimated total cost</span>
+                    <strong>{formatCost(turnUsage.overall.estimated_cost_usd)}</strong>
+                    <small>Across turns in the selected period</small>
+                  </div>
+                  <div className="admin-metric-card">
+                    <span className="admin-metric-label">Tokens per turn · P50 / P95</span>
+                    <strong>
+                      {formatOptionalNumber(turnUsage.overall.p50_tokens_per_turn)} /{' '}
+                      {formatOptionalNumber(turnUsage.overall.p95_tokens_per_turn)}
+                    </strong>
+                    <small>
+                      {formatNumber(turnUsage.overall.turns_with_complete_usage)} turns with complete usage
+                    </small>
+                  </div>
+                  <div className="admin-metric-card">
+                    <span className="admin-metric-label">Turn latency · P50 / P95</span>
+                    <strong>
+                      {formatLatency(turnUsage.overall.p50_latency_ms)} /{' '}
+                      {formatLatency(turnUsage.overall.p95_latency_ms)}
+                    </strong>
+                    <small>End-to-end chat graph latency</small>
+                  </div>
+                </div>
+                <div className="admin-turn-breakdowns">
+                  <TurnUsageBreakdownTable title="By route" rows={turnUsage.by_route} />
+                  <TurnUsageBreakdownTable title="By outcome" rows={turnUsage.by_outcome} />
+                </div>
+                <p className="admin-table-note">
+                  Route groups use the router’s broad route labels. “No handoff” means the turn did not escalate; it is not a correctness score. Token percentiles use turns with complete provider usage. Cost is unavailable if a turn has missing usage or an unconfigured model rate.
+                </p>
+              </>
+            ) : (
+              <div className="admin-empty-state">
+                <strong>No turn data for this period</strong>
+                <p>New turns will appear after the database migration is applied.</p>
+              </div>
+            )}
           </section>
         </>
       )}
@@ -728,6 +838,9 @@ export default function AdminPortal() {
     skip: section !== 'reports' || rangeInvalid,
   })
   const modelUsageQuery = useGetAdminModelUsageQuery(reportRange, {
+    skip: section !== 'reports' || rangeInvalid,
+  })
+  const turnUsageQuery = useGetAdminTurnUsageQuery(reportRange, {
     skip: section !== 'reports' || rangeInvalid,
   })
 
@@ -916,10 +1029,15 @@ export default function AdminPortal() {
 
           {section === 'reports' && (
             <ReportsSection
-              error={staffResolutionsQuery.error || modelUsageQuery.error}
+              error={staffResolutionsQuery.error || modelUsageQuery.error || turnUsageQuery.error}
               endDate={reportEndDate}
-              isLoading={staffResolutionsQuery.isFetching || modelUsageQuery.isFetching}
+              isLoading={
+                staffResolutionsQuery.isFetching ||
+                modelUsageQuery.isFetching ||
+                turnUsageQuery.isFetching
+              }
               modelRows={modelUsageQuery.currentData ?? []}
+              turnUsage={turnUsageQuery.currentData}
               onClearDates={() => {
                 setReportStartDate('')
                 setReportEndDate('')

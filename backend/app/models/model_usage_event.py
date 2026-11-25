@@ -35,6 +35,11 @@ class ModelUsageEvent(Base):
         nullable=True,
         index=True,
     )
+    turn_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("chat_turn_usage.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     provider: Mapped[str] = mapped_column(String(40))
     model_name: Mapped[str] = mapped_column(String(120))

@@ -52,6 +52,7 @@ CRITIC_HANDOFF_MESSAGE = (
 class SupportAnswer(GroundedAnswer):
     """Answer plus handoff details for the chat API."""
 
+    route: Route | None = None
     needs_handoff: bool = False
     escalation_reason: str | None = None
     ai_summary: str | None = None
@@ -503,6 +504,7 @@ async def run_support_graph(
         content=answer.content,
         citations=answer.citations,
         model_name=answer.model_name,
+        route=result.get("route"),
         needs_handoff=bool(result.get("needs_handoff", False)),
         escalation_reason=result.get("escalation_reason"),
         ai_summary=result.get("handoff_summary"),

@@ -144,6 +144,26 @@ export type ModelUsageSummary = {
   estimated_cost_usd: number | null
 }
 
+export type TurnUsageGroup = {
+  key: string
+  turns: number
+  turns_with_complete_usage: number
+  input_tokens: number
+  output_tokens: number
+  total_tokens: number
+  p50_tokens_per_turn: number | null
+  p95_tokens_per_turn: number | null
+  p50_latency_ms: number | null
+  p95_latency_ms: number | null
+  estimated_cost_usd: number | null
+}
+
+export type TurnUsageReport = {
+  overall: TurnUsageGroup
+  by_route: TurnUsageGroup[]
+  by_outcome: TurnUsageGroup[]
+}
+
 type AdminAnalyticsRange = {
   startAt: string
   endAt: string
@@ -332,6 +352,9 @@ export const supportApi = createApi({
     getAdminModelUsage: builder.query<ModelUsageSummary[], AdminAnalyticsRange>({
       query: (range) => analyticsUrl('/admin/analytics/model-usage', range),
     }),
+    getAdminTurnUsage: builder.query<TurnUsageReport, AdminAnalyticsRange>({
+      query: (range) => analyticsUrl('/admin/analytics/turn-usage', range),
+    }),
     uploadAdminDocument: builder.mutation<KnowledgeDocument, File>({
       query: (file) => {
         const body = new FormData()
@@ -376,6 +399,7 @@ export const {
   useGetAdminDocumentsQuery,
   useGetAdminStaffResolutionsQuery,
   useGetAdminModelUsageQuery,
+  useGetAdminTurnUsageQuery,
   useUploadAdminDocumentMutation,
   useReindexAdminDocumentMutation,
 } = supportApi

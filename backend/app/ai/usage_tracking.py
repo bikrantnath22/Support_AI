@@ -12,6 +12,7 @@ from app.ai.pii_redaction import redact_chat_request
 class UsageCapture:
     customer_id: UUID
     session_id: UUID
+    turn_id: UUID
     events: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -25,10 +26,12 @@ _current_capture: ContextVar[UsageCapture | None] = ContextVar(
 def capture_model_usage(
     customer_id: UUID,
     session_id: UUID,
+    turn_id: UUID,
 ) -> Iterator[list[dict[str, Any]]]:
     capture = UsageCapture(
         customer_id=customer_id,
         session_id=session_id,
+        turn_id=turn_id,
     )
     token = _current_capture.set(capture)
 
@@ -65,6 +68,7 @@ def tracked_chat_completion(
             {
                 "customer_id": capture.customer_id,
                 "session_id": capture.session_id,
+                "turn_id": capture.turn_id,
                 "provider": "groq",
                 "model_name": model_name,
                 "agent_name": agent_name,
@@ -91,6 +95,7 @@ def tracked_chat_completion(
         {
             "customer_id": capture.customer_id,
             "session_id": capture.session_id,
+            "turn_id": capture.turn_id,
             "provider": "groq",
             "model_name": model_name,
             "agent_name": agent_name,

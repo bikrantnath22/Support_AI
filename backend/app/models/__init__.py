@@ -9,3 +9,4 @@ from app.models.ticket_comment import TicketComment  # noqa: F401
 from app.models.ticket_event import TicketEvent  # noqa: F401
 from app.models.user import User  # noqa: F401
 from app.models.model_usage_event import ModelUsageEvent  # noqa: F401
+from app.models.chat_turn_usage import ChatTurnUsage  # noqa: F401
