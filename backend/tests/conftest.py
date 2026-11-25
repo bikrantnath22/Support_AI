@@ -20,6 +20,16 @@ from app.main import app as fastapi_app
 TEST_DB = "supportai_test"
 
 
+class _FakeRateLimitRedis:
+    def __init__(self):
+        self.counts = {}
+
+    async def eval(self, script, numkeys, key, window_seconds):
+        count = self.counts.get(key, 0) + 1
+        self.counts[key] = count
+        return [count, window_seconds]
+
+
 def test_database_url() -> URL:
     return settings.database_url.set(database=TEST_DB)
 
@@ -43,7 +53,7 @@ async def clean_tables(engine):
 
 
 @pytest_asyncio.fixture
-async def client(engine):
+async def client(engine, monkeypatch):
     session_maker = async_sessionmaker(engine, expire_on_commit=False)
 
     async def override_get_db():
@@ -51,6 +61,12 @@ async def client(engine):
             yield session
 
     fastapi_app.dependency_overrides[get_db] = override_get_db
+    monkeypatch.setattr(
+        fastapi_app.state,
+        "rate_limit_redis",
+        _FakeRateLimitRedis(),
+        raising=False,
+    )
     transport = ASGITransport(app=fastapi_app)
     async with AsyncClient(transport=transport, base_url="http://test") as c:
         yield c
