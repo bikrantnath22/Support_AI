@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from time import perf_counter
 from uuid import UUID, uuid4
 
@@ -38,8 +39,22 @@ from app.services.tickets import (
     create_ticket,
     escalate_ticket,
 )
-from app.workers.memory_tasks import process_chat_turn_memory
+from app.workers.memory_tasks import (
+    MAX_MEMORY_MESSAGE_CHARS,
+    _EXPLICIT_MEMORY_REQUEST,
+    _RESPONSE_STYLE_PREFERENCE,
+    _SENSITIVE_CONTENT,
+    process_chat_turn_memory,
+)
 
+
+_LANGUAGE_PREFERENCE_STATEMENT = re.compile(
+    r"^\s*(?:the\s+)?user\s+prefers?\s+(?:that\s+)?"
+    r"(?:replies?|answers?|responses?)\s+"
+    r"(?:be\s+provided\s+in|are\s+provided\s+in|be\s+in|are\s+in)\s+"
+    r"(?P<language>english|french|chinese)\b",
+    re.IGNORECASE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +71,76 @@ async def _retrieve_and_answer(
         question,
         customer_id,
         conversation_history,
+    )
+
+
+def _save_explicit_memory(customer_id: str, content: str) -> None:
+    """Persist an explicitly requested customer memory."""
+    from app.memory.client import get_memory
+
+    get_memory().add(
+        [{"role": "user", "content": content}],
+        user_id=customer_id,
+        metadata={"source": "support_chat"},
+        infer=False,
+    )
+
+
+def _memory_saved_response(language: str | None) -> str:
+    """Return a short confirmation, using the newly selected language."""
+    normalized = (language or "").strip().casefold()
+    if normalized in {"french", "français", "fr"}:
+        return "C’est noté. Je vous répondrai en français à partir de maintenant."
+    if normalized in {"chinese", "中文", "zh"}:
+        return "好的，我记住了。今后我会用中文回复。"
+    if normalized in {"english", "en"}:
+        return "Got it. I’ll reply in English from now on."
+    return "Got it. I’ve saved that to memory."
+
+
+async def _persist_memory_turn(
+    db: AsyncSession,
+    session_id: UUID,
+    user: User,
+    question: str,
+    assistant_content: str,
+    turn_id: UUID,
+    latency_ms: int,
+) -> ChatTurnOut:
+    """Store a deterministic memory confirmation as a normal chat turn."""
+    user_message = ChatMessage(
+        session_id=session_id,
+        role=MessageRole.user,
+        author_id=user.id,
+        content=question,
+    )
+    assistant_message = ChatMessage(
+        session_id=session_id,
+        role=MessageRole.assistant,
+        author_id=None,
+        content=assistant_content,
+        citations=[],
+        confidence=None,
+        model_name="deterministic-memory",
+        latency_ms=latency_ms,
+    )
+    db.add_all([user_message, assistant_message])
+    db.add(
+        ChatTurnUsage(
+            id=turn_id,
+            customer_id=user.id,
+            session_id=session_id,
+            route="memory_preference",
+            outcome="no_handoff",
+            latency_ms=latency_ms,
+        )
+    )
+    await db.commit()
+    await db.refresh(user_message)
+    await db.refresh(assistant_message)
+    return ChatTurnOut(
+        user_message=user_message,
+        assistant_message=assistant_message,
     )
 
 
@@ -289,20 +374,70 @@ async def send_chat_message(
         )
 
     response_language = extract_response_language(question)
+    if response_language is None:
+        language_match = _LANGUAGE_PREFERENCE_STATEMENT.match(question)
+        if language_match is not None:
+            response_language = language_match.group("language").title()
+    is_explicit_memory_request = bool(
+        _EXPLICIT_MEMORY_REQUEST.match(question)
+    )
+    is_response_style_preference = bool(
+        _RESPONSE_STYLE_PREFERENCE.match(question)
+        and not question.rstrip().endswith("?")
+    )
+
+    if (
+        response_language
+        or is_explicit_memory_request
+        or is_response_style_preference
+    ):
+        turn_id = uuid4()
+        started = perf_counter()
+
+        if len(question) > MAX_MEMORY_MESSAGE_CHARS:
+            assistant_content = (
+                "I couldn't save that memory because the message is too long."
+            )
+        elif _SENSITIVE_CONTENT.search(question):
+            assistant_content = (
+                "I couldn't save that because it contains sensitive information."
+            )
+        else:
+            try:
+                if response_language:
+                    await asyncio.to_thread(
+                        replace_saved_response_language,
+                        str(user.id),
+                        response_language,
+                    )
+                else:
+                    await asyncio.to_thread(
+                        _save_explicit_memory,
+                        str(user.id),
+                        question,
+                    )
+                assistant_content = _memory_saved_response(response_language)
+            except Exception:
+                logger.exception(
+                    "Could not save customer memory for customer %s",
+                    user.id,
+                )
+                assistant_content = (
+                    "I couldn't save that memory. Please try again."
+                )
+
+        latency_ms = round((perf_counter() - started) * 1000)
+        return await _persist_memory_turn(
+            db,
+            session_id,
+            user,
+            question,
+            assistant_content,
+            turn_id,
+            latency_ms,
+        )
+
     response_language_saved = False
-    if response_language:
-        try:
-            await asyncio.to_thread(
-                replace_saved_response_language,
-                str(user.id),
-                response_language,
-            )
-            response_language_saved = True
-        except Exception:
-            logger.exception(
-                "Could not immediately update response language for customer %s",
-                user.id,
-            )
 
     history_rows = (
         await db.execute(

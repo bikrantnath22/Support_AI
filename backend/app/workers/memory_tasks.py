@@ -26,17 +26,24 @@ _SENSITIVE_CONTENT = re.compile(
     re.IGNORECASE,
 )
 
+_EXPLICIT_MEMORY_REQUEST = re.compile(
+    r"^\s*(?:(?:please\s+)?(?:remember|save|store)\b"
+    r"|(?:please\s+)?keep\s+(?:this|that|it)\s+in\s+mind\b)",
+    re.IGNORECASE,
+)
+
+
 _RESPONSE_STYLE_PREFERENCE = re.compile(
     r"^\s*(?:(?:please\s+)?remember(?:\s+that)?\s+)?"
     r"(?:"
     r"i\s+(?:prefer|want|like)\s+"
     r"(?:(?:my\s+)?(?:answers?|responses?|replies?)\s+to\s+be\s+)?"
-    r"(?:concise|brief|short|simple|detailed)\s*"
+    r"(?:concise|brief|short|simple|detailed|direct)"
     r"(?:answers?|responses?|replies?)?"
     r"|"
     r"please\s+(?:keep|make)\s+(?:your\s+)?"
     r"(?:answers?|responses?|replies?)\s+"
-    r"(?:concise|brief|short|simple|detailed)"
+    r"(?:concise|brief|short|simple|detailed|direct)"
     r")\s*[.!]?\s*$",
     re.IGNORECASE,
 )
@@ -74,7 +81,7 @@ def process_chat_turn_memory(
     assistant_message_id: str,
     response_language_saved: bool = False,
 ) -> str:
-    """Save support-chat language and response-style preferences."""
+    """Save explicitly requested memories and support-chat preferences."""
     try:
         session_uuid = uuid.UUID(session_id)
         user_uuid = uuid.UUID(user_message_id)
@@ -160,15 +167,19 @@ def process_chat_turn_memory(
             )
             return "stored"
 
-        # Save only support-chat response-style preferences.
+        # Save explicit memory requests and support-chat response-style preferences.
+        is_explicit_memory_request = bool(
+            _EXPLICIT_MEMORY_REQUEST.match(customer_text)
+        )
         is_response_style_preference = bool(
             _RESPONSE_STYLE_PREFERENCE.match(memory_text)
             and not memory_text.rstrip().endswith("?")
         )
 
-        if not is_response_style_preference:
+        if not (is_explicit_memory_request or is_response_style_preference):
             logger.info(
-                "Skipping non-response-preference memory for session %s.",
+                "Skipping memory that is not an explicit request or response preference "
+                "for session %s.",
                 session_id,
             )
             return "skipped: not a response preference"
