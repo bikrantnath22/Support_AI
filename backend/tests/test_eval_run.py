@@ -332,6 +332,7 @@ async def test_cross_encoder_reranker_reorders_candidates(
         session,
         candidates,
         model=FakeCrossEncoder(),
+        reranker_weight=0.25,
     )
     hits = rerank("Which passage answers the question?")
 
@@ -339,7 +340,9 @@ async def test_cross_encoder_reranker_reorders_candidates(
         candidate_ids[1],
         candidate_ids[0],
     ]
-    assert [hit.score for hit in hits] == [0.9, 0.1]
+    assert [hit.score for hit in hits] == pytest.approx(
+        [1.0 + 0.25 / 61, 1.0 + 0.25 / 62]
+    )
 
 async def test_runner_records_reranked_hybrid_retriever(
     session, qdrant, upload_dir, tmp_path, monkeypatch
