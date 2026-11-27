@@ -78,6 +78,15 @@ _STANDALONE_SYNONYM_PATTERNS = (
         "Which other positions may the County Administrator designate "
         "as unclassified?",
     ),
+    (
+        re.compile(
+            r"^\s*which\s+employees\s+qualify\s+for\s+annual\s+leave"
+            r"\s*[?.!]*\s*$",
+            re.IGNORECASE,
+        ),
+        "Which full-time and part-time employees qualify for annual leave, "
+        "including any VRS or hire-date requirements?",
+    ),
 )
 
 
