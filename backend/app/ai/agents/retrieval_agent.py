@@ -69,6 +69,15 @@ _STANDALONE_SYNONYM_PATTERNS = (
         ),
         "amount due to the employee's estate",
     ),
+    (
+        re.compile(
+            r"\bwho\s+may\s+designate\s+additional\s+positions\s+"
+            r"as\s+unclassified\b",
+            re.IGNORECASE,
+        ),
+        "Which other positions may the County Administrator designate "
+        "as unclassified?",
+    ),
 )
 
 
