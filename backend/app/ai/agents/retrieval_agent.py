@@ -58,6 +58,17 @@ _STANDALONE_SYNONYM_PATTERNS = (
         ),
         "current copy of the policies",
     ),
+    (
+        re.compile(r"\b(?:passes|passed)\s+away\b", re.IGNORECASE),
+        "dies",
+    ),
+    (
+        re.compile(
+            r"\b(?:the\s+)?pay\s+they\s+are\s+owed\b",
+            re.IGNORECASE,
+        ),
+        "amount due to the employee's estate",
+    ),
 )
 
 
@@ -381,7 +392,12 @@ def rewrite_retrieval_question(
                 RETRIEVAL_MODEL,
                 rewritten != original_question,
             )
-            return rewritten
+            normalized_rewrite = _normalize_standalone_question(rewritten)
+            if normalized_rewrite != rewritten:
+                logger.warning(
+                    "RETRIEVAL_QUERY_NORMALIZED reason=known_policy_synonyms"
+                )
+            return normalized_rewrite
 
         return original_question
 
