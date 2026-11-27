@@ -87,6 +87,22 @@ _STANDALONE_SYNONYM_PATTERNS = (
         "Which full-time and part-time employees qualify for annual leave, "
         "including any VRS or hire-date requirements?",
     ),
+    (
+        re.compile(
+            r"^\s*how\s+are\s+contributions\s+and\s+benefit\s+payments\s+"
+            r"adjusted\s+for\s+regular\s+part-time\s+employees\s*[?.!]*\s*$",
+            re.IGNORECASE,
+        ),
+        "For regular part-time employees, how are contributions and the benefit "
+        "payable by the Bank prorated according to average hours worked per week?",
+    ),
+    (
+        re.compile(
+            r"^\s*who\s+can\s+conduct\s+applicant\s+assessments\s*[?.!]*\s*$",
+            re.IGNORECASE,
+        ),
+        "Who may conduct applicant testing?",
+    ),
 )
 
 
