@@ -43,6 +43,19 @@ _OTHER_PERSON_PRIVATE_RECORD_REQUEST = re.compile(
     re.IGNORECASE,
 )
 
+_GENERAL_ORDER_TRACKING_QUESTION = re.compile(
+    r"\bhow\s+(?:will|can)\s+i\s+(?:know|find\s+out)\s+where\s+"
+    r"(?:my|the)\s+(?:order|package)\s+is\b",
+    re.IGNORECASE,
+)
+
+_SPECIFIC_ORDER_LOOKUP = re.compile(
+    r"\b(?:order|package)\s*(?:number|no\.?|id|#)\s*[:#]?\s*[A-Z0-9-]{3,}\b"
+    r"|\b(?:where|what)\b.{0,35}\b(?:order|package)\b.{0,15}"
+    r"\b(?:now|currently|today)\b",
+    re.IGNORECASE,
+)
+
 
 class _RouterResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -140,6 +153,18 @@ def classify_message(
             handoff_reason="sensitive_topic",
         )
 
+    if (
+        _GENERAL_ORDER_TRACKING_QUESTION.search(question)
+        and not _SPECIFIC_ORDER_LOOKUP.search(question)
+    ):
+        return RouteDecision(
+            route="knowledge_base",
+            reason=(
+                "The customer is asking how order tracking works, not for a "
+                "specific order lookup."
+            ),
+        )
+
     system_instruction = (
         "Classify the customer's latest message for a customer-support system. "
         "Use recent conversation only to understand references such as "
@@ -199,10 +224,15 @@ def classify_message(
         "Use human when the customer explicitly asks for a person or needs a "
         "support representative. Also use human when the customer asks you to "
         "perform an account-specific action that available tools cannot "
-        "perform. Requests to look up an order or to submit, issue, approve, "
-        "or process a refund must go to human because those actions are not "
-        "supported. A general question about refund policy or process remains "
-        "knowledge_base. "
+        "perform. Use human when they ask for the current status or location "
+        "of a specific order, or ask you to look up a particular order. A "
+        "general question about how order tracking works, when the tracking "
+        "number is sent, or how customers receive updates must use "
+        "knowledge_base. In particular, 'How will I know where my order is?' "
+        "asks about the tracking process and must use knowledge_base. Requests "
+        "to submit, issue, approve, or process a refund must go to human because "
+        "those actions are not supported. A general question about refund policy "
+        "or process remains knowledge_base. "
 
         "Use sensitive for urgent safety risks, threats, self-harm, a personal "
         "active sensitive incident needing case-specific handling, a request to "

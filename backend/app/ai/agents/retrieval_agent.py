@@ -98,6 +98,24 @@ _STANDALONE_SYNONYM_PATTERNS = (
     ),
     (
         re.compile(
+            r"^\s*(?:my\s+)?(?:(?:credit|debit)\s+|payment\s+)?card\s+"
+            r"(?:got|was|has\s+been|is)\s+(?:declined|rejected)"
+            r"(?:[,;:]?\s*(?:what\s+should\s+i\s+do|what\s+can\s+i\s+do|"
+            r"how\s+do\s+i\s+fix\s+it))?\s*[?.!]*\s*$",
+            re.IGNORECASE,
+        ),
+        "How do I fix a failed payment?",
+    ),
+    (
+        re.compile(
+            r"^\s*how\s+(?:will|can)\s+i\s+(?:know|find\s+out)\s+"
+            r"where\s+my\s+order\s+is\s*[?.!]*\s*$",
+            re.IGNORECASE,
+        ),
+        "How do customers receive tracking information after an order ships?",
+    ),
+    (
+        re.compile(
             r"^\s*who\s+can\s+conduct\s+applicant\s+assessments\s*[?.!]*\s*$",
             re.IGNORECASE,
         ),
