@@ -136,6 +136,45 @@ def _sources_explicitly_support_paid_leave(
     return False
 
 
+def _paid_leave_limitation_answer(
+    chunks: list[RetrievedChunk],
+    model_name: str,
+) -> GroundedAnswer | None:
+    """Quote a relevant leave limit without implying that it is paid."""
+    for index, chunk in enumerate(chunks[:6], start=1):
+        normalized_text = " ".join(chunk.content.split())
+        sentences = re.split(r"(?<=[.!?])\s+", normalized_text)
+
+        for sentence in sentences:
+            if not re.search(r"\bleave\b", sentence, re.IGNORECASE):
+                continue
+            if re.search(_LEAVE_DURATION, sentence, re.IGNORECASE) is None:
+                continue
+            if len(sentence.split()) > 55:
+                continue
+
+            content = (
+                f'“{sentence}” '
+                "The excerpt doesn't state whether this leave is paid. "
+                f"[S{index}]"
+            )
+            citation = {
+                "reference": f"S{index}",
+                "chunk_id": str(chunk.id),
+                "document_id": str(chunk.document_id),
+                "source": chunk.filename,
+                "page": chunk.page_number,
+                "heading": chunk.heading,
+            }
+            return GroundedAnswer(
+                content=content,
+                citations=[citation],
+                model_name=model_name,
+            )
+
+    return None
+
+
 def generate_grounded_answer(
     question: str,
     chunks: list[RetrievedChunk],
@@ -185,13 +224,21 @@ def generate_grounded_answer(
     # Keep the prompt bounded for the model and Groq token limits.
     selected_chunks = chunks[:6]
 
-    # A general leave duration does not establish a paid-leave duration.
-    # Abstain unless a source sentence explicitly connects the duration
-    # to paid leave.
     if (
         _asks_paid_leave_duration(question)
         and not _sources_explicitly_support_paid_leave(selected_chunks)
     ):
+        limited_answer = _paid_leave_limitation_answer(
+            selected_chunks,
+            model_name,
+        )
+        if limited_answer is not None:
+            logger.info(
+                "ANSWERED_PAID_LEAVE_LIMIT_WITH_PAYMENT_CAVEAT model=%s",
+                model_name,
+            )
+            return limited_answer
+
         logger.warning(
             "ANSWER_ABSTAINED_UNVERIFIED_PAID_LEAVE_DURATION model=%s",
             model_name,
@@ -228,17 +275,27 @@ def generate_grounded_answer(
         "sources. Cite every material factual claim with an exact reference "
         "from the current sources, such as [S1]. A citation next to a claim "
         "does not make the claim supported; the cited source must state or "
-        "clearly entail it. "
+        "clearly entail it. Keep the answer to the requested fact and directly "
+        "supported actions. Do not add plausible explanations, outcomes, or "
+        "reasons. For example, do not say a password link will guide someone "
+        "through recovery, that a tracking number shows an order's location, "
+        "or that a lockout exists to protect account security unless the source "
+        "says so. A citation for one claim does not support nearby claims. "
+        "Treat clear everyday paraphrases as equivalent when the supplied "
+        "evidence directly matches the situation. For example, a declined card "
+        "can match a source instruction for fixing a failed payment. Give the "
+        "supported action instead of abstaining solely because the wording "
+        "differs, but do not assume a match when the context is unclear. "
         "Answer every material qualifier in the customer's question. "
         "Qualifiers include whether something is paid or unpaid, who is "
         "eligible, when a rule applies, and any minimum, maximum, or waiting "
         "period. A related fact does not establish a missing qualifier. "
-        "For example, a source that gives 12 workweeks of qualifying family "
-        "leave but does not say whether the leave is paid does not establish "
-        "the duration of paid parental leave. If the customer asks for the "
-        "paid-leave duration and the sources do not establish paid status, "
-        "do not present the 12-week duration as an answer or imply that it "
-        "is paid. Reply exactly with the abstention message instead. "
+        "If a source establishes a general or aggregate leave limit but does "
+        "not establish that the leave is paid, state the supported limit with "
+        "its material conditions and clearly say that the source does not "
+        "establish whether the leave is paid. Never describe that limit as "
+        "paid leave. If there is no useful relevant fact to share, use the "
+        "abstention message. "
         "Preserve all conditions, qualifications, thresholds, time periods, "
         "and exceptions attached to a source fact. Never broaden a "
         "conditional claim by dropping its condition. For example, if a "
@@ -297,70 +354,107 @@ def generate_grounded_answer(
         }
     )
 
-    completion = tracked_chat_completion(
-        "grounded_answer",
-        _client(),
-        model=model_name,
-        messages=messages,
-        temperature=0,
-        max_completion_tokens=1024,
-        reasoning_effort="low",
-    )
-
-    choice = completion.choices[0]
-    raw_answer = choice.message.content or ""
-    answer = raw_answer.strip()
-
-    # Do not send a possibly incomplete sentence or claim if generation hit
-    # its output-token limit.
-    if getattr(choice, "finish_reason", None) in {"length", "max_tokens"}:
-        logger.warning(
-            "ANSWER_MODEL_TRUNCATED model=%s",
-            model_name,
-        )
-        return GroundedAnswer(
-            content=ABSTENTION_MESSAGE,
-            citations=[],
-            model_name=model_name,
-        )
-
-    if not answer:
-        logger.warning(
-            "ANSWER_MODEL_EMPTY model=%s",
-            model_name,
-        )
-        return GroundedAnswer(
-            content=ABSTENTION_MESSAGE,
-            citations=[],
-            model_name=model_name,
-        )
-
-    if answer == ABSTENTION_MESSAGE:
-        logger.warning(
-            "ANSWER_MODEL_EXPLICIT_ABSTENTION model=%s",
-            model_name,
-        )
-        return GroundedAnswer(
-            content=ABSTENTION_MESSAGE,
-            citations=[],
-            model_name=model_name,
-        )
-
     valid_references = set(range(1, len(selected_chunks) + 1))
-    referenced_numbers = {
-        int(number)
-        for number in _REFERENCE.findall(answer)
-        if int(number) in valid_references
-    }
+    valid_reference_labels = [
+        f"S{number}" for number in sorted(valid_references)
+    ]
 
-    # If the model gives no valid source reference, don't return an unsupported answer.
-    if not referenced_numbers:
+    for attempt in range(2):
+        completion = tracked_chat_completion(
+            "grounded_answer",
+            _client(),
+            model=model_name,
+            messages=messages,
+            temperature=0,
+            max_completion_tokens=1024,
+            reasoning_effort="low",
+        )
+
+        choice = completion.choices[0]
+        raw_answer = choice.message.content or ""
+        answer = raw_answer.strip()
+
+        # Do not send a possibly incomplete sentence or claim if generation
+        # hit its output-token limit.
+        if getattr(choice, "finish_reason", None) in {"length", "max_tokens"}:
+            logger.warning(
+                "ANSWER_MODEL_TRUNCATED model=%s",
+                model_name,
+            )
+            return GroundedAnswer(
+                content=ABSTENTION_MESSAGE,
+                citations=[],
+                model_name=model_name,
+            )
+
+        if not answer:
+            logger.warning(
+                "ANSWER_MODEL_EMPTY model=%s",
+                model_name,
+            )
+            return GroundedAnswer(
+                content=ABSTENTION_MESSAGE,
+                citations=[],
+                model_name=model_name,
+            )
+
+        if answer == ABSTENTION_MESSAGE:
+            logger.warning(
+                "ANSWER_MODEL_EXPLICIT_ABSTENTION model=%s",
+                model_name,
+            )
+            return GroundedAnswer(
+                content=ABSTENTION_MESSAGE,
+                citations=[],
+                model_name=model_name,
+            )
+
+        referenced_numbers = {
+            int(number)
+            for number in _REFERENCE.findall(answer)
+            if int(number) in valid_references
+        }
+        if referenced_numbers:
+            break
+
         observed_references = sorted(
             {f"S{number}" for number in _REFERENCE.findall(answer)}
         )
-        valid_reference_labels = [
-            f"S{number}" for number in sorted(valid_references)
-        ]
+        if attempt == 0:
+            logger.warning(
+                "ANSWER_RETRYING_MISSING_VALID_CITATION "
+                "model=%s observed_refs=%s valid_refs=%s",
+                model_name,
+                observed_references,
+                valid_reference_labels,
+            )
+            messages = [
+                *messages,
+                {"role": "assistant", "content": answer},
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {
+                            "correction": (
+                                "The draft did not cite any valid current source. "
+                                "Answer the original question again using only "
+                                "the supplied current sources. Cite every "
+                                "material factual claim with one of these exact "
+                                "references: "
+                                f"{', '.join(valid_reference_labels)}. "
+                                "Do not keep unsupported claims or invent facts. "
+                                "If the sources do not support a useful answer, "
+                                "reply exactly with the specified abstention "
+                                "message."
+                            ),
+                            "previous_draft": answer,
+                        },
+                        ensure_ascii=False,
+                    ),
+                },
+            ]
+            continue
+
         logger.warning(
             "ANSWER_REJECTED_NO_VALID_CITATION "
             "model=%s observed_refs=%s valid_refs=%s",
@@ -368,6 +462,15 @@ def generate_grounded_answer(
             observed_references,
             valid_reference_labels,
         )
+        return GroundedAnswer(
+            content=ABSTENTION_MESSAGE,
+            citations=[],
+            model_name=model_name,
+        )
+
+    else:
+        # The loop should return safely above if both generations lack a
+        # valid citation. Keep a fail-closed guard in case its flow changes.
         return GroundedAnswer(
             content=ABSTENTION_MESSAGE,
             citations=[],
