@@ -1,6 +1,7 @@
 """Run SupportAI agent evaluation cases without ticket side effects."""
 
 import argparse
+import copy
 import hashlib
 import importlib
 import json
@@ -16,7 +17,7 @@ from time import perf_counter
 from typing import Any, Iterator
 from uuid import UUID
 
-from app.ai.agents.critic_agent import critique_grounded_answer
+from app.ai.agents.critic_agent import CriticVerdict, critique_grounded_answer
 from app.ai.agents.retrieval_agent import (
     RETRIEVAL_MODEL,
     rewrite_retrieval_question,
@@ -30,6 +31,7 @@ from app.ai.answering import (
     generate_grounded_answer,
 )
 from app.ai.retrieval.hybrid import RetrievedChunk
+from app.evaluation.faithfulness_scoring import judge_faithfulness
 
 
 SUPPORTED_AGENTS = {
@@ -38,9 +40,23 @@ SUPPORTED_AGENTS = {
     "ticket_tool_selection",
     "grounded_answer",
     "critic",
+    "faithfulness",
 }
 
 _REFERENCE = re.compile(r"\[S(\d+)\]")
+
+_CRITIC_HANDOFF_MESSAGE = (
+    "I couldn't verify a reliable answer from the support documents. "
+    "I've sent this to the support team for help."
+)
+_CRITIC_FAILURE_FEEDBACK = (
+    "The Critic could not verify the draft. Revise it using only the supplied "
+    "sources and include valid citations."
+)
+_CRITIC_FAILURE_HANDOFF_SUMMARY = (
+    "The assistant could not verify an answer against the support documents, "
+    "so human review is needed."
+)
 
 _AGENT_CLIENT_MODULES = {
     "router": "app.ai.agents.router",
@@ -48,6 +64,11 @@ _AGENT_CLIENT_MODULES = {
     "ticket_tool_selection": "app.ai.agents.tool_agent",
     "grounded_answer": "app.ai.answering",
     "critic": "app.ai.agents.critic_agent",
+    "faithfulness": (
+        "app.ai.answering",
+        "app.ai.agents.critic_agent",
+        "app.ai.agents.router",
+    ),
 }
 
 _AGENT_PROVIDERS = {
@@ -56,6 +77,7 @@ _AGENT_PROVIDERS = {
     "ticket_tool_selection": "groq",
     "grounded_answer": "groq",
     "critic": "groq",
+    "faithfulness": "groq",
 }
 
 _CAPTURED_SDK_METHODS = {
@@ -87,9 +109,114 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
         if not isinstance(case, dict):
             raise ValueError(f"Line {line_number} must contain a JSON object.")
 
-        for key in ("case_id", "agent", "input", "expected"):
-            if key not in case:
-                raise ValueError(f"Line {line_number} is missing '{key}'.")
+        if "agent" not in case:
+            required_fields = (
+                "case_id",
+                "question",
+                "expected_behavior",
+                "required_claims",
+                "forbidden_claims",
+                "provided_evidence",
+                "expected_citations",
+                "citation_required",
+            )
+            for key in required_fields:
+                if key not in case:
+                    raise ValueError(
+                        f"Line {line_number} is missing '{key}'."
+                    )
+
+            if not isinstance(case["case_id"], str) or not case["case_id"].strip():
+                raise ValueError(
+                    f"'case_id' must be a non-empty string on line {line_number}."
+                )
+            if not isinstance(case["question"], str) or not case["question"].strip():
+                raise ValueError(
+                    f"'question' must be a non-empty string on line {line_number}."
+                )
+            if case["expected_behavior"] not in {
+                "answer",
+                "abstain",
+                "answer_with_limitation",
+            }:
+                raise ValueError(
+                    f"Unsupported expected_behavior on line {line_number}."
+                )
+            for key in (
+                "required_claims",
+                "forbidden_claims",
+                "provided_evidence",
+                "expected_citations",
+            ):
+                if not isinstance(case[key], list):
+                    raise ValueError(
+                        f"'{key}' must be a list on line {line_number}."
+                    )
+            if not isinstance(case["citation_required"], bool):
+                raise ValueError(
+                    f"'citation_required' must be a boolean on line {line_number}."
+                )
+            if any(not isinstance(claim, str) for claim in case["required_claims"]):
+                raise ValueError(
+                    f"'required_claims' entries must be strings on line {line_number}."
+                )
+            if any(not isinstance(claim, str) for claim in case["forbidden_claims"]):
+                raise ValueError(
+                    f"'forbidden_claims' entries must be strings on line {line_number}."
+                )
+            for evidence in case["provided_evidence"]:
+                if (
+                    not isinstance(evidence, dict)
+                    or not isinstance(evidence.get("source"), str)
+                    or not isinstance(evidence.get("content"), str)
+                    or (
+                        evidence.get("page") is not None
+                        and (
+                            not isinstance(evidence.get("page"), int)
+                            or isinstance(evidence.get("page"), bool)
+                        )
+                    )
+                ):
+                    raise ValueError(
+                        f"Invalid provided_evidence item on line {line_number}."
+                    )
+            for citation in case["expected_citations"]:
+                if (
+                    not isinstance(citation, dict)
+                    or not isinstance(citation.get("source"), str)
+                    or (
+                        citation.get("page") is not None
+                        and (
+                            not isinstance(citation.get("page"), int)
+                            or isinstance(citation.get("page"), bool)
+                        )
+                    )
+                ):
+                    raise ValueError(
+                        f"Invalid expected_citations item on line {line_number}."
+                    )
+
+            case["agent"] = "faithfulness"
+            case["input"] = {
+                "question": case["question"],
+                "provided_evidence": case["provided_evidence"],
+            }
+            case["expected"] = {
+                key: case.get(key)
+                for key in (
+                    "expected_behavior",
+                    "required_claims",
+                    "forbidden_claims",
+                    "gold_evidence",
+                    "expected_citations",
+                    "citation_required",
+                    "manual_review_required",
+                )
+            }
+        else:
+            for key in ("case_id", "agent", "input", "expected"):
+                if key not in case:
+                    raise ValueError(f"Line {line_number} is missing '{key}'.")
 
         if case["agent"] not in SUPPORTED_AGENTS:
             raise ValueError(
@@ -126,6 +253,34 @@ def build_chunks(rows: list[dict[str, Any]]) -> list[RetrievedChunk]:
                 filename=str(row["filename"]),
                 page_number=row.get("page_number"),
                 heading=row.get("heading"),
+                content=str(row["content"]),
+            )
+        )
+    return chunks
+
+
+def build_faithfulness_chunks(
+    rows: list[dict[str, Any]],
+    case_id: str,
+) -> list[RetrievedChunk]:
+    """Build stable synthetic chunks from evidence embedded in a case."""
+    chunks: list[RetrievedChunk] = []
+    for index, row in enumerate(rows, start=1):
+        source = str(row["source"])
+        chunks.append(
+            RetrievedChunk(
+                id=uuid.uuid5(
+                    uuid.NAMESPACE_URL,
+                    f"supportai-faithfulness:{case_id}:{index}",
+                ),
+                document_id=uuid.uuid5(
+                    uuid.NAMESPACE_URL,
+                    f"supportai-faithfulness-source:{source}",
+                ),
+                score=1.0,
+                filename=source,
+                page_number=row.get("page"),
+                heading=None,
                 content=str(row["content"]),
             )
         )
@@ -394,32 +549,46 @@ def capture_provider_usage(
     recorder: TokenUsageRecorder,
 ) -> Iterator[None]:
     """Temporarily wrap an agent's SDK client without changing agent code."""
-    module_name = _AGENT_CLIENT_MODULES.get(agent)
+    configured_modules = _AGENT_CLIENT_MODULES.get(agent)
     provider = _AGENT_PROVIDERS.get(agent)
 
-    if module_name is None or provider is None:
+    if configured_modules is None or provider is None:
         yield
         return
 
-    module = importlib.import_module(module_name)
-    original_client_factory = module._client
-    proxied_client: _ProviderClientProxy | None = None
+    module_names = (
+        (configured_modules,)
+        if isinstance(configured_modules, str)
+        else configured_modules
+    )
+    patched_factories: list[tuple[Any, Any]] = []
 
-    def client_with_usage_capture() -> _ProviderClientProxy:
-        nonlocal proxied_client
-        if proxied_client is None:
-            proxied_client = _ProviderClientProxy(
-                original_client_factory(),
-                recorder,
-                provider,
-            )
-        return proxied_client
+    def wrap_client_factory(original_factory: Any) -> Any:
+        proxied_client: _ProviderClientProxy | None = None
 
-    module._client = client_with_usage_capture
+        def client_with_usage_capture() -> _ProviderClientProxy:
+            nonlocal proxied_client
+            if proxied_client is None:
+                proxied_client = _ProviderClientProxy(
+                    original_factory(),
+                    recorder,
+                    provider,
+                )
+            return proxied_client
+
+        return client_with_usage_capture
+
+    for module_name in module_names:
+        module = importlib.import_module(module_name)
+        original_client_factory = module._client
+        patched_factories.append((module, original_client_factory))
+        module._client = wrap_client_factory(original_client_factory)
+
     try:
         yield
     finally:
-        module._client = original_client_factory
+        for module, original_client_factory in patched_factories:
+            module._client = original_client_factory
 
 
 def load_pricing(path: Path | None) -> dict[str, dict[str, float]]:
@@ -591,26 +760,209 @@ def summarize_token_usage(
     }
 
 
+def score_faithfulness_citations(
+    *,
+    answer: GroundedAnswer,
+    evidence: list[dict[str, Any]],
+    expected_citations: list[dict[str, Any]],
+    citation_required: bool,
+    answer_is_abstention: bool,
+) -> dict[str, Any]:
+    """Check citation labels and source/page metadata against case evidence."""
+    evidence_by_reference = {
+        f"S{index}": (str(item["source"]), item.get("page"))
+        for index, item in enumerate(evidence[:6], start=1)
+    }
+    text_references = {
+        f"S{number}" for number in _REFERENCE.findall(answer.content)
+    }
+    metadata_by_reference: dict[str, tuple[str, Any]] = {}
+    invalid_metadata: list[str] = []
+
+    for citation in answer.citations:
+        if not isinstance(citation, dict):
+            invalid_metadata.append("non-object citation metadata")
+            continue
+        reference = citation.get("reference")
+        if not isinstance(reference, str):
+            invalid_metadata.append("citation metadata without a reference")
+            continue
+        observed = (str(citation.get("source", "")), citation.get("page"))
+        metadata_by_reference[reference] = observed
+        expected_source = evidence_by_reference.get(reference)
+        if expected_source is None or observed != expected_source:
+            invalid_metadata.append(reference)
+
+    metadata_references = set(metadata_by_reference)
+    invalid_text_references = sorted(
+        reference
+        for reference in text_references
+        if reference not in evidence_by_reference
+        or reference not in metadata_references
+    )
+    references_match = text_references == metadata_references
+
+    expected_pairs = {
+        (str(item.get("source", "")), item.get("page"))
+        for item in expected_citations
+        if isinstance(item, dict)
+    }
+    actual_pairs = set(metadata_by_reference.values())
+    matched_pairs = expected_pairs & actual_pairs
+    citation_applicable = citation_required and not answer_is_abstention
+    expected_coverage = (
+        round(len(matched_pairs) / len(expected_pairs), 4)
+        if expected_pairs
+        else None
+    )
+    citation_precision = (
+        round(len(matched_pairs) / len(actual_pairs), 4)
+        if actual_pairs and expected_pairs
+        else (
+            round(len(actual_pairs) / len(actual_pairs), 4)
+            if actual_pairs
+            else None
+        )
+    )
+
+    citations_valid = (
+        references_match
+        and not invalid_text_references
+        and not invalid_metadata
+    )
+    citation_pass = (
+        citations_valid
+        and (not citation_applicable or bool(text_references))
+        and (not expected_pairs or matched_pairs == expected_pairs)
+    )
+
+    return {
+        "required": citation_required,
+        "applicable": citation_applicable,
+        "text_references": sorted(text_references),
+        "metadata_references": sorted(metadata_references),
+        "references_match": references_match,
+        "invalid_text_references": invalid_text_references,
+        "invalid_metadata_references": sorted(set(invalid_metadata)),
+        "expected_citation_count": len(expected_pairs),
+        "matched_expected_citations": len(matched_pairs),
+        "expected_citations": [
+            {"source": source, "page": page}
+            for source, page in sorted(
+                expected_pairs,
+                key=lambda item: (
+                    item[0],
+                    item[1] if isinstance(item[1], int) else -1,
+                ),
+            )
+        ],
+        "observed_citations": [
+            {"source": source, "page": page}
+            for source, page in sorted(
+                actual_pairs,
+                key=lambda item: (
+                    item[0],
+                    item[1] if isinstance(item[1], int) else -1,
+                ),
+            )
+        ],
+        "expected_citation_coverage": expected_coverage,
+        "citation_precision": citation_precision,
+        "valid": citations_valid,
+        "pass": citation_pass,
+    }
+
+
+def generate_critic_reviewed_answer(
+    question: str,
+    chunks: list[RetrievedChunk],
+) -> tuple[GroundedAnswer, list[dict[str, Any]], bool]:
+    """Mirror the graph's answer, Critic, one-retry, and handoff steps."""
+    critic_feedback: str | None = None
+    attempts: list[dict[str, Any]] = []
+
+    for attempt_number in (1, 2):
+        draft = generate_grounded_answer(
+            question,
+            chunks,
+            critic_feedback=critic_feedback,
+        )
+        critic_error: dict[str, Any] | None = None
+        try:
+            verdict = critique_grounded_answer(question, draft, chunks)
+        except Exception as exc:
+            # Production fails closed when Critic is unavailable, then gives
+            # the answer one revision using the same evidence.
+            critic_error = error_details(exc)
+            verdict = CriticVerdict(
+                supported=False,
+                feedback=_CRITIC_FAILURE_FEEDBACK,
+                handoff_summary=_CRITIC_FAILURE_HANDOFF_SUMMARY,
+            )
+
+        attempts.append(
+            {
+                "attempt": attempt_number,
+                "draft": {
+                    "content": draft.content,
+                    "citations": draft.citations,
+                    "model_name": draft.model_name,
+                },
+                "critic_supported": verdict.supported,
+                "critic_feedback": verdict.feedback,
+                "critic_error": critic_error,
+            }
+        )
+
+        if verdict.supported:
+            return draft, attempts, False
+
+        critic_feedback = verdict.feedback
+
+    return (
+        GroundedAnswer(
+            content=_CRITIC_HANDOFF_MESSAGE,
+            citations=[],
+            model_name="deterministic-critic-handoff",
+        ),
+        attempts,
+        True,
+    )
+
+
 def evaluate_case(
     case: dict[str, Any],
     repeat_index: int,
     pricing: dict[str, dict[str, float]],
+    *,
+    cached_result: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run one case and record output, errors, timing, and model usage."""
+    """Run a case, or rescore a saved answer without regenerating it."""
     agent = case["agent"]
     payload = case["input"]
     question = payload["question"]
     history = payload.get("conversation_history") or []
     expected = case["expected"]
 
-    result: dict[str, Any] = {
-        "case_id": case["case_id"],
-        "agent": agent,
-        "repeat_index": repeat_index,
-        "tags": case.get("tags", []),
-        "input": payload,
-        "expected": expected,
-    }
+    if cached_result is None:
+        result: dict[str, Any] = {
+            "case_id": case["case_id"],
+            "agent": agent,
+            "repeat_index": repeat_index,
+            "tags": case.get("tags", []),
+            "input": payload,
+            "expected": expected,
+        }
+    else:
+        result = copy.deepcopy(cached_result)
+        result.pop("error", None)
+        result.pop("faithfulness_score", None)
+    if agent == "faithfulness":
+        result["case_metadata"] = {
+            key: case[key]
+            for key in ("split", "source_case_id", "category")
+            if key in case
+        }
 
     if agent == "retrieval_rewrite":
         # This identifies cases with conversation history. Some of them are
@@ -738,6 +1090,185 @@ def evaluate_case(
 
                 result["manual_quality_review_required"] = bool(
                     expected.get("manual_review_required", True)
+                )
+
+            elif agent == "faithfulness":
+                evidence = payload["provided_evidence"]
+                chunks = build_faithfulness_chunks(evidence, case["case_id"])
+                if cached_result is None:
+                    answer, critic_attempts, critic_handoff = (
+                        generate_critic_reviewed_answer(question, chunks)
+                    )
+                    result["critic_attempts"] = critic_attempts
+                else:
+                    cached_actual = cached_result.get("actual")
+                    if (
+                        not isinstance(cached_actual, dict)
+                        or not isinstance(cached_actual.get("content"), str)
+                        or cached_actual.get("critic_handoff") is True
+                        or cached_actual.get("abstained") is True
+                    ):
+                        raise ValueError(
+                            "Only completed, non-handoff answers can be rescored."
+                        )
+                    answer = GroundedAnswer(
+                        content=cached_actual["content"],
+                        citations=list(cached_actual.get("citations") or []),
+                        model_name=str(
+                            cached_actual.get("model_name", DEFAULT_CHAT_MODEL)
+                        ),
+                    )
+                    critic_attempts = list(
+                        cached_result.get("critic_attempts") or []
+                    )
+                    critic_handoff = False
+
+                result["actual"] = {
+                    "content": answer.content,
+                    "citations": answer.citations,
+                    "model_name": answer.model_name,
+                    "abstained": answer.content.strip() == ABSTENTION_MESSAGE,
+                    "critic_handoff": critic_handoff,
+                    "evaluation_stage": "final_after_critic_review",
+                }
+                answer_is_non_answer = (
+                    result["actual"]["abstained"] or critic_handoff
+                )
+
+                expected_behavior = str(expected["expected_behavior"])
+                required_claims = list(expected.get("required_claims") or [])
+                forbidden_claims = list(expected.get("forbidden_claims") or [])
+                evidence_for_judge = [
+                    {
+                        "reference": f"S{index}",
+                        "source": row["source"],
+                        "page": row.get("page"),
+                        "text": row["content"],
+                    }
+                    for index, row in enumerate(evidence[:6], start=1)
+                ]
+
+                if answer_is_non_answer:
+                    behavior_match = expected_behavior == "abstain"
+                    material_claims: list[dict[str, Any]] = []
+                    required_results = [
+                        {
+                            "claim_index": index,
+                            "claim": claim,
+                            "status": "missing",
+                            "evidence_refs": [],
+                            "reason": (
+                                "The answer abstained without stating this claim."
+                            ),
+                        }
+                        for index, claim in enumerate(required_claims)
+                    ]
+                    forbidden_found: list[str] = []
+                    if critic_handoff:
+                        behavior_reason = (
+                            "The Critic rejected both answer drafts and the "
+                            "workflow returned its handoff response."
+                        )
+                        judge_summary = (
+                            "The claim judge was skipped because the final "
+                            "workflow result was a Critic handoff."
+                        )
+                    else:
+                        behavior_reason = (
+                            "The answer used the required abstention response."
+                            if behavior_match
+                            else (
+                                "The answer abstained when the case expected a "
+                                "substantive response."
+                            )
+                        )
+                        judge_summary = (
+                            "The claim judge was skipped for an abstention."
+                        )
+                else:
+                    verdict = judge_faithfulness(
+                        question=question,
+                        answer=answer,
+                        expected_behavior=expected_behavior,
+                        required_claims=required_claims,
+                        forbidden_claims=forbidden_claims,
+                        evidence=evidence_for_judge,
+                    )
+                    material_claims = [
+                        item.model_dump(mode="json")
+                        for item in verdict.material_claims
+                    ]
+                    required_results = [
+                        {
+                            "claim_index": item.claim_index,
+                            "claim": required_claims[item.claim_index],
+                            "status": item.status,
+                            "evidence_refs": item.evidence_refs,
+                            "reason": item.reason,
+                        }
+                        for item in verdict.required_claims
+                    ]
+                    forbidden_found = verdict.forbidden_claims_found
+                    behavior_match = verdict.expected_behavior_match
+                    behavior_reason = verdict.behavior_reason
+                    judge_summary = verdict.summary
+
+                citation_score = score_faithfulness_citations(
+                    answer=answer,
+                    evidence=evidence,
+                    expected_citations=list(expected.get("expected_citations") or []),
+                    citation_required=bool(expected.get("citation_required", True)),
+                    answer_is_abstention=answer_is_non_answer,
+                )
+                unsupported_claims = sum(
+                    item["status"] == "unsupported" for item in material_claims
+                )
+                contradicted_claims = sum(
+                    item["status"] == "contradicted" for item in material_claims
+                )
+                required_supported = sum(
+                    item["status"] == "present_supported"
+                    for item in required_results
+                )
+                required_coverage = ratio(
+                    required_supported,
+                    len(required_results),
+                )
+                hallucination_detected = bool(
+                    unsupported_claims
+                    or contradicted_claims
+                    or forbidden_found
+                )
+                faithful = (
+                    behavior_match
+                    and not hallucination_detected
+                    and required_supported == len(required_results)
+                    and citation_score["pass"]
+                )
+
+                result["faithfulness_score"] = {
+                    "evaluation_stage": "final_after_critic_review",
+                    "expected_behavior": expected_behavior,
+                    "behavior_match": behavior_match,
+                    "behavior_reason": behavior_reason,
+                    "required_claim_count": len(required_results),
+                    "required_claims_supported": required_supported,
+                    "required_claim_coverage": required_coverage,
+                    "required_claim_results": required_results,
+                    "material_claims": material_claims,
+                    "unsupported_claim_count": unsupported_claims,
+                    "contradicted_claim_count": contradicted_claims,
+                    "forbidden_claims_found": forbidden_found,
+                    "hallucination_detected": hallucination_detected,
+                    "citations": citation_score,
+                    "faithful": faithful,
+                    "judge_summary": judge_summary,
+                    "manual_review_required": bool(
+                        case.get("manual_review_required", True)
+                    ),
+                }
+                result["manual_quality_review_required"] = bool(
+                    case.get("manual_review_required", True)
                 )
 
             else:  # critic
@@ -950,6 +1481,94 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
 
     critics = [item for item in results if item["agent"] == "critic"]
     critics_ok = [item for item in critics if "error" not in item]
+    faithfulness = [
+        item for item in results if item["agent"] == "faithfulness"
+    ]
+    faithfulness_scored = [
+        item for item in faithfulness if "faithfulness_score" in item
+    ]
+    faithfulness_scores = [
+        item["faithfulness_score"] for item in faithfulness_scored
+    ]
+    required_claims_total = sum(
+        item["required_claim_count"] for item in faithfulness_scores
+    )
+    required_claims_supported = sum(
+        item["required_claims_supported"] for item in faithfulness_scores
+    )
+    material_claims = [
+        claim
+        for item in faithfulness_scores
+        for claim in item["material_claims"]
+    ]
+    required_claim_results = [
+        claim
+        for item in faithfulness_scores
+        for claim in item["required_claim_results"]
+    ]
+    faithfulness_by_category: dict[str, list[dict[str, Any]]] = {}
+    for result in faithfulness:
+        category = str(
+            result.get("case_metadata", {}).get("category", "uncategorized")
+        )
+        faithfulness_by_category.setdefault(category, []).append(result)
+
+    category_summaries: dict[str, dict[str, Any]] = {}
+    for category, category_results in sorted(faithfulness_by_category.items()):
+        category_scores = [
+            result["faithfulness_score"]
+            for result in category_results
+            if "faithfulness_score" in result
+        ]
+        category_required = [
+            claim
+            for score in category_scores
+            for claim in score["required_claim_results"]
+        ]
+        category_material = [
+            claim
+            for score in category_scores
+            for claim in score["material_claims"]
+        ]
+        category_summaries[category] = {
+            "attempted": len(category_results),
+            "scored": len(category_scores),
+            "required_claims_total": len(category_required),
+            "required_claims_supported": sum(
+                claim["status"] == "present_supported"
+                for claim in category_required
+            ),
+            "unsupported_claims": sum(
+                claim["status"] == "unsupported"
+                for claim in category_material
+            ),
+            "contradicted_claims": sum(
+                claim["status"] == "contradicted"
+                for claim in category_material
+            ),
+            "hallucination_cases": sum(
+                score["hallucination_detected"] is True
+                for score in category_scores
+            ),
+            "faithful_cases": sum(
+                score["faithful"] is True for score in category_scores
+            ),
+        }
+    faithfulness_citation_checks = [
+        item["citations"]
+        for item in faithfulness_scores
+        if item["citations"]["applicable"]
+        or item["citations"]["expected_citation_count"] > 0
+    ]
+    citation_coverages = [
+        item["expected_citation_coverage"]
+        for item in faithfulness_citation_checks
+        if isinstance(item.get("expected_citation_coverage"), (int, float))
+    ]
+    critic_handoffs = sum(
+        item.get("actual", {}).get("critic_handoff") is True
+        for item in faithfulness_scored
+    )
 
     return {
         "router": {
@@ -1069,6 +1688,67 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             ),
             "latency": latency_summary(critics),
         },
+        "faithfulness": {
+            "evaluation_stage": "final_after_critic_review",
+            "evaluation_scope": (
+                "Answer generation, Critic review, and one retry using the "
+                "case-provided evidence; retrieval and routing are not evaluated."
+            ),
+            "attempted": len(faithfulness),
+            "scored": len(faithfulness_scored),
+            "call_errors": len(faithfulness) - len(faithfulness_scored),
+            "critic_handoffs": critic_handoffs,
+            "behavior_checks": sum(
+                item.get("behavior_match") is not None
+                for item in faithfulness_scores
+            ),
+            "behavior_matches": sum(
+                item.get("behavior_match") is True
+                for item in faithfulness_scores
+            ),
+            "required_claims_total": required_claims_total,
+            "required_claims_supported": required_claims_supported,
+            "required_claims_missing": sum(
+                item["status"] == "missing" for item in required_claim_results
+            ),
+            "required_claim_coverage": ratio(
+                required_claims_supported,
+                required_claims_total,
+            ),
+            "material_claims_total": len(material_claims),
+            "material_claims_supported": sum(
+                item["status"] == "supported" for item in material_claims
+            ),
+            "unsupported_claims": sum(
+                item["unsupported_claim_count"] for item in faithfulness_scores
+            ),
+            "contradicted_claims": sum(
+                item["contradicted_claim_count"] for item in faithfulness_scores
+            ),
+            "hallucination_cases": sum(
+                item["hallucination_detected"] is True
+                for item in faithfulness_scores
+            ),
+            "forbidden_claims_found": sum(
+                len(item["forbidden_claims_found"])
+                for item in faithfulness_scores
+            ),
+            "faithful_cases": sum(
+                item["faithful"] is True for item in faithfulness_scores
+            ),
+            "citation_checks": len(faithfulness_citation_checks),
+            "citation_passes": sum(
+                item["pass"] is True for item in faithfulness_citation_checks
+            ),
+            "mean_expected_citation_coverage": (
+                round(mean(citation_coverages), 4)
+                if citation_coverages
+                else None
+            ),
+            "manual_review_required": bool(faithfulness),
+            "by_category": category_summaries,
+            "latency": latency_summary(faithfulness),
+        },
         "token_usage": summarize_token_usage(results),
         "total_errors": sum("error" in item for item in results),
         "overall_latency": latency_summary(results),
@@ -1086,6 +1766,15 @@ def parse_args() -> argparse.Namespace:
             "../evaluation/agent_harness/router_retrieval_cases_v1.jsonl"
         ),
         help="JSONL case file, relative to the current directory by default.",
+    )
+    parser.add_argument(
+        "--rescore-report",
+        type=Path,
+        default=None,
+        help=(
+            "Retry failed faithfulness judging from a saved report, reusing "
+            "the recorded final answers and evidence."
+        ),
     )
     parser.add_argument(
         "--output-dir",
@@ -1112,6 +1801,7 @@ def parse_args() -> argparse.Namespace:
             "ticket_tool_selection",
             "grounded_answer",
             "critic",
+            "faithfulness",
         ),
         default="all",
         help="Which agent's cases to run.",
@@ -1176,11 +1866,19 @@ def print_summary(
     results: list[dict[str, Any]],
     summary: dict[str, Any],
     report_path: Path,
+    *,
+    rescore_case_count: int | None = None,
 ) -> None:
     """Print metrics for agents included in this run."""
     active_agents = {item["agent"] for item in results}
 
-    print(f"Cases run: {len(results)}")
+    if rescore_case_count is None:
+        print(f"Cases run: {len(results)}")
+    else:
+        print(
+            f"Cases rescored: {rescore_case_count}; "
+            f"consolidated suite cases: {len(results)}"
+        )
 
     if "router" in active_agents:
         item = summary["router"]
@@ -1258,6 +1956,32 @@ def print_summary(
             f"latency {latency_text(item['latency'])}"
         )
 
+    if "faithfulness" in active_agents:
+        item = summary["faithfulness"]
+        behavior_text = (
+            f"{item['behavior_matches']}/{item['behavior_checks']}"
+            if item["behavior_checks"]
+            else "n/a"
+        )
+        claim_coverage = (
+            f"{item['required_claims_supported']}/"
+            f"{item['required_claims_total']}"
+            if item["required_claims_total"]
+            else "n/a"
+        )
+        print(
+            "Faithfulness (final response after Critic review/retry): "
+            f"expected behavior={behavior_text}; "
+            f"required claims supported={claim_coverage}; "
+            f"unsupported claims={item['unsupported_claims']}; "
+            f"contradicted claims={item['contradicted_claims']}; "
+            f"cases flagged for hallucination={item['hallucination_cases']}; "
+            f"critic handoffs={item['critic_handoffs']}; "
+            f"citations pass={item['citation_passes']}/"
+            f"{item['citation_checks']}; "
+            f"errors={item['call_errors']}; manual review required"
+        )
+
     print_token_usage(results, summary)
 
     errors = [item for item in results if "error" in item]
@@ -1312,6 +2036,159 @@ def print_summary(
     print(f"Report: {report_path}")
 
 
+def _merge_case_token_usage(
+    original: dict[str, Any],
+    retry: dict[str, Any],
+) -> dict[str, Any]:
+    """Keep original model calls and append the judge-only retry calls."""
+    calls = list(original.get("calls") or []) + list(retry.get("calls") or [])
+    aggregate = aggregate_usage_calls(calls)
+    aggregate["calls"] = calls
+    return aggregate
+
+
+def rescore_report(
+    report_path: Path,
+    case_ids: list[str],
+    pricing: dict[str, dict[str, float]],
+    output_dir: Path,
+) -> Path:
+    """Retry failed faithfulness judges from saved answers and evidence."""
+    if not report_path.is_file():
+        raise FileNotFoundError(f"Report not found: {report_path}")
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid report JSON: {exc}") from exc
+    if not isinstance(report, dict) or not isinstance(report.get("results"), list):
+        raise ValueError("Report must contain a results list.")
+
+    results = report["results"]
+    eligible = [
+        (index, result)
+        for index, result in enumerate(results)
+        if isinstance(result, dict)
+        and result.get("agent") == "faithfulness"
+        and "error" in result
+        and isinstance(result.get("input"), dict)
+        and isinstance(result["input"].get("provided_evidence"), list)
+        and isinstance(result.get("expected"), dict)
+        and isinstance(result.get("actual"), dict)
+        and isinstance(result["actual"].get("content"), str)
+        and result["actual"].get("critic_handoff") is not True
+        and result["actual"].get("abstained") is not True
+    ]
+    if case_ids:
+        ids_in_report = {
+            str(result.get("case_id"))
+            for result in results
+            if isinstance(result, dict)
+        }
+        missing_ids = set(case_ids) - ids_in_report
+        if missing_ids:
+            raise ValueError(
+                "Case ID(s) not found in report: "
+                + ", ".join(sorted(missing_ids))
+            )
+        eligible_ids = {str(result.get("case_id")) for _, result in eligible}
+        ineligible_ids = set(case_ids) - eligible_ids
+        if ineligible_ids:
+            raise ValueError(
+                "Case ID(s) do not have a failed, reusable faithfulness answer: "
+                + ", ".join(sorted(ineligible_ids))
+            )
+        selected = [
+            (index, result)
+            for index, result in eligible
+            if str(result.get("case_id")) in set(case_ids)
+        ]
+    else:
+        selected = eligible
+
+    if not selected:
+        raise ValueError("No failed faithfulness judge cases can be rescored.")
+
+    source_run_id = report.get("run_id")
+    rescore_started_at = datetime.now(timezone.utc)
+    rescore_run_id = str(uuid.uuid4())
+    rescored_ids: list[str] = []
+
+    for index, saved_result in selected:
+        original_error = copy.deepcopy(saved_result.get("error"))
+        original_usage = copy.deepcopy(saved_result.get("token_usage") or {})
+        case: dict[str, Any] = {
+            "case_id": saved_result["case_id"],
+            "agent": "faithfulness",
+            "repeat_index": saved_result.get("repeat_index", 1),
+            "tags": saved_result.get("tags", []),
+            "input": saved_result["input"],
+            "expected": saved_result["expected"],
+        }
+        metadata = saved_result.get("case_metadata")
+        if isinstance(metadata, dict):
+            case.update(metadata)
+
+        rescored = evaluate_case(
+            case,
+            int(saved_result.get("repeat_index", 1)),
+            pricing,
+            cached_result=saved_result,
+        )
+        retry_usage = rescored.get("token_usage") or {}
+        retry_latency_ms = rescored.get("latency_ms")
+        history = list(saved_result.get("rescore_history") or [])
+        history.append(
+            {
+                "run_id": rescore_run_id,
+                "attempted_at": rescore_started_at.isoformat(),
+                "previous_error": original_error,
+                "retry_error": rescored.get("error"),
+                "retry_latency_ms": retry_latency_ms,
+            }
+        )
+        rescored["rescore_history"] = history
+        rescored["rescore_latency_ms"] = retry_latency_ms
+        rescored["latency_ms"] = saved_result.get("latency_ms")
+        rescored["token_usage"] = _merge_case_token_usage(
+            original_usage,
+            retry_usage,
+        )
+        rescored["rescore_token_usage"] = retry_usage
+        if "error" not in rescored:
+            rescored.pop("error", None)
+        results[index] = rescored
+        rescored_ids.append(str(saved_result["case_id"]))
+
+    report["run_id"] = rescore_run_id
+    report["started_at"] = rescore_started_at.isoformat()
+    report["git_commit"] = git_commit()
+    report["rescore"] = {
+        "source_report": str(report_path),
+        "source_run_id": source_run_id,
+        "case_ids": rescored_ids,
+        "judge_only": True,
+        "pricing_rates_per_million_tokens": pricing,
+    }
+    report["summary"] = summarize(results)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / (
+        f"{rescore_started_at.strftime('%Y%m%d-%H%M%S')}-"
+        f"{rescore_run_id[:8]}-agent-harness-v9-rescore.json"
+    )
+    output_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print_summary(
+        results,
+        report["summary"],
+        output_path,
+        rescore_case_count=len(rescored_ids),
+    )
+    return output_path
+
+
 def main() -> None:
     args = parse_args()
     if args.repeat < 1:
@@ -1321,6 +2198,22 @@ def main() -> None:
         pricing = load_pricing(args.pricing)
     except (FileNotFoundError, ValueError) as exc:
         raise SystemExit(str(exc)) from exc
+
+    if args.rescore_report is not None:
+        if args.agent not in {"all", "faithfulness"}:
+            raise SystemExit("--rescore-report can only rescore faithfulness cases.")
+        if args.repeat != 1:
+            raise SystemExit("--repeat must be 1 when using --rescore-report.")
+        try:
+            rescore_report(
+                args.rescore_report,
+                args.case_id,
+                pricing,
+                args.output_dir,
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
+        return
 
     cases = load_cases(args.cases)
 
@@ -1357,7 +2250,7 @@ def main() -> None:
     ]
 
     report = {
-        "schema_version": 7,
+        "schema_version": 9,
         "run_id": run_id,
         "started_at": started_at.isoformat(),
         "git_commit": git_commit(),
@@ -1371,6 +2264,7 @@ def main() -> None:
             "ticket_tool_selection": TOOL_MODEL,
             "grounded_answer": DEFAULT_CHAT_MODEL,
             "critic": DEFAULT_CHAT_MODEL,
+            "faithfulness_judge": ROUTER_MODEL,
         },
         "pricing": {
             "file": str(args.pricing) if args.pricing else None,
@@ -1385,7 +2279,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report_path = args.output_dir / (
         f"{started_at.strftime('%Y%m%d-%H%M%S')}-"
-        f"{run_id[:8]}-agent-harness-v7.json"
+        f"{run_id[:8]}-agent-harness-v9.json"
     )
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
