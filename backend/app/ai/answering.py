@@ -37,6 +37,11 @@ _LEAVE_DURATION = (
     rf"\b{_DURATION_AMOUNT}\s*(?:work[\s-]*)?"
     r"(?:weeks?|days?|months?|years?)\b"
 )
+_PARENTAL_LEAVE_EVIDENCE = re.compile(
+    r"\b(?:parental|maternity|paternity|birth|newborn|adoption|"
+    r"foster care|placement of a child|care for a child|care of a child)\b",
+    re.IGNORECASE,
+)
 _PAID_LEAVE_TERM = (
     r"(?:(?:parental|family|maternity|paternity)\s+)?leave"
 )
@@ -139,13 +144,25 @@ def _sources_explicitly_support_paid_leave(
 def _paid_leave_limitation_answer(
     chunks: list[RetrievedChunk],
     model_name: str,
+    question: str,
 ) -> GroundedAnswer | None:
-    """Quote a relevant leave limit without implying that it is paid."""
+    """Quote relevant parental-leave evidence without implying it is paid."""
+    if not re.search(
+        r"\b(?:parental|maternity|paternity)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return None
+
     for index, chunk in enumerate(chunks[:6], start=1):
         normalized_text = " ".join(chunk.content.split())
         sentences = re.split(r"(?<=[.!?])\s+", normalized_text)
 
         for sentence in sentences:
+            if not sentence.endswith((".", "!", "?")):
+                continue
+            if not _PARENTAL_LEAVE_EVIDENCE.search(sentence):
+                continue
             if not re.search(r"\bleave\b", sentence, re.IGNORECASE):
                 continue
             if re.search(_LEAVE_DURATION, sentence, re.IGNORECASE) is None:
@@ -231,6 +248,7 @@ def generate_grounded_answer(
         limited_answer = _paid_leave_limitation_answer(
             selected_chunks,
             model_name,
+            question,
         )
         if limited_answer is not None:
             logger.info(
