@@ -27,6 +27,25 @@ export function clearAccessToken(): void {
   sessionStorage.removeItem(TOKEN_KEY)
 }
 
+export async function logout(): Promise<boolean> {
+  const token = getAccessToken()
+
+  try {
+    if (!token) return true
+
+    const response = await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+
+    return response.ok || response.status === 401
+  } catch {
+    return false
+  } finally {
+    clearAccessToken()
+  }
+}
+
 async function errorMessage(response: Response): Promise<string> {
   const body = await response.json().catch(() => null) as
     | { detail?: string }

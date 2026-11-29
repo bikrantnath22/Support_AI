@@ -14,7 +14,7 @@ import {
   type ChatMessage,
   type SupportTicket,
 } from '../../app/services/supportApi'
-import { clearAccessToken } from '../../api'
+import { logout } from '../../api'
 import { loggedOut } from '../auth/authSlice'
 import './CustomerPortal.css'
 
@@ -464,8 +464,11 @@ export default function CustomerPortal() {
     (ticket) => ticket.status !== 'resolved' && ticket.status !== 'closed',
   ).length
 
-  function logOut() {
-    clearAccessToken()
+  async function logOut() {
+    const revoked = await logout()
+    if (!revoked) {
+      console.warn('Server did not confirm that the session was revoked.')
+    }
     dispatch(loggedOut())
     dispatch(supportApi.util.resetApiState())
     navigate('/login')

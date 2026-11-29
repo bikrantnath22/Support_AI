@@ -1,7 +1,11 @@
 from sqlalchemy import text
 
+from app.core.security import decode_access_token, token_revocation_key
+from app.main import app as fastapi_app
+
 REGISTER = "/api/auth/register"
 LOGIN = "/api/auth/login"
+LOGOUT = "/api/auth/logout"
 ME = "/api/auth/me"
 PW = "Password123"
 
@@ -40,7 +44,9 @@ async def test_login_returns_token(client):
     r = await client.post(LOGIN, data={"username": "l@test.com", "password": PW})
     assert r.status_code == 200
     assert r.json()["token_type"] == "bearer"
-    assert r.json()["access_token"]
+    token = r.json()["access_token"]
+    assert token
+    assert decode_access_token(token)["jti"]
 
 
 async def test_login_wrong_password_is_rejected(client):
@@ -72,6 +78,53 @@ async def test_me_returns_current_user(client):
     r = await client.get(ME, headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 200
     assert r.json()["email"] == "me@test.com"
+
+
+async def test_logout_revokes_only_the_current_token(client, make_user):
+    user = await make_user("logout@test.com")
+    first_token = user["headers"]["Authorization"].removeprefix("Bearer ")
+    second_token = (await client.post(
+        LOGIN,
+        data={"username": "logout@test.com", "password": PW},
+    )).json()["access_token"]
+
+    response = await client.post(LOGOUT, headers=user["headers"])
+
+    assert response.status_code == 204
+    assert (await client.get(ME, headers=user["headers"])).status_code == 401
+    assert (
+        await client.get(
+            ME,
+            headers={"Authorization": f"Bearer {second_token}"},
+        )
+    ).status_code == 200
+
+    token_id = decode_access_token(first_token)["jti"]
+    redis = fastapi_app.state.rate_limit_redis
+    assert redis.values[token_revocation_key(token_id)] == "1"
+    assert redis.expirations[token_revocation_key(token_id)] > 0
+
+
+async def test_current_user_fails_closed_when_revocation_redis_is_down(
+    client,
+    make_user,
+):
+    user = await make_user("redis-down@test.com")
+    fastapi_app.state.rate_limit_redis.fail_reads = True
+
+    response = await client.get(ME, headers=user["headers"])
+
+    assert response.status_code == 503
+
+
+async def test_logout_returns_503_when_revocation_write_fails(client, make_user):
+    user = await make_user("logout-redis-down@test.com")
+    fastapi_app.state.rate_limit_redis.fail_writes = True
+
+    response = await client.post(LOGOUT, headers=user["headers"])
+
+    assert response.status_code == 503
+    assert (await client.get(ME, headers=user["headers"])).status_code == 200
 
 
 async def test_deactivated_user_token_is_rejected(client, engine):

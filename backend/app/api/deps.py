@@ -3,11 +3,12 @@ from app.core.roles import STAFF_ROLES, Role
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
+from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, token_revocation_key
 from app.db.session import get_db
 from app.models.user import User
 
@@ -15,6 +16,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 async def get_current_user(
+    request: Request,
     token: str = Depends(oauth2_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> User:
@@ -27,6 +29,28 @@ async def get_current_user(
         payload = decode_access_token(token)
         user_id = UUID(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
+        raise credentials_error
+
+    token_id = payload.get("jti")
+    expires_at = payload.get("exp")
+    if (
+        not isinstance(token_id, str)
+        or not token_id
+        or not isinstance(expires_at, (int, float))
+        or isinstance(expires_at, bool)
+    ):
+        raise credentials_error
+
+    try:
+        is_revoked = await request.app.state.rate_limit_redis.get(
+            token_revocation_key(token_id)
+        )
+    except RedisError as exc:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Authentication is temporarily unavailable.",
+        ) from exc
+    if is_revoked is not None:
         raise credentials_error
 
     user = await db.get(User, user_id)

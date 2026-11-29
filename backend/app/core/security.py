@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher
@@ -26,10 +27,16 @@ def create_access_token(user_id: str, role: str) -> str:
     payload = {
         "sub": user_id,
         "role": role,
+        "jti": str(uuid4()),
         "iat": now,
         "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_MINUTES),
     }
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=ALGORITHM)
+
+
+def token_revocation_key(token_id: str) -> str:
+    """Build the Redis key used to revoke one access token."""
+    return f"supportai:token-revoked:v1:{token_id}"
 
 
 def decode_access_token(token: str) -> dict:

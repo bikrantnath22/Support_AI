@@ -1,5 +1,6 @@
 import pytest
 from argon2 import PasswordHasher
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 from app.core import security
 
@@ -23,11 +24,27 @@ TEST_DB = "supportai_test"
 class _FakeRateLimitRedis:
     def __init__(self):
         self.counts = {}
+        self.values = {}
+        self.expirations = {}
+        self.fail_reads = False
+        self.fail_writes = False
 
     async def eval(self, script, numkeys, key, window_seconds):
         count = self.counts.get(key, 0) + 1
         self.counts[key] = count
         return [count, window_seconds]
+
+    async def get(self, key):
+        if self.fail_reads:
+            raise RedisConnectionError("Redis read unavailable")
+        return self.values.get(key)
+
+    async def set(self, key, value, *, ex):
+        if self.fail_writes:
+            raise RedisConnectionError("Redis write unavailable")
+        self.values[key] = value
+        self.expirations[key] = ex
+        return True
 
 
 def test_database_url() -> URL:

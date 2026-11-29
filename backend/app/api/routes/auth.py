@@ -1,12 +1,21 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import time
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, oauth2_scheme
 from app.core.roles import Role
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    token_revocation_key,
+    verify_password,
+)
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import RegisterRequest, TokenResponse, UserOut
@@ -55,6 +64,32 @@ async def login(
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Account disabled")
 
     return TokenResponse(access_token=create_access_token(str(user.id), user.role))
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    request: Request,
+    token: str = Depends(oauth2_scheme),
+    _user: User = Depends(get_current_user),
+) -> Response:
+    payload = decode_access_token(token)
+    token_id = payload["jti"]
+    remaining_seconds = int(payload["exp"] - time.time())
+
+    if remaining_seconds > 0:
+        try:
+            await request.app.state.rate_limit_redis.set(
+                token_revocation_key(token_id),
+                "1",
+                ex=remaining_seconds,
+            )
+        except RedisError as exc:
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "Authentication is temporarily unavailable.",
+            ) from exc
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/me", response_model=UserOut)

@@ -11,7 +11,7 @@ import {
   type SupportTicket,
   type TicketStatus,
 } from '../../app/services/supportApi'
-import { clearAccessToken } from '../../api'
+import { logout } from '../../api'
 import { loggedOut } from '../auth/authSlice'
 import './StaffPortal.css'
 
@@ -276,8 +276,11 @@ export default function StaffPortal() {
     ? selectedTicketId
     : visibleTickets[0]?.id ?? null
 
-  function logOut() {
-    clearAccessToken()
+  async function logOut() {
+    const revoked = await logout()
+    if (!revoked) {
+      console.warn('Server did not confirm that the session was revoked.')
+    }
     dispatch(loggedOut())
     dispatch(supportApi.util.resetApiState())
     navigate('/login')

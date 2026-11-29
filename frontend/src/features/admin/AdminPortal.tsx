@@ -6,6 +6,7 @@ import {
   supportApi,
   useAssignAdminTicketMutation,
   useGetAdminDocumentsQuery,
+  useGetAdminGrafanaAlertsQuery,
   useGetAdminModelUsageQuery,
   useGetAdminQueueQuery,
   useGetAdminStaffResolutionsQuery,
@@ -16,13 +17,14 @@ import {
   useUploadAdminDocumentMutation,
   type AdminQueueItem,
   type AdminUser,
+  type GrafanaAlert,
   type KnowledgeDocument,
   type ModelUsageSummary,
   type StaffResolutionSummary,
   type TurnUsageGroup,
   type TurnUsageReport,
 } from '../../app/services/supportApi'
-import { clearAccessToken } from '../../api'
+import { logout } from '../../api'
 import { loggedOut } from '../auth/authSlice'
 import './AdminPortal.css'
 
@@ -50,6 +52,24 @@ function formatSize(size: number): string {
   if (size < 1024) return `${size} B`
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
   return `${(size / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function alertStateLabel(alert: GrafanaAlert): string {
+  const names: Record<GrafanaAlert['state'], string> = {
+    normal: 'Normal',
+    pending: 'Pending',
+    firing: 'Firing',
+    recovering: 'Recovering',
+    error: 'Error',
+    no_data: 'No data',
+    unknown: 'Unknown',
+  }
+  const count = alert.state === 'firing'
+    ? alert.firing_count
+    : alert.state === 'pending'
+      ? alert.pending_count
+      : 0
+  return count > 0 ? `${names[alert.state]} · ${count}` : names[alert.state]
 }
 
 function formatNumber(value: number): string {
@@ -843,6 +863,11 @@ export default function AdminPortal() {
   const turnUsageQuery = useGetAdminTurnUsageQuery(reportRange, {
     skip: section !== 'reports' || rangeInvalid,
   })
+  const grafanaAlertsQuery = useGetAdminGrafanaAlertsQuery(undefined, {
+    skip: section !== 'overview',
+    pollingInterval: 60_000,
+    refetchOnFocus: true,
+  })
 
   const queue = queueQuery.data ?? []
   const users = usersQuery.data ?? []
@@ -852,8 +877,11 @@ export default function AdminPortal() {
   ).length
   const readyDocuments = documents.filter((item) => item.status === 'ready').length
 
-  function logOut() {
-    clearAccessToken()
+  async function logOut() {
+    const revoked = await logout()
+    if (!revoked) {
+      console.warn('Server did not confirm that the session was revoked.')
+    }
     dispatch(loggedOut())
     dispatch(supportApi.util.resetApiState())
     navigate('/login')
@@ -1004,6 +1032,80 @@ export default function AdminPortal() {
                   <button onClick={() => goTo('users')}><span>♙</span> Review user access <b>→</b></button>
                   <button onClick={() => goTo('escalations')}><span>▤</span> Assign an escalated ticket <b>→</b></button>
                 </div>
+              </section>
+
+              <section className="admin-overview-card admin-alerts-card" aria-labelledby="admin-alerts-title">
+                <div className="admin-overview-card-heading">
+                  <div>
+                    <p className="admin-eyebrow">System health</p>
+                    <h3 id="admin-alerts-title">Grafana alerts</h3>
+                  </div>
+                  <div className="admin-alert-actions">
+                    <button
+                      className="admin-inline-link"
+                      onClick={() => grafanaAlertsQuery.refetch()}
+                      type="button"
+                    >
+                      Refresh
+                    </button>
+                    {grafanaAlertsQuery.data?.grafana_url && (
+                      <a
+                        className="admin-inline-link"
+                        href={`${grafanaAlertsQuery.data.grafana_url}/alerting/list`}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        Open Grafana ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {grafanaAlertsQuery.isLoading && (
+                  <p className="admin-overview-empty">Checking current alert status…</p>
+                )}
+                {grafanaAlertsQuery.isError && (
+                  <p className="admin-alert-message admin-alert-message-error" role="alert">
+                    Grafana alert status is unavailable. Check that Grafana is running and the backend token is valid.
+                  </p>
+                )}
+                {grafanaAlertsQuery.data && !grafanaAlertsQuery.data.configured && (
+                  <p className="admin-alert-message">
+                    Add a read-only <code>GRAFANA_API_TOKEN</code> to the backend environment to show alert status here.
+                  </p>
+                )}
+                {grafanaAlertsQuery.data?.configured && grafanaAlertsQuery.data.available && (
+                  <>
+                    <p className="admin-alert-last-checked">
+                      Last checked {formatDate(grafanaAlertsQuery.data.checked_at)}
+                    </p>
+                    {grafanaAlertsQuery.data.alerts.length === 0 ? (
+                      <p className="admin-overview-empty">Grafana has no alert rules yet.</p>
+                    ) : (
+                      <div className="admin-alert-list">
+                        {grafanaAlertsQuery.data.alerts.map((alert) => (
+                          <div className="admin-alert-row" key={alert.uid || alert.title}>
+                            <div className="admin-alert-copy">
+                              <strong>{alert.title}</strong>
+                              <small>
+                                {alert.health ? `Health: ${alert.health}` : 'Health not reported'}
+                                {alert.last_evaluation_time
+                                  ? ` · Evaluated ${formatDate(alert.last_evaluation_time)}`
+                                  : ''}
+                              </small>
+                              {alert.last_error && (
+                                <small className="admin-alert-error-detail">{alert.last_error}</small>
+                              )}
+                            </div>
+                            <span className={`admin-alert-state alert-state-${alert.state}`}>
+                              {alertStateLabel(alert)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
               </section>
             </>
           )}
