@@ -10,7 +10,10 @@ from typing import Literal
 from groq import Groq
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.ai.usage_tracking import tracked_chat_completion
+from app.ai.usage_tracking import (
+    is_transient_provider_error,
+    tracked_chat_completion,
+)
 from app.core.config import settings
 
 
@@ -337,10 +340,15 @@ def classify_message(
             handoff_reason=handoff_reason,
         )
 
-    except Exception:
+    except Exception as exc:
         # The evaluation runner can surface provider failures as errors.
         # Normal chat keeps the safe human-route fallback.
-        if raise_on_error:
+        if raise_on_error or is_transient_provider_error(exc):
+            if is_transient_provider_error(exc):
+                logger.warning(
+                    "ROUTER_PROVIDER_UNAVAILABLE error=%s",
+                    type(exc).__name__,
+                )
             raise
 
         logger.exception("Message routing failed; sending to human route.")

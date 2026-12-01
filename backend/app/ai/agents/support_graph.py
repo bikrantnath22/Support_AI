@@ -27,6 +27,7 @@ from app.ai.retrieval.answer_cache import (
     get_cached_answer,
     store_approved_answer,
 )
+from app.ai.usage_tracking import is_transient_provider_error
 from app.ai.retrieval.hybrid import (
     RetrievedChunk,
     _knowledge_base_version,
@@ -329,7 +330,13 @@ async def critique_answer(state: SupportState) -> dict:
             answer,
             state.get("chunks", []),
         )
-    except Exception:
+    except Exception as exc:
+        if is_transient_provider_error(exc):
+            logger.warning(
+                "CRITIC_PROVIDER_UNAVAILABLE error=%s",
+                type(exc).__name__,
+            )
+            raise
         logger.exception("Critic failed; treating the answer as unsupported.")
         verdict = CriticVerdict(
             supported=False,

@@ -1,11 +1,20 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+import logging
+from math import ceil, isfinite
 from time import perf_counter
 from typing import Any, Iterator
 from uuid import UUID
 
+from groq import APIConnectionError, APIStatusError
+
 from app.ai.pii_redaction import redact_chat_request
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -20,6 +29,63 @@ _current_capture: ContextVar[UsageCapture | None] = ContextVar(
     "supportai_model_usage_capture",
     default=None,
 )
+
+_TRANSIENT_PROVIDER_STATUS_CODES = frozenset({408, 409, 429})
+_MAX_RETRY_AFTER_SECONDS = 24 * 60 * 60
+
+
+def is_transient_provider_error(error: BaseException) -> bool:
+    """Identify provider failures that may clear after a short wait."""
+    if isinstance(error, APIConnectionError):
+        return True
+    if isinstance(error, APIStatusError):
+        return (
+            error.status_code in _TRANSIENT_PROVIDER_STATUS_CODES
+            or error.status_code >= 500
+        )
+    return False
+
+
+def provider_retry_after_seconds(error: BaseException) -> int | None:
+    """Return a bounded Retry-After delay supplied by the provider, if any."""
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", None)
+    if headers is None:
+        return None
+
+    retry_after_ms = headers.get("retry-after-ms")
+    if retry_after_ms is not None:
+        try:
+            delay = float(retry_after_ms) / 1000
+        except (TypeError, ValueError):
+            delay = None
+        if delay is not None:
+            return _retry_delay_header_value(delay)
+
+    retry_after = headers.get("retry-after")
+    if retry_after is None:
+        return None
+    try:
+        delay = float(retry_after)
+    except (TypeError, ValueError):
+        try:
+            retry_at = parsedate_to_datetime(retry_after)
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            delay = (retry_at - datetime.now(timezone.utc)).total_seconds()
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return _retry_delay_header_value(delay)
+
+
+def _retry_delay_header_value(delay: float) -> int | None:
+    if (
+        not isfinite(delay)
+        or delay < 0
+        or delay > _MAX_RETRY_AFTER_SECONDS
+    ):
+        return None
+    return max(1, ceil(delay))
 
 
 @contextmanager

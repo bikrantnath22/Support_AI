@@ -11,7 +11,11 @@ from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.agents.support_graph import run_support_graph
-from app.ai.usage_tracking import capture_model_usage
+from app.ai.usage_tracking import (
+    capture_model_usage,
+    is_transient_provider_error,
+    provider_retry_after_seconds,
+)
 from app.api.deps import require_roles
 from app.core.roles import Role
 from app.db.session import get_db
@@ -59,6 +63,19 @@ _LANGUAGE_PREFERENCE_STATEMENT = re.compile(
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
+
+
+def _provider_unavailable_exception(error: Exception) -> HTTPException:
+    headers = None
+    if is_transient_provider_error(error):
+        retry_after = provider_retry_after_seconds(error)
+        if retry_after is not None:
+            headers = {"Retry-After": str(retry_after)}
+    return HTTPException(
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "The support assistant is temporarily unavailable. Please try again.",
+        headers=headers,
+    )
 
 
 async def _retrieve_and_answer(
@@ -499,10 +516,7 @@ async def send_chat_message(
                     "Could not save usage for failed chat turn %s",
                     turn_id,
                 )
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE,
-                "The support assistant is temporarily unavailable. Please try again.",
-            ) from exc
+            raise _provider_unavailable_exception(exc) from exc
     latency_ms = round((perf_counter() - started) * 1000)
 
     # Recheck ownership and status after the model call, then lock the session
