@@ -22,7 +22,16 @@ from app.ai.agents.retrieval_agent import rewrite_retrieval_question
 from app.ai.agents.router import HandoffReason, Route, classify_message
 from app.ai.agents.tool_agent import run_ticket_tool_agent
 from app.ai.ingestion.vector_store import get_client
-from app.ai.retrieval.hybrid import RetrievedChunk, retrieve_hybrid
+from app.ai.langfuse_tracing import get_langfuse_callback_handler
+from app.ai.retrieval.answer_cache import (
+    get_cached_answer,
+    store_approved_answer,
+)
+from app.ai.retrieval.hybrid import (
+    RetrievedChunk,
+    _knowledge_base_version,
+    retrieve_hybrid,
+)
 from app.ai.retrieval.index_cache import bm25_index_cache
 from app.ai.retrieval.reranker import (
     DEFAULT_RERANKER_BATCH_SIZE,
@@ -30,6 +39,7 @@ from app.ai.retrieval.reranker import (
     DEFAULT_RERANKER_OUTPUT_LIMIT,
     rerank_chunks,
 )
+from app.ai.usage_tracking import model_usage_capture_active
 from app.core.config import settings
 from app.db.sync_session import SyncSessionLocal
 from app.memory.language_preferences import (
@@ -70,13 +80,27 @@ class SupportState(TypedDict, total=False):
     route_handoff_summary: str
     retrieval_question: str
     chunks: list[RetrievedChunk]
+    knowledge_base_version: str
     answer: GroundedAnswer
+    answer_cache_hit: bool
     answer_attempt: int
     critic_feedback: str
     critic_verdict: CriticVerdict
     handoff_summary: str
     needs_handoff: bool
     escalation_reason: str
+
+
+class RetrievedEvidence(list[RetrievedChunk]):
+    """List-compatible retrieval result carrying its corpus fingerprint."""
+
+    def __init__(
+        self,
+        chunks: list[RetrievedChunk],
+        knowledge_base_version: str | None,
+    ) -> None:
+        super().__init__(chunks)
+        self.knowledge_base_version = knowledge_base_version
 
 
 def _load_customer_memory_sync(state: SupportState) -> dict:
@@ -163,11 +187,11 @@ async def rewrite_question(state: SupportState) -> dict:
     return {"retrieval_question": rewritten}
 
 
-def _retrieve_hybrid_candidates_sync(question: str) -> list[RetrievedChunk]:
+def _retrieve_hybrid_candidates_sync(question: str) -> RetrievedEvidence:
     """Return the production hybrid candidates before any reranking."""
     with SyncSessionLocal() as session:
         index = bm25_index_cache.get(session)
-        return retrieve_hybrid(
+        chunks = retrieve_hybrid(
             session,
             get_client(),
             index,
@@ -175,9 +199,10 @@ def _retrieve_hybrid_candidates_sync(question: str) -> list[RetrievedChunk]:
             limit=DEFAULT_RERANKER_CANDIDATE_LIMIT,
             candidate_limit=DEFAULT_RERANKER_CANDIDATE_LIMIT,
         )
+        return RetrievedEvidence(chunks, _knowledge_base_version(session))
 
 
-def _retrieve_evidence_sync(question: str) -> list[RetrievedChunk]:
+def _retrieve_evidence_sync(question: str) -> RetrievedEvidence:
     chunks = _retrieve_hybrid_candidates_sync(question)
     if not settings.RETRIEVAL_RERANKER_ENABLED or not chunks:
         return chunks
@@ -201,7 +226,10 @@ def _retrieve_evidence_sync(question: str) -> list[RetrievedChunk]:
             model_name,
             len(ranked_chunks),
         )
-        return ranked_chunks
+        return RetrievedEvidence(
+            ranked_chunks,
+            chunks.knowledge_base_version,
+        )
     except Exception:
         logger.exception(
             "RETRIEVAL_CROSS_ENCODER_FAILED using hybrid order model=%s",
@@ -214,15 +242,57 @@ async def retrieve_evidence(state: SupportState) -> dict:
     """Run synchronous hybrid search outside the async event loop."""
     search_question = state.get("retrieval_question") or state["question"]
     chunks = await asyncio.to_thread(_retrieve_evidence_sync, search_question)
-    return {"chunks": chunks}
+    return {
+        "chunks": chunks,
+        "knowledge_base_version": getattr(
+            chunks,
+            "knowledge_base_version",
+            None,
+        ),
+    }
 
 
 def route_after_retrieval(
     state: SupportState,
-) -> Literal["generate_answer", "abstain"]:
+) -> Literal["lookup_answer_cache", "abstain"]:
     if state.get("chunks"):
-        return "generate_answer"
+        return "lookup_answer_cache"
     return "abstain"
+
+
+async def lookup_answer_cache(state: SupportState) -> dict:
+    """Use a matching approved answer when current evidence still supports it."""
+    cache_question = state.get("retrieval_question") or state["question"]
+    cached = await asyncio.to_thread(
+        get_cached_answer,
+        cache_question,
+        state.get("chunks", []),
+        knowledge_base_version=state.get("knowledge_base_version"),
+        response_language=state.get("response_language"),
+        customer_context=state.get("customer_context", []),
+        conversation_history=state.get("conversation_history", []),
+        original_question=state.get("question"),
+        model_name=DEFAULT_CHAT_MODEL,
+    )
+    if cached is None:
+        return {"answer_cache_hit": False}
+
+    return {
+        "answer": GroundedAnswer(
+            content=cached.content,
+            citations=cached.citations,
+            model_name=cached.model_name,
+        ),
+        "answer_cache_hit": True,
+    }
+
+
+def route_after_answer_cache(
+    state: SupportState,
+) -> Literal["cached", "generate_answer"]:
+    if state.get("answer_cache_hit"):
+        return "cached"
+    return "generate_answer"
 
 
 async def generate_answer(state: SupportState) -> dict:
@@ -297,6 +367,26 @@ def route_after_critique(
     if state.get("answer_attempt", 0) < 2:
         return "retry"
     return "handoff"
+
+
+async def store_answer_cache(state: SupportState) -> dict:
+    """Cache an answer only after the Critic accepts it."""
+    verdict = state.get("critic_verdict")
+    cache_question = state.get("retrieval_question") or state["question"]
+    await asyncio.to_thread(
+        store_approved_answer,
+        cache_question,
+        state.get("answer"),
+        state.get("chunks", []),
+        knowledge_base_version=state.get("knowledge_base_version"),
+        response_language=state.get("response_language"),
+        customer_context=state.get("customer_context", []),
+        conversation_history=state.get("conversation_history", []),
+        original_question=state.get("question"),
+        critic_supported=bool(verdict and verdict.supported),
+        needs_handoff=bool(state.get("needs_handoff", False)),
+    )
+    return {}
 
 
 def prepare_handoff(state: SupportState) -> dict:
@@ -431,8 +521,10 @@ def _compiled_graph():
     builder.add_node("route_message", route_message)
     builder.add_node("rewrite_question", rewrite_question)
     builder.add_node("retrieve_evidence", retrieve_evidence)
+    builder.add_node("lookup_answer_cache", lookup_answer_cache)
     builder.add_node("generate_answer", generate_answer)
     builder.add_node("critique_answer", critique_answer)
+    builder.add_node("store_answer_cache", store_answer_cache)
     builder.add_node("prepare_handoff", prepare_handoff)
     builder.add_node("tool_agent", run_tool_agent)
     builder.add_node("abstain", abstain)
@@ -457,8 +549,17 @@ def _compiled_graph():
         "retrieve_evidence",
         route_after_retrieval,
         {
-            "generate_answer": "generate_answer",
+            "lookup_answer_cache": "lookup_answer_cache",
             "abstain": "abstain",
+        },
+    )
+
+    builder.add_conditional_edges(
+        "lookup_answer_cache",
+        route_after_answer_cache,
+        {
+            "cached": END,
+            "generate_answer": "generate_answer",
         },
     )
 
@@ -468,12 +569,13 @@ def _compiled_graph():
         "critique_answer",
         route_after_critique,
         {
-            "accept": END,
+            "accept": "store_answer_cache",
             "retry": "generate_answer",
             "handoff": "prepare_handoff",
         },
     )
 
+    builder.add_edge("store_answer_cache", END)
     builder.add_edge("prepare_handoff", END)
     builder.add_edge("tool_agent", END)
     builder.add_edge("abstain", END)
@@ -488,13 +590,23 @@ async def run_support_graph(
     conversation_history: list[dict[str, str]] | None = None,
 ) -> SupportAnswer:
     """Run the support workflow asynchronously."""
-    result = await _compiled_graph().ainvoke(
-        {
-            "question": question,
-            "customer_id": customer_id,
-            "conversation_history": conversation_history or [],
-        }
+    graph_input = {
+        "question": question,
+        "customer_id": customer_id,
+        "conversation_history": conversation_history or [],
+    }
+    callback = (
+        get_langfuse_callback_handler()
+        if model_usage_capture_active()
+        else None
     )
+    if callback is None:
+        result = await _compiled_graph().ainvoke(graph_input)
+    else:
+        result = await _compiled_graph().ainvoke(
+            graph_input,
+            config={"callbacks": [callback], "run_name": "support-chat-turn"},
+        )
 
     answer = result.get("answer")
     if not isinstance(answer, GroundedAnswer):
