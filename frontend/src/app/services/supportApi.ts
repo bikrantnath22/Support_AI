@@ -164,6 +164,25 @@ export type TurnUsageReport = {
   by_outcome: TurnUsageGroup[]
 }
 
+export type GrafanaAlert = {
+  uid: string
+  title: string
+  state: 'normal' | 'pending' | 'firing' | 'recovering' | 'error' | 'no_data' | 'unknown'
+  health: string | null
+  last_evaluation_time: string | null
+  last_error: string | null
+  firing_count: number
+  pending_count: number
+}
+
+export type GrafanaAlertReport = {
+  configured: boolean
+  available: boolean
+  checked_at: string
+  grafana_url: string | null
+  alerts: GrafanaAlert[]
+}
+
 type AdminAnalyticsRange = {
   startAt: string
   endAt: string
@@ -355,6 +374,9 @@ export const supportApi = createApi({
     getAdminTurnUsage: builder.query<TurnUsageReport, AdminAnalyticsRange>({
       query: (range) => analyticsUrl('/admin/analytics/turn-usage', range),
     }),
+    getAdminGrafanaAlerts: builder.query<GrafanaAlertReport, void>({
+      query: () => '/admin/analytics/grafana-alerts',
+    }),
     uploadAdminDocument: builder.mutation<KnowledgeDocument, File>({
       query: (file) => {
         const body = new FormData()
@@ -400,6 +422,7 @@ export const {
   useGetAdminStaffResolutionsQuery,
   useGetAdminModelUsageQuery,
   useGetAdminTurnUsageQuery,
+  useGetAdminGrafanaAlertsQuery,
   useUploadAdminDocumentMutation,
   useReindexAdminDocumentMutation,
 } = supportApi
