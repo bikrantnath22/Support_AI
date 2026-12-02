@@ -1,8 +1,15 @@
 .venv
 __pycache__
 *.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
 .env
 .git
+tests
+evaluation
 check_qdrant.py
 check_parse.py
 check_chunks.py
