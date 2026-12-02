@@ -113,6 +113,71 @@ def _token_value(value: Any) -> int | None:
     return None
 
 
+def model_usage_capture_active() -> bool:
+    """Whether this call belongs to a customer chat turn."""
+    return _current_capture.get() is not None
+
+
+def _start_langfuse_generation(agent_name: str, model_name: str):
+    try:
+        from app.ai.langfuse_tracing import get_langfuse_client
+
+        client = get_langfuse_client()
+        if client is None:
+            return None
+        return client.start_observation(
+            name=f"groq.{agent_name}",
+            as_type="generation",
+            model=model_name,
+            metadata={"provider": "groq", "agent": agent_name},
+        )
+    except Exception:
+        logger.debug("Could not start Langfuse generation span.", exc_info=True)
+        return None
+
+
+def _finish_langfuse_generation(
+    observation: Any,
+    *,
+    input_tokens: int | None,
+    output_tokens: int | None,
+    total_tokens: int | None,
+    latency_ms: int,
+    error_type: str | None = None,
+) -> None:
+    if observation is None:
+        return
+
+    usage = {
+        name: value
+        for name, value in (
+            ("input", input_tokens),
+            ("output", output_tokens),
+            ("total", total_tokens),
+        )
+        if value is not None
+    }
+    metadata: dict[str, Any] = {"latency_ms": latency_ms}
+    if error_type is not None:
+        metadata["error_type"] = error_type
+
+    try:
+        update: dict[str, Any] = {"metadata": metadata}
+        if usage:
+            update["usage_details"] = usage
+        if error_type is not None:
+            update["level"] = "ERROR"
+            update["status_message"] = error_type
+        observation.update(**update)
+    except Exception:
+        logger.debug("Could not update Langfuse generation span.", exc_info=True)
+    finally:
+        try:
+            observation.end()
+        except Exception:
+            logger.debug("Could not finish Langfuse generation span.", exc_info=True)
+
+
 def tracked_chat_completion(
     agent_name: str,
     client: Any,
@@ -126,10 +191,12 @@ def tracked_chat_completion(
 
     started = perf_counter()
     model_name = str(request_kwargs.get("model") or "unknown")
+    langfuse_generation = _start_langfuse_generation(agent_name, model_name)
 
     try:
         response = client.chat.completions.create(**request_kwargs)
     except Exception as exc:
+        latency_ms = round((perf_counter() - started) * 1000)
         capture.events.append(
             {
                 "customer_id": capture.customer_id,
@@ -142,10 +209,18 @@ def tracked_chat_completion(
                 "output_tokens": None,
                 "total_tokens": None,
                 "usage_available": False,
-                "latency_ms": round((perf_counter() - started) * 1000),
+                "latency_ms": latency_ms,
                 "success": False,
                 "error_type": type(exc).__name__,
             }
+        )
+        _finish_langfuse_generation(
+            langfuse_generation,
+            input_tokens=None,
+            output_tokens=None,
+            total_tokens=None,
+            latency_ms=latency_ms,
+            error_type=type(exc).__name__,
         )
         raise
 
@@ -157,6 +232,7 @@ def tracked_chat_completion(
     if total_tokens is None and input_tokens is not None and output_tokens is not None:
         total_tokens = input_tokens + output_tokens
 
+    latency_ms = round((perf_counter() - started) * 1000)
     capture.events.append(
         {
             "customer_id": capture.customer_id,
@@ -171,10 +247,17 @@ def tracked_chat_completion(
             "usage_available": (
                 input_tokens is not None and output_tokens is not None
             ),
-            "latency_ms": round((perf_counter() - started) * 1000),
+            "latency_ms": latency_ms,
             "success": True,
             "error_type": None,
         }
+    )
+    _finish_langfuse_generation(
+        langfuse_generation,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        total_tokens=total_tokens,
+        latency_ms=latency_ms,
     )
 
     return response

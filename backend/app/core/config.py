@@ -53,11 +53,26 @@ class Settings(BaseSettings):
     QUERY_EMBEDDING_CACHE_TTL_SECONDS: int = 86400
     RETRIEVAL_CACHE_TTL_SECONDS: int = 1800
 
+    SEMANTIC_ANSWER_CACHE_ENABLED: bool = False
+    SEMANTIC_ANSWER_CACHE_COLLECTION: str = "supportai_answer_cache_v1"
+    SEMANTIC_ANSWER_CACHE_TTL_SECONDS: int = 900
+    SEMANTIC_ANSWER_CACHE_SIMILARITY_THRESHOLD: float = 0.97
+    SEMANTIC_ANSWER_CACHE_CANDIDATES: int = 5
+    SEMANTIC_ANSWER_CACHE_CLEANUP_INTERVAL_SECONDS: int = 300
+
     RETRIEVAL_RERANKER_ENABLED: bool = False
     RETRIEVAL_RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L6-v2"
 
     GROQ_API_KEY: SecretStr | None = None
     GEMINI_API_KEY: SecretStr | None = None
+
+    LANGFUSE_PUBLIC_KEY: SecretStr | None = None
+    LANGFUSE_SECRET_KEY: SecretStr | None = None
+    LANGFUSE_BASE_URL: str = "https://cloud.langfuse.com"
+
+    GRAFANA_URL: str = "http://localhost:3000"
+    GRAFANA_PUBLIC_URL: str | None = None
+    GRAFANA_API_TOKEN: SecretStr | None = None
 
     @property
     def database_url(self) -> URL:
