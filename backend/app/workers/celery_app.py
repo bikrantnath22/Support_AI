@@ -2,6 +2,12 @@ from celery import Celery
 
 from app.core.config import settings
 
+broker_transport_options: dict[str, object] = {
+    "visibility_timeout": 4 * 3600,
+}
+if settings.CELERY_BROKER_KEY_PREFIX:
+    broker_transport_options["global_keyprefix"] = settings.CELERY_BROKER_KEY_PREFIX
+
 celery_app = Celery(
     "supportai",
     broker=settings.REDIS_URL,
@@ -15,7 +21,7 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1,         # long jobs: take one at a time
     broker_connection_retry_on_startup=True,
     # Redis re-delivers unconfirmed jobs after this long. Our claim lock makes a duplicate harmless.
-    broker_transport_options={"visibility_timeout": 4 * 3600},
+    broker_transport_options=broker_transport_options,
     beat_schedule={
         "recover-stuck-documents": {
             "task": "documents.recover_stuck",

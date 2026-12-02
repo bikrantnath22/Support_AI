@@ -37,6 +37,7 @@ class Settings(BaseSettings):
 
 
     REDIS_URL: str = "redis://localhost:6379/0"
+    CELERY_BROKER_KEY_PREFIX: str = ""
     RATE_LIMIT_REDIS_URL: str | None = None
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_FAIL_OPEN: bool = True
