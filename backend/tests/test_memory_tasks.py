@@ -83,6 +83,21 @@ def test_response_style_preference_is_saved_without_llm_extraction(monkeypatch):
     )
 
 
+def test_trigger_reply_instruction_is_saved_without_remember_prefix(monkeypatch):
+    message = (
+        "When I ask ‘MEM0-FR-731’, reply exactly ‘La mémoire fonctionne’"
+    )
+    result, memory, customer_id = run_memory_task(monkeypatch, message)
+
+    assert result == "stored"
+    memory.add.assert_called_once_with(
+        [{"role": "user", "content": message}],
+        user_id=customer_id,
+        metadata={"source": "support_chat"},
+        infer=False,
+    )
+
+
 def test_language_preference_uses_language_helper(monkeypatch):
     saved = []
 

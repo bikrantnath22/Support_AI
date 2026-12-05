@@ -125,3 +125,35 @@ jobs:
           tags: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-backend:git-${{ github.sha }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+
+  deploy-vm:
+    name: Deploy backend to Azure VM
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [build-backend-image]
+    steps:
+      - name: Configure SSH
+        env:
+          VM_SSH_PRIVATE_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          printf '%s\n' '98.70.56.23 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIILuqNsnsDJeVMXDPupm++HFeH0G4pco/AnViZ3FhHjg' > "$HOME/.ssh/known_hosts"
+
+      - name: Pull and deploy backend services
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          REGISTRY: supportai4827-b8c4cwgbb4dwasbg.azurecr.io
+          IMAGE: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-backend:git-${{ github.sha }}
+        run: |
+          remote_command="sudo docker login $REGISTRY --username '$ACR_USERNAME' --password-stdin && sudo docker pull '$IMAGE' && sudo docker tag '$IMAGE' supportai-backend:local && cd /home/azureuser/Support_AI && sudo docker compose -f docker-compose.vm.yml up -d --no-deps --force-recreate --no-build --pull never backend celery-worker celery-beat; result=\$?; sudo docker logout $REGISTRY >/dev/null 2>&1 || true; exit \$result"
+          printf '%s' "$ACR_PASSWORD" | ssh \
+            -i "$HOME/.ssh/id_ed25519" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            azureuser@98.70.56.23 \
+            "$remote_command"

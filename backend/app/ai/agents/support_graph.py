@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal, TypedDict
@@ -57,6 +58,49 @@ CRITIC_HANDOFF_MESSAGE = (
     "I couldn't verify a reliable answer from the support documents. "
     "I've sent this to the support team for help."
 )
+
+_MEMORY_RECALL_QUESTION = re.compile(
+    r"^\s*(?:"
+    r"what\s+(?:should|would)\s+you\s+(?:reply|respond|say)\s+when\s+i\s+ask\b"
+    r"|what\s+(?:do|did)\s+you\s+remember(?:\s+about\s+me)?\b"
+    r"|what\s+did\s+i\s+ask\s+you\s+to\s+remember\b"
+    r")",
+    re.IGNORECASE,
+)
+_MEMORY_RECALL_TRIGGER = re.compile(
+    r"\bwhen\s+i\s+ask\s+[\"'“‘](?P<trigger>[^\"'”’]+)[\"'”’]",
+    re.IGNORECASE,
+)
+_SAVED_MEMORY_REPLY = re.compile(
+    r"\bwhen\s+i\s+ask\s+[\"'“‘](?P<trigger>[^\"'”’]+)[\"'”’]"
+    r"\s*[,;:]?\s*(?:then\s+)?(?:reply|respond|answer)\s+exactly\s+"
+    r"[\"'“‘](?P<reply>[^\"'”’]+)[\"'”’]",
+    re.IGNORECASE,
+)
+
+
+def _normalize_memory_key(value: str) -> str:
+    return re.sub(r"[\W_]+", "", value, flags=re.UNICODE).casefold()
+
+
+def _memory_recall_answer(question: str, memories: list[str]) -> str:
+    """Answer a customer-owned memory recall without invoking support routing."""
+    requested_trigger = _MEMORY_RECALL_TRIGGER.search(question)
+    if requested_trigger is not None:
+        requested_key = _normalize_memory_key(requested_trigger.group("trigger"))
+        for memory in memories:
+            saved_reply = _SAVED_MEMORY_REPLY.search(memory)
+            if (
+                saved_reply is not None
+                and _normalize_memory_key(saved_reply.group("trigger"))
+                == requested_key
+            ):
+                return saved_reply.group("reply").strip()
+        return "I couldn't find a saved reply for that phrase."
+
+    if not memories:
+        return "I don't have a saved memory for you yet."
+    return "Here's what I remember: " + memories[0]
 
 
 @dataclass(frozen=True)
@@ -116,13 +160,15 @@ def _load_customer_memory_sync(state: SupportState) -> dict:
             threshold=0.0,
         )
         results = response.get("results", []) if isinstance(response, dict) else []
-        memories = [
-            item["memory"].strip()
-            for item in results
-            if isinstance(item, dict)
-            and isinstance(item.get("memory"), str)
-            and item["memory"].strip()
-        ][:5]
+        memories = []
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            text = item.get("memory") or item.get("text")
+            if isinstance(text, str) and text.strip():
+                memories.append(text.strip())
+            if len(memories) == 5:
+                break
         return {"customer_context": memories}
     except Exception:
         logger.exception("Customer memory search failed")
@@ -151,6 +197,15 @@ async def route_message(state: SupportState) -> dict:
             "route_handoff_reason": "none",
             "route_handoff_summary": "",
             "response_language": extract_response_language(question),
+        }
+
+    if _MEMORY_RECALL_QUESTION.match(question):
+        return {
+            "route": "off_topic",
+            "route_reason": "customer_memory_recall",
+            "route_handoff_reason": "none",
+            "route_handoff_summary": "",
+            "response_language": response_language,
         }
 
     decision = await asyncio.to_thread(
@@ -440,6 +495,18 @@ def abstain(state: SupportState) -> dict:
 def handle_non_kb_route(state: SupportState) -> dict:
     """Respond safely and flag routes that require a human handoff."""
     route = state.get("route")
+
+    if state.get("route_reason") == "customer_memory_recall":
+        return {
+            "answer": GroundedAnswer(
+                content=_memory_recall_answer(
+                    state.get("question", ""),
+                    state.get("customer_context", []),
+                ),
+                citations=[],
+                model_name="mem0-memory-recall",
+            )
+        }
 
     if route in {"human", "sensitive"}:
         if route == "sensitive":

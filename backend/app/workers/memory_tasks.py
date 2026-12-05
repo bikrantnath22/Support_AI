@@ -28,7 +28,10 @@ _SENSITIVE_CONTENT = re.compile(
 
 _EXPLICIT_MEMORY_REQUEST = re.compile(
     r"^\s*(?:(?:please\s+)?(?:remember|save|store)\b"
-    r"|(?:please\s+)?keep\s+(?:this|that|it)\s+in\s+mind\b)",
+    r"|(?:please\s+)?keep\s+(?:this|that|it)\s+in\s+mind\b"
+    r"|when\s+i\s+ask\s+[\"'“‘][^\"'”’]{1,100}[\"'”’]"
+    r"\s*[,;:]?\s*(?:then\s+)?(?:reply|respond|answer)\s+exactly\s+"
+    r"[\"'“‘][^\"'”’]{1,200}[\"'”’])",
     re.IGNORECASE,
 )
 
