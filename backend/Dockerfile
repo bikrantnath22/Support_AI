@@ -20,7 +20,8 @@ WORKDIR /app
 # 1) dependencies first: this layer is cached until pyproject/uv.lock change
 COPY --chown=appuser:appuser pyproject.toml uv.lock .python-version ./
 USER appuser
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --no-install-project \
+    && rm -rf "$HOME/.cache/uv"
 
 # 2) then our code: changes often, so it comes last
 COPY --chown=appuser:appuser app ./app
