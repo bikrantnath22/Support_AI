@@ -15,6 +15,7 @@ Live deployment: `https://supportaai.duckdns.org`
 - [RAG Ingestion and Hybrid Retrieval](#rag-ingestion-and-hybrid-retrieval)
 - [Multi-Layer Caching](#multi-layer-caching)
 - [Human-in-the-Loop Escalation and Portals](#human-in-the-loop-escalation-and-portals)
+- [Screenshots](#screenshots)
 - [Long-Term Customer Memory](#long-term-customer-memory)
 - [Security, PII Redaction, and Rate Limiting](#security-pii-redaction-and-rate-limiting)
 - [Monitoring and Observability](#monitoring-and-observability)
@@ -151,6 +152,33 @@ The React frontend ([App.tsx](frontend/src/App.tsx)) provides role-protected por
 - **Staff (`/staff`):** Queue of assigned tickets, full conversation/handoff summaries, status transitions (`open`, `pending_assignment`, `in_progress`, `waiting_customer`, `resolved`, `closed`), and public/internal comments.
 - **Admin (`/admin`):** Unassigned/escalated ticket queue and assignment, user & role management, knowledge-base document uploads + reindexing (`POST /api/admin/documents/{id}/reindex`) + ingestion status, staff resolution metrics, token/cost/latency turn analytics, and live Grafana alert status.
 - **Feedback-to-Eval Loop ([message_feedback.py](backend/app/models/message_feedback.py)):** Customer and staff ratings (`good`/`bad`) capture typed failure categories (`wrong_answer`, `missing_info`, `bad_citation`, `should_have_escalated`, `unnecessary_escalation`, `tone`), optional corrected answers, and a `used_in_golden_set` flag for feeding production misses back into evaluation datasets.
+
+---
+
+## Screenshots
+
+End-to-end live captures across all three portals (`Customer` → `Admin` → `Staff`):
+
+### Customer Portal
+- **Login & Overview:** [01-login.png](images/customer/01-login.png) · [02-overview.png](images/customer/02-overview.png)
+- **Grounded RAG Chat (`policy.pdf` citation `[S4 · page 22]`):**
+
+![Customer RAG Chat](images/customer/03-chat-rag.png)
+
+- **Human Handoff & Ticket Tracking:** [04-chat-handoff.png](images/customer/04-chat-handoff.png) · [05-tickets-list.png](images/customer/05-tickets-list.png) · [06-ticket-detail.png](images/customer/06-ticket-detail.png)
+
+### Admin Portal
+- **Workspace Overview & Live Grafana Alerts:**
+
+![Admin Workspace Overview](images/admin/01-overview.png)
+
+- **Escalation Queue, Users, Knowledge Base & Analytics Reports:** [02-escalations.png](images/admin/02-escalations.png) · [03-users.png](images/admin/03-users.png) · [04-knowledge.png](images/admin/04-knowledge.png) · [05-reports.png](images/admin/05-reports.png)
+
+### Staff Portal
+- **Assigned Queue:** [01-queue.png](images/staff/01-queue.png)
+- **Ticket Detail (AI Handoff Summary, Reply & Resolve):**
+
+![Staff Ticket Detail](images/staff/02-ticket-detail.png)
 
 ---
 
