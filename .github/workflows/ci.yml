@@ -166,6 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           remote_script="$(cat <<'REMOTE'
+          cat <<'BASH' > /tmp/supportai-deploy.sh
           set -euo pipefail
           backend_image="$1"
           frontend_image="$2"
@@ -343,18 +344,32 @@ jobs:
 
           compose=(docker compose --project-name supportai --project-directory "$app_dir" --env-file "$app_dir/.env" --file "$app_dir/docker-compose.yml")
           "${compose[@]}" config >/dev/null
-          trap 'docker logout "$registry" >/dev/null 2>&1 || true' EXIT
+          trap 'rm -f /tmp/supportai-deploy.sh; docker logout "$registry" >/dev/null 2>&1 || true' EXIT
           printf '%s\n' "$acr_password" | docker login "$registry" --username "$acr_username" --password-stdin
-          "${compose[@]}" pull
+          "${compose[@]}" pull -q
           "${compose[@]}" up -d --remove-orphans
           "${compose[@]}" ps
+          echo "DEPLOY_SUCCEEDED"
+          BASH
+          exec /bin/bash /tmp/supportai-deploy.sh "$1" "$2" "$3" "$4" "$5"
           REMOTE
           )"
 
-          az vm run-command invoke \
+          output_json="$(az vm run-command invoke \
             --subscription "$AZURE_SUBSCRIPTION_ID" \
             --resource-group "$AZURE_RESOURCE_GROUP" \
             --name "$AZURE_VM_NAME" \
             --command-id RunShellScript \
             --scripts "$remote_script" \
-            --parameters "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$REGISTRY" "$ACR_USERNAME" "$ACR_PASSWORD"
+            --parameters "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$REGISTRY" "$ACR_USERNAME" "$ACR_PASSWORD" \
+            -o json)"
+          python3 -c '
+          import json, sys
+          data = json.loads(sys.argv[1])
+          for item in data.get("value", []):
+              print(item.get("code"), item.get("displayStatus"))
+              print(item.get("message", ""))
+          msg = "\n".join(item.get("message", "") for item in data.get("value", []))
+          if "DEPLOY_SUCCEEDED" not in msg:
+              sys.exit(1)
+          ' "$output_json"
