@@ -165,7 +165,7 @@ End-to-end live captures across all three portals (`Customer` → `Admin` → `S
 
 ![Customer RAG Chat](images/customer/03-chat-rag.png)
 
-- **Human Handoff & Ticket Tracking:** [04-chat-handoff.png](images/customer/04-chat-handoff.png) · [05-tickets-list.png](images/customer/05-tickets-list.png) · [06-ticket-detail.png](images/customer/06-ticket-detail.png)
+- **Human Handoff, Memory & Ticket Tracking:** [04-chat-handoff.png](images/customer/04-chat-handoff.png) · [05-tickets-list.png](images/customer/05-tickets-list.png) · [06-ticket-detail.png](images/customer/06-ticket-detail.png) · [07-chat-memory.png](images/customer/07-chat-memory.png)
 
 ### Admin Portal
 - **Workspace Overview & Live Grafana Alerts:**
