@@ -1,0 +1,186 @@
+{
+  "schema_version": 5,
+  "run_id": "44bb6efb-09cd-4399-be67-4ebe5a61fff7",
+  "started_at": "2026-11-18T07:25:27.583268+00:00",
+  "git_commit": "1921dafdf148265395925706d395af2d5fdf3d65",
+  "case_file": "..\\evaluation\\agent_harness\\router_refund_regression_v1.jsonl",
+  "case_file_sha256": "78c1aaa33110125f2621e5d64019dec90b34a4f81a639b3a953044f405a3b039",
+  "repeat": 1,
+  "selected_case_ids": [
+    "router_refund_001"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "correct": 1,
+      "accuracy_on_successful_calls": 1.0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1876.59,
+        "p50_ms": 1876.59,
+        "p95_ms": 1876.59
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 587,
+          "output_tokens": 55,
+          "total_tokens": 642,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003136
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 587,
+        "output_tokens": 55,
+        "total_tokens": 642,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003136
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 1876.59,
+      "p50_ms": 1876.59,
+      "p95_ms": 1876.59
+    }
+  },
+  "results": [
+    {
+      "case_id": "router_refund_001",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "refund",
+        "policy",
+        "regression"
+      ],
+      "input": {
+        "question": "How do I get my money back?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "knowledge_base"
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "reason": "The customer is asking about the general process and eligibility for obtaining a refund, which is handled by the knowledge base according to the instructions."
+      },
+      "route_match": true,
+      "latency_ms": 1876.59,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 587,
+        "output_tokens": 55,
+        "total_tokens": 642,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003136,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 587,
+            "output_tokens": 55,
+            "total_tokens": 642,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003136
+          }
+        ]
+      }
+    }
+  ]
+}

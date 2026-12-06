@@ -1,0 +1,526 @@
+{
+  "run_id": "b561452c-2603-438c-a1a3-bf42013c2afa",
+  "name": "reranker-regressions",
+  "dataset": {
+    "name": "reranker_regressions_v1",
+    "version": "7df2bc036542"
+  },
+  "git_commit": "db368a77705d69b9ff16bd557a1d9513d67f6115",
+  "config": {
+    "retriever": "hybrid-bm25-rrf-reranked",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "bm25"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "candidate_limit": 10,
+      "batch_size": 16
+    },
+    "depth": 10,
+    "git_dirty": false,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 4,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "precision@5": 0.2,
+      "precision@10": 0.1,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.2375,
+      "ndcg@10": 0.4197
+    },
+    "by_category": {
+      "detail": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.4307
+      },
+      "distractor": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.4307
+      },
+      "paraphrase": {
+        "n": 2,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.225,
+        "ndcg@10": 0.4088
+      }
+    },
+    "top1_score_median": {
+      "answer": 2.8658,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q063",
+      "category": "paraphrase",
+      "question": "Does leave for exempt roles build up over time?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 47: Discretionary leave for employees exempt from the FLSA overtime provis"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.2,
+        "ndcg@10": 0.38685280723454163
+      },
+      "first_ranks": [
+        5
+      ],
+      "top": [
+        {
+          "chunk_id": "e58b025c-effe-5313-8882-85d2da92785b",
+          "score": -0.8683,
+          "file": "policy.pdf",
+          "page": 48,
+          "heading": null,
+          "preview": "5.12 Revised 05-2022  hour for extended hours of work. 3. Discretionary leave for exempt e"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": -1.5222,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "eb7344ed-1e30-5e90-8eb2-68be9168d729",
+          "score": -3.8345,
+          "file": "policy.pdf",
+          "page": 47,
+          "heading": null,
+          "preview": "requirements of the position. 1. Unlike non-exempt employees, the work week of an exempt e"
+        },
+        {
+          "chunk_id": "0ea7b6e3-e086-58d6-a385-1e8a42e38397",
+          "score": -4.1226,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "benefits or pro-rated benefits. Work as Required (WAR) Position - positions that are estab"
+        },
+        {
+          "chunk_id": "0088e090-564c-5c1e-ba30-43d7bf7dfaee",
+          "score": -4.6162,
+          "file": "policy.pdf",
+          "page": 47,
+          "heading": null,
+          "preview": "5.11 Revised 05-2022  Bank. b) Second, to those Bank members who have applications pending"
+        },
+        {
+          "chunk_id": "9ccfd390-de85-52f0-af1a-cfa1ffb4c8da",
+          "score": -6.7258,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "3.11 Revised 06-2024  Standard Act); however, department directors have the discretion to "
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": -7.146,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        },
+        {
+          "chunk_id": "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "score": -7.1766,
+          "file": "policy.pdf",
+          "page": 29,
+          "heading": null,
+          "preview": "the holiday and the first scheduled work day after the holiday; or 2. Is on approved, sick"
+        },
+        {
+          "chunk_id": "4ae9af6e-a081-54f6-90d7-7ecc994c4203",
+          "score": -8.4873,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "employee to receive additional compensation through the use of PTO leave, but to insure th"
+        },
+        {
+          "chunk_id": "c3ae9120-327a-5387-8ba5-36befbc49656",
+          "score": -10.8191,
+          "file": "policy.pdf",
+          "page": 38,
+          "heading": null,
+          "preview": "5.2 Revised 05-2022  The annual leave accrual schedule is as follows: FULL-TIME ANNUAL LEA"
+        }
+      ]
+    },
+    {
+      "id": "q064",
+      "category": "paraphrase",
+      "question": "What must be used up before the County grants unpaid leave?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 48: Leave without pay is granted only when all annual leave or PTO leave h"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 3.8598,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        },
+        {
+          "chunk_id": "8f762882-9893-5848-9cae-07f6a5f344b6",
+          "score": 3.0475,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "5.1 Revised 05-2022  Chapter 5: Leave Section 5-1: General Provisions The County provides "
+        },
+        {
+          "chunk_id": "8f88fe0a-b110-51ec-adef-111ca5bf8569",
+          "score": 2.0721,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "5.24 Revised 05-2022  on a reasonable basis. h. While on a qualifying leave, the County mu"
+        },
+        {
+          "chunk_id": "10156eca-3fb6-5698-91d3-121d116bf133",
+          "score": -0.4174,
+          "file": "policy.pdf",
+          "page": 48,
+          "heading": null,
+          "preview": "information regarding this type of leave without pay status. For reasons other than those "
+        },
+        {
+          "chunk_id": "be679ad7-c163-551d-926b-54da4b7b5706",
+          "score": -0.4538,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "status. a. To be eligible for leave an employee must have been employed for at least 12 mo"
+        },
+        {
+          "chunk_id": "745ae0b2-e355-50e1-b355-90dc84cbc6cf",
+          "score": -0.5438,
+          "file": "policy.pdf",
+          "page": 54,
+          "heading": null,
+          "preview": "in any other approved leave status (i.e., annual, sick, PTO, military etc.) will remain in"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": -2.1808,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "4c51cfe8-d3c6-5623-8a58-738c6472b12b",
+          "score": -3.8009,
+          "file": "policy.pdf",
+          "page": 35,
+          "heading": null,
+          "preview": "their spouse) can work or actively seek work. Section 4-8: Unemployment Benefits The Count"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": -5.252,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        },
+        {
+          "chunk_id": "de11a19d-b6eb-55f7-b4f3-256d128f7e12",
+          "score": -10.5144,
+          "file": "policy.pdf",
+          "page": 87,
+          "heading": null,
+          "preview": "10.3 Adopted 2016  matters. Employees will often be informed and reminded about accepted s"
+        }
+      ]
+    },
+    {
+      "id": "q073",
+      "category": "detail",
+      "question": "Do full-time employees keep earning PTO while on short- or long-term disability?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 64: Full-time employees do not earn PTO leave while on short-term or long-"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "6be980ab-d609-5ca3-bb91-71beac25cab7",
+          "score": 7.82,
+          "file": "policy.pdf",
+          "page": 64,
+          "heading": null,
+          "preview": "while on short-term or long-term disability. PTO leave may not be taken in less than fifte"
+        },
+        {
+          "chunk_id": "e61bbd2c-2758-599d-8b50-7ded153c27a3",
+          "score": 5.702,
+          "file": "policy.pdf",
+          "page": 66,
+          "heading": null,
+          "preview": "5.30 Revised 05-2022  paid for accrued PTO leave up to the accrual limit in accordance wit"
+        },
+        {
+          "chunk_id": "ed99739a-dbbb-59f8-91f8-42cb32f213a7",
+          "score": 3.7798,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "5.29 Revised 05-2022  1. Scheduled Absences – PTO should be scheduled in advance for time "
+        },
+        {
+          "chunk_id": "6687b1f3-c2ef-502f-9352-644f6dd6612e",
+          "score": 3.3969,
+          "file": "policy.pdf",
+          "page": 64,
+          "heading": null,
+          "preview": "5.28 Revised 05-2022  PART-TIME PTO LEAVE SCHEDULE Months of Service 20 Hr/Wk Employee 24 "
+        },
+        {
+          "chunk_id": "4ae9af6e-a081-54f6-90d7-7ecc994c4203",
+          "score": 2.9994,
+          "file": "policy.pdf",
+          "page": 65,
+          "heading": null,
+          "preview": "employee to receive additional compensation through the use of PTO leave, but to insure th"
+        },
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.623,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        },
+        {
+          "chunk_id": "ddb9125e-98e4-5c7c-9a07-3c12bb13d1a8",
+          "score": 0.1219,
+          "file": "policy.pdf",
+          "page": 63,
+          "heading": null,
+          "preview": "5.27 Revised 05-2022  of accrued PTO leave up to 80 hours. Section 5-16: Paid Time Off (PT"
+        },
+        {
+          "chunk_id": "efb85ec3-04a3-5bec-9286-ab4effeaca74",
+          "score": -1.5746,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "5.4 Revised 05-2022  the employee's estate will be paid any amount due under this policy. "
+        },
+        {
+          "chunk_id": "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "score": -2.9392,
+          "file": "policy.pdf",
+          "page": 4,
+          "heading": null,
+          "preview": "* - Indicates section that applies to Work as Required Employees. Section 5-11: Worker’s C"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": -3.3395,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        }
+      ]
+    },
+    {
+      "id": "q100",
+      "category": "distractor",
+      "question": "Does the illegal-substance workplace rule cover only County buildings?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 110: Whenever employees are present on County premises in a working capacit"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "7d58e095-b7dc-5bab-b6c5-d5fdb20f6b79",
+          "score": 1.8718,
+          "file": "policy.pdf",
+          "page": 110,
+          "heading": null,
+          "preview": "13.4 Revised 08-2021  Section 13-8: Alcohol and Controlled Substances a. All Employees In "
+        },
+        {
+          "chunk_id": "644ca0d9-4e40-50ed-a0d5-37380cfb2115",
+          "score": -0.4126,
+          "file": "policy.pdf",
+          "page": 112,
+          "heading": null,
+          "preview": "substance to a degree to which renders the covered employee incapable of safely operating "
+        },
+        {
+          "chunk_id": "3af6971d-2b5b-5b49-a89a-fe7bb356eefe",
+          "score": -0.6215,
+          "file": "policy.pdf",
+          "page": 112,
+          "heading": null,
+          "preview": "13.6 Revised 08-2021  of alcohol, it shall be a condition of employment for those employee"
+        },
+        {
+          "chunk_id": "a010a326-0c68-5116-9cf7-31a846f8a84e",
+          "score": -0.7407,
+          "file": "policy.pdf",
+          "page": 110,
+          "heading": null,
+          "preview": "a duly licensed physician, and the employee’s position requires them to routinely drive a "
+        },
+        {
+          "chunk_id": "24bae1d5-2496-58f8-acbc-1e7d1ec2d58c",
+          "score": -1.4906,
+          "file": "policy.pdf",
+          "page": 118,
+          "heading": null,
+          "preview": "13.12 Revised 08-2021  Employees may be disciplined by the County for any violation of thi"
+        },
+        {
+          "chunk_id": "4e1fa1dd-4d19-583d-ad67-6f7d2b755013",
+          "score": -1.939,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "Administrator or his/her designee. County employees less than eighteen years of age are st"
+        },
+        {
+          "chunk_id": "62f00460-9080-52bb-805a-704a3037efa1",
+          "score": -2.502,
+          "file": "policy.pdf",
+          "page": 111,
+          "heading": null,
+          "preview": "employment consideration. As part of the job application process, an applicant for a posit"
+        },
+        {
+          "chunk_id": "3f37727c-adeb-5335-b5c4-dc68a84fae59",
+          "score": -3.4269,
+          "file": "policy.pdf",
+          "page": 123,
+          "heading": null,
+          "preview": "such employee shall acknowledge his or her receipt in writing and such acknowledgement sha"
+        },
+        {
+          "chunk_id": "8ccfbc11-2800-56cb-b7a3-704e3faadbeb",
+          "score": -5.2126,
+          "file": "policy.pdf",
+          "page": 126,
+          "heading": null,
+          "preview": "and the Jail. The Circuit Courthouse comes under the auspices of the Judge of the Circuit "
+        },
+        {
+          "chunk_id": "5e06745a-0829-5fc7-8085-f5df4e2bbd5b",
+          "score": -10.874,
+          "file": "policy.pdf",
+          "page": 88,
+          "heading": null,
+          "preview": "10.4 Adopted 2016  desired change in the employee’s behavior. For suspensions without pay "
+        }
+      ]
+    }
+  ]
+}

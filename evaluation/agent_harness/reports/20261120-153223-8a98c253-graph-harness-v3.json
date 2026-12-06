@@ -1,0 +1,343 @@
+{
+  "schema_version": 3,
+  "run_id": "8a98c253-bc20-47ce-a314-48a74bafe9d6",
+  "started_at": "2026-11-20T15:32:23.403046+00:00",
+  "git_commit": "709c17d6ba1af8b9d083f82dc118e4cf716a6d49",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_02.jsonl",
+  "case_file_sha256": "7aa12da310625e2525bdb1deff0445c2a6e1ce0be3c9f86e591a3a5f0ff7a72d",
+  "repeat": 1,
+  "selected_case_ids": [
+    "kb_q079"
+  ],
+  "retrieval_mode": "production hybrid candidates + evaluation cross-encoder",
+  "retrieval_reranking": {
+    "enabled": true,
+    "candidate_source": "configured production hybrid retrieval",
+    "candidate_limit": 10,
+    "output_limit": 10,
+    "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "batch_size": 16
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": "cross-encoder/ms-marco-MiniLM-L6-v2"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 4189.97,
+      "p50_ms": 4189.97,
+      "p95_ms": 4189.97
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2275,
+          "output_tokens": 717,
+          "total_tokens": 2992,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000385725
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1966,
+          "output_tokens": 125,
+          "total_tokens": 2091,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00018495
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1008,
+          "output_tokens": 69,
+          "total_tokens": 1077,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010824
+        }
+      },
+      "overall": {
+        "model_calls": 3,
+        "input_tokens": 5249,
+        "output_tokens": 911,
+        "total_tokens": 6160,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001653075
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q079",
+      "repeat_index": 1,
+      "input": {
+        "question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "ca37cfe3-31ab-535e-9e78-836bd697ee31",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "Applications for training or education courses are made on prescribed forms that are available on the Human Resources intranet site."
+          },
+          {
+            "id": "2067038e-5f08-5fb3-8ac4-def1895b4fa0",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The use of an Agreement will be handled on a case -by-case basis and must be reviewed by the Director of Human Resources to ensure County -wide consistency."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Applications are on the Human Resources intranet. Agreements are handled case by case and reviewed by the Director of Human Resources for County-wide consistency.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking about County employee training procedures and forms, which are covered by the available human-resources policies.",
+        "retrieval_question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "retrieved_chunk_count": 10,
+        "answer": "Employees can obtain the prescribed training application forms from the Human Resources intranet site and must complete them before approval and participation in a course [S2]. If the training costs exceed $1,500 or is expected to substantially improve marketability, the County may require the employee to sign a Training Payment Reimbursement Agreement, which is reviewed by the Director of Human Resources; if the employee voluntarily leaves within one year of completion, they must repay the costs [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 79,
+            "heading": null
+          },
+          {
+            "reference": "S2",
+            "chunk_id": "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 78,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "retrieved_chunk_ids": [
+          "02c2235a-df48-5e10-b92a-1ce56e8cbca0",
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "68f867c0-1d73-5485-9aba-76d2b0c8939c",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "889556a7-f7d2-5863-92dd-9921748a7690",
+          "9be398e3-de04-55c2-991e-b595cc4af90d",
+          "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 4189.97,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 7.7
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1191.71
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.47
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 804.79
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 826.67
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1357.5
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1008,
+          "output_tokens": 69,
+          "total_tokens": 1077,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010824
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1966,
+          "output_tokens": 125,
+          "total_tokens": 2091,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00018495
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2275,
+          "output_tokens": 717,
+          "total_tokens": 2992,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000385725
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 5249,
+        "output_tokens": 911,
+        "total_tokens": 6160,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001653075,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1008,
+            "output_tokens": 69,
+            "total_tokens": 1077,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010824,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1966,
+            "output_tokens": 125,
+            "total_tokens": 2091,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00018495,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2275,
+            "output_tokens": 717,
+            "total_tokens": 2992,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000385725,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

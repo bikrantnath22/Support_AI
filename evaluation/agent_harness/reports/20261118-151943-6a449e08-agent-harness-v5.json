@@ -1,0 +1,217 @@
+{
+  "schema_version": 5,
+  "run_id": "6a449e08-28e0-463a-894b-0f6da8d4548c",
+  "started_at": "2026-11-18T15:19:43.773028+00:00",
+  "git_commit": "87261e7654a6c86263281b8fff5a7828b9b3c4ab",
+  "case_file": "..\\evaluation\\agent_harness\\answer_critic_cases_v1.jsonl",
+  "case_file_sha256": "9a367fc4c8659559b67a1aa55f0deb58ab094bd19ab7245072d8233d9f52d153",
+  "repeat": 1,
+  "selected_case_ids": [
+    "critic_007"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "verdict_checks": 1,
+      "verdict_matches": 1,
+      "latency": {
+        "count": 1,
+        "mean_ms": 0.19,
+        "p50_ms": 0.19,
+        "p95_ms": 0.19
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "overall": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 0.19,
+      "p50_ms": 0.19,
+      "p95_ms": 0.19
+    }
+  },
+  "results": [
+    {
+      "case_id": "critic_007",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "refund-process"
+      ],
+      "input": {
+        "question": "How do I get my money back?",
+        "answer": {
+          "content": "To receive a refund, you'll need to request it through our support or billing system. Once the refund is approved, the money will be returned to the original payment method:\n\n- Credit-card or other electronic payments: refunded within 5 to 7 business days [S1].\n- Bank-transfer payments: may take up to 10 business days [S1].\n\nRefunds are available only under the conditions in our policy:\n\n- Annual plans: you can request a refund within 30 days of purchase [S3].\n- Monthly plans: you can cancel at any time, but the current month is not refunded [S3].\n\nIf you're within the eligible period, simply open a refund request in your account (Billing > Payment methods) or contact support, and we'll process it as soon as it's approved.",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "How refunds are processed"
+            },
+            {
+              "reference": "S3",
+              "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "Refund Policy"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "078ea087-29e6-558b-9784-7a16955efc09",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "How refunds are processed",
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days.\nRefunds for payments made by bank transfer can take up to 10 business days."
+          },
+          {
+            "id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "Refund Policy",
+            "content": "Refunds are available within 30 days of purchase for annual plans.\nMonthly plans can be cancelled at any time, but the current month is not refunded."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The answer does not have valid matching citations for its claims. Rewrite using only the supplied sources and cite every material claim.",
+        "handoff_summary": "The assistant could not produce an answer with valid citations for the customer's question."
+      },
+      "verdict_match": true,
+      "latency_ms": 0.19,
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    }
+  ]
+}

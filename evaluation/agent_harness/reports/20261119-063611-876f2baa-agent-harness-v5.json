@@ -1,0 +1,212 @@
+{
+  "schema_version": 5,
+  "run_id": "876f2baa-1488-4951-bcb3-33308d0e6795",
+  "started_at": "2026-11-19T06:36:11.359491+00:00",
+  "git_commit": "01b868cf302fb32c53f98467094181bf46582bdc",
+  "case_file": "..\\evaluation\\agent_harness\\answer_critic_cases_v1.jsonl",
+  "case_file_sha256": "6d6125ef977a04ee2731c55651cc8dcb2c100fa47031a08401996ebd8c155081",
+  "repeat": 1,
+  "selected_case_ids": [
+    "critic_008"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "verdict_checks": 1,
+      "verdict_matches": 1,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1369.48,
+        "p50_ms": 1369.48,
+        "p95_ms": 1369.48
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 843,
+          "output_tokens": 345,
+          "total_tokens": 1188,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000166725
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 843,
+        "output_tokens": 345,
+        "total_tokens": 1188,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000166725
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 1369.48,
+      "p50_ms": 1369.48,
+      "p95_ms": 1369.48
+    }
+  },
+  "results": [
+    {
+      "case_id": "critic_008",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "missing-condition",
+        "shipping-policy"
+      ],
+      "input": {
+        "question": "My package has not arrived. Can I get a refund?",
+        "answer": {
+          "content": "If a package is lost, contact support to start a replacement or refund. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+              "document_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+              "source": "shipping-policy.md",
+              "page": null,
+              "heading": "Lost packages"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "document_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+            "score": 1.0,
+            "filename": "shipping-policy.md",
+            "page_number": null,
+            "heading": "Lost packages",
+            "content": "If a package has not arrived 14 days after shipping, contact support to start a replacement or refund."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer omits the 14‑day waiting period required by the source. The source states: \"If a package has not arrived 14 days after shipping, contact support to start a replacement or refund.\" The claim \"If a package is lost, contact support to start a replacement or refund\" does not preserve that condition and is therefore unsupported.",
+        "handoff_summary": "The customer’s question about a missing package should be answered with the 14‑day condition: \"If your package has not arrived 14 days after shipping, please contact support to start a replacement or refund.\""
+      },
+      "verdict_match": true,
+      "latency_ms": 1369.48,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 843,
+        "output_tokens": 345,
+        "total_tokens": 1188,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000166725,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 843,
+            "output_tokens": 345,
+            "total_tokens": 1188,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000166725
+          }
+        ]
+      }
+    }
+  ]
+}

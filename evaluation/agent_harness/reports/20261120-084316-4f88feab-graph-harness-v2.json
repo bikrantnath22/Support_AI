@@ -1,0 +1,265 @@
+{
+  "schema_version": 2,
+  "run_id": "4f88feab-9c5c-41e3-8101-35d14d6d8eb4",
+  "started_at": "2026-11-20T08:43:16.023607+00:00",
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_03.jsonl",
+  "case_file_sha256": "996a3c9a58076a8771ce38dd2020d857eef47f7767071ea7d867a36b2e9eb97c",
+  "repeat": 1,
+  "selected_case_ids": [
+    "kb_q104"
+  ],
+  "retrieval_mode": "production",
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 1,
+    "latency": {
+      "count": 1,
+      "mean_ms": 1477.35,
+      "p50_ms": 1477.35,
+      "p95_ms": 1477.35
+    },
+    "token_usage": {
+      "by_agent": {
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1002,
+          "output_tokens": 72,
+          "total_tokens": 1074,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010896
+        }
+      },
+      "overall": {
+        "model_calls": 2,
+        "input_tokens": 1002,
+        "output_tokens": 72,
+        "total_tokens": 1074,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q104",
+      "repeat_index": 1,
+      "input": {
+        "question": "Does the County reimburse employees for personal gym memberships?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee benefits and reimbursement policies, which is covered by the available HR policy documents.",
+        "retrieval_question": "Does the County reimburse employees for personal gym memberships?",
+        "retrieved_chunk_count": 10,
+        "answer": "",
+        "citations": [],
+        "model_name": null,
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "retrieved_chunk_ids": [
+          "02c2235a-df48-5e10-b92a-1ce56e8cbca0",
+          "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "1caa0363-2f86-5891-9686-5faf572c5898",
+          "3d04619d-c4b2-51c2-9758-9b6e21c59a37",
+          "70bac5fa-73a7-5ad7-8fec-ee89adfd3a73",
+          "77c0681e-697a-58d3-9344-a21a17e25537",
+          "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "d09bf361-393e-5b80-954a-1d0ddd282e64",
+          "df34c010-0745-50b6-ab8c-9e36657c8343",
+          "e58b025c-effe-5313-8882-85d2da92785b"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": false,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": false
+      },
+      "task_success": false,
+      "error": {
+        "type": "RateLimitError",
+        "message": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kvwgfg1kfc28p2v3ddegxyj7` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198450, Requested 2206. Please try again in 4m43.392s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+      },
+      "provider_errors": [
+        {
+          "agent": "grounded_answer",
+          "model": "openai/gpt-oss-20b",
+          "provider": "groq"
+        }
+      ],
+      "latency_ms": 1477.35,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 10.19
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1016.24
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.21
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 189.82
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1002,
+          "output_tokens": 72,
+          "total_tokens": 1074,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010896
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 1002,
+        "output_tokens": 72,
+        "total_tokens": 1074,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1002,
+            "output_tokens": 72,
+            "total_tokens": 1074,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010896,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null,
+            "usage_available": false,
+            "call_error": true,
+            "estimated_cost_usd": null,
+            "agent": "grounded_answer"
+          }
+        ]
+      }
+    }
+  ]
+}

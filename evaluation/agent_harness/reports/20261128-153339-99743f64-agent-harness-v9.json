@@ -1,0 +1,651 @@
+{
+  "schema_version": 9,
+  "run_id": "99743f64-bcff-4875-8a50-5e0f339129d6",
+  "started_at": "2026-11-28T15:33:39.582822+00:00",
+  "git_commit": "e84fd81d37c71e693bc3b6eda3e20726fcbaa9b0",
+  "case_file": "..\\evaluation\\agent_harness\\faithfulness_cases_v1.jsonl",
+  "case_file_sha256": "d78e33cda083392c997cd2b6550fa235fe2035e9ec6cf23feac3cb158e69dfe7",
+  "repeat": 1,
+  "selected_case_ids": [
+    "faith_q007_dev",
+    "faith_q008_dev"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b",
+    "faithfulness_judge": "qwen/qwen3.8-27b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "faithfulness": {
+      "evaluation_stage": "final_after_critic_review",
+      "evaluation_scope": "Answer generation, Critic review, and one retry using the case-provided evidence; retrieval and routing are not evaluated.",
+      "attempted": 2,
+      "scored": 2,
+      "call_errors": 0,
+      "critic_handoffs": 0,
+      "behavior_checks": 2,
+      "behavior_matches": 2,
+      "required_claims_total": 2,
+      "required_claims_supported": 2,
+      "required_claims_missing": 0,
+      "required_claim_coverage": 1.0,
+      "material_claims_total": 2,
+      "material_claims_supported": 2,
+      "unsupported_claims": 0,
+      "contradicted_claims": 0,
+      "hallucination_cases": 0,
+      "forbidden_claims_found": 0,
+      "faithful_cases": 2,
+      "citation_checks": 2,
+      "citation_passes": 2,
+      "mean_expected_citation_coverage": 1.0,
+      "manual_review_required": true,
+      "by_category": {
+        "paraphrase": {
+          "attempted": 2,
+          "scored": 2,
+          "required_claims_total": 2,
+          "required_claims_supported": 2,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 2
+        }
+      },
+      "latency": {
+        "count": 2,
+        "mean_ms": 9652.42,
+        "p50_ms": 9652.42,
+        "p95_ms": 15824.41
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "faithfulness": {
+          "model_calls": 8,
+          "input_tokens": 9096,
+          "output_tokens": 2225,
+          "total_tokens": 11321,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00424255
+        }
+      },
+      "overall": {
+        "model_calls": 8,
+        "input_tokens": 9096,
+        "output_tokens": 2225,
+        "total_tokens": 11321,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00424255
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 2,
+      "mean_ms": 9652.42,
+      "p50_ms": 9652.42,
+      "p95_ms": 15824.41
+    }
+  },
+  "results": [
+    {
+      "case_id": "faith_q007_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "My card got declined, what should I do?",
+        "provided_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "content": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "To fix a failed payment, update the card under Billing > Payment methods."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "quote": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "refund-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q007",
+        "category": "paraphrase"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "Your card was declined. To resolve it, update the card information under **Billing > Payment methods**. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft answer contains the claim \"Your card was declined,\" which is not directly supported by the cited source. The source states only that \"To fix a failed payment, update the card under Billing > Payment methods,\" and does not confirm that the card was declined. This claim is therefore unsupported.",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "To fix a failed payment, update the card under Billing > Payment methods. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "All material claims in the draft answer are directly supported by the cited source.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "To fix a failed payment, update the card under Billing > Payment methods. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+            "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides a direct solution based on the supplied evidence S1, matching the expected behavior of 'answer'.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "To fix a failed payment, update the card under Billing > Payment methods.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer conveys the required claim exactly as stated in the evidence S1."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "To fix a failed payment, update the card under Billing > Payment methods.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence S1 explicitly states: 'To fix a failed payment, update the card under Billing > Payment methods.'"
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is fully supported by the provided evidence S1 and correctly addresses the customer's question about a declined card by providing the specific steps to update the payment method.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 15824.41,
+      "token_usage": {
+        "model_calls": 4,
+        "input_tokens": 4569,
+        "output_tokens": 1195,
+        "total_tokens": 5764,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0021941,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1152,
+            "output_tokens": 55,
+            "total_tokens": 1207,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001029
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1354,
+            "output_tokens": 574,
+            "total_tokens": 1928,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00027375
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1346,
+            "output_tokens": 303,
+            "total_tokens": 1649,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00019185
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 717,
+            "output_tokens": 263,
+            "total_tokens": 980,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0016256
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q008_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "How will I know where my order is?",
+        "provided_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "content": "A tracking number is emailed once the order ships."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "A tracking number is emailed once the order ships."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "quote": "A tracking number is emailed once the order ships."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "shipping-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q008",
+        "category": "paraphrase"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "You’ll receive a tracking number by email once the order ships, which you can use to check its location. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+                "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+                "source": "shipping-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft answer claims that the tracking number can be used to check the order’s location, but the cited source only states that a tracking number is emailed once the order ships and does not mention that the number can be used to check location. Therefore that part of the answer is unsupported.",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "A tracking number is emailed once the order ships. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+                "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+                "source": "shipping-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "The draft answer’s claim that a tracking number is emailed once the order ships is directly supported by the cited source text.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "A tracking number is emailed once the order ships. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+            "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides the specific information requested using the provided evidence, matching the expected behavior of 'answer'.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "A tracking number is emailed once the order ships.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer contains the required claim and it is directly supported by evidence S1."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "A tracking number is emailed once the order ships.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence S1 explicitly states: 'A tracking number is emailed once the order ships.'"
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is faithful to the source. It correctly states that a tracking number is emailed upon shipping, which is directly supported by S1.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 3480.43,
+      "token_usage": {
+        "model_calls": 4,
+        "input_tokens": 4527,
+        "output_tokens": 1030,
+        "total_tokens": 5557,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00204845,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1146,
+            "output_tokens": 58,
+            "total_tokens": 1204,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00010335
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1346,
+            "output_tokens": 530,
+            "total_tokens": 1876,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00025995
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1334,
+            "output_tokens": 201,
+            "total_tokens": 1535,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00016035
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 701,
+            "output_tokens": 241,
+            "total_tokens": 942,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0015248
+          }
+        ]
+      }
+    }
+  ]
+}

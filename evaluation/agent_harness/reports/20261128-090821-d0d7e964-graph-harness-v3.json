@@ -1,0 +1,303 @@
+{
+  "schema_version": 3,
+  "run_id": "d0d7e964-09e7-4d71-bc9d-dd88db11c02d",
+  "started_at": "2026-11-28T09:08:21.519640+00:00",
+  "git_commit": "dcee408b939ede2d6c7a993d6148d5eecf894d35",
+  "case_file": "..\\evaluation\\agent_harness\\password_reset_critic_v1.jsonl",
+  "case_file_sha256": "7b6f6ada37856ad9078bff25076e5d6781f4fff3ecbfb2cd6647cd325cc354e6",
+  "repeat": 1,
+  "selected_case_ids": [
+    "password_reset_critic"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 23960.81,
+      "p50_ms": 23960.81,
+      "p95_ms": 23960.81
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1887,
+          "output_tokens": 268,
+          "total_tokens": 2155,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000221925
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1702,
+          "output_tokens": 66,
+          "total_tokens": 1768,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00014745
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 77,
+          "total_tokens": 1147,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001164
+        }
+      },
+      "overall": {
+        "model_calls": 3,
+        "input_tokens": 4659,
+        "output_tokens": 411,
+        "total_tokens": 5070,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001533375
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "password_reset_critic",
+      "repeat_index": 1,
+      "input": {
+        "question": "I forgot my credentials and cannot sign in",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "answer_contains": [
+          "Forgot password",
+          "login page"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking about the procedure to recover access to their account, which is a general question about account security and recovery procedures covered by support policies.",
+        "retrieval_question": "I forgot my credentials and cannot sign in",
+        "retrieved_chunk_count": 10,
+        "answer": "You can reset your password by clicking the “Forgot password” link on the login page. A reset link will be emailed to you and is valid for 30 minutes [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "2291743c-dbd6-5686-8265-5142d9452040",
+            "document_id": "6b398deb-db61-4094-8646-70eb85aea4f6",
+            "source": "account-security.md",
+            "page": null,
+            "heading": "Resetting a password"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "2291743c-dbd6-5686-8265-5142d9452040",
+          "50875514-8893-5d06-a6cb-ba5d8641cf0b",
+          "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "8562009e-3e13-5148-aa42-9bfa24218d6b",
+          "9be398e3-de04-55c2-991e-b595cc4af90d",
+          "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "dc5186e1-bd7d-5c59-8b11-06761f0024d4",
+          "dcfb6911-629f-5179-bf4f-4c92437b068a"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 23960.81,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 10.85
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 16072.21
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.77
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 6378.45
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 644.87
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 852.53
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 77,
+          "total_tokens": 1147,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001164
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1702,
+          "output_tokens": 66,
+          "total_tokens": 1768,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00014745
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1887,
+          "output_tokens": 268,
+          "total_tokens": 2155,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000221925
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 4659,
+        "output_tokens": 411,
+        "total_tokens": 5070,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001533375,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1070,
+            "output_tokens": 77,
+            "total_tokens": 1147,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001164,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1702,
+            "output_tokens": 66,
+            "total_tokens": 1768,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00014745,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1887,
+            "output_tokens": 268,
+            "total_tokens": 2155,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000221925,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

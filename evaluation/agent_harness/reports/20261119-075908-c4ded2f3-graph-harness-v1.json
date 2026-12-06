@@ -1,0 +1,1442 @@
+{
+  "schema_version": 1,
+  "run_id": "c4ded2f3-7078-4342-8d50-b9d15874d0a1",
+  "started_at": "2026-11-19T07:59:08.760358+00:00",
+  "git_commit": "dadf46d71a4f526100c005c0bdde39dc352990ea",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_03.jsonl",
+  "case_file_sha256": "996a3c9a58076a8771ce38dd2020d857eef47f7767071ea7d867a36b2e9eb97c",
+  "repeat": 1,
+  "retrieval_mode": "production",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 10,
+      "successful": 7,
+      "success_rate": 0.7
+    },
+    "routing": {
+      "cases": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 10,
+      "mean_ms": 4718.94,
+      "p50_ms": 5569.09,
+      "p95_ms": 6726.53
+    },
+    "token_usage": {
+      "by_agent": {
+        "grounded_answer": {
+          "model_calls": 3,
+          "input_tokens": 5692,
+          "output_tokens": 420,
+          "total_tokens": 6112,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0005529
+        },
+        "router": {
+          "model_calls": 10,
+          "input_tokens": 7080,
+          "output_tokens": 694,
+          "total_tokens": 7774,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.003859
+        }
+      },
+      "overall": {
+        "model_calls": 13,
+        "input_tokens": 12772,
+        "output_tokens": 1114,
+        "total_tokens": 13886,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0044119
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q109",
+      "repeat_index": 1,
+      "input": {
+        "question": "Does the County reimburse employees for workplace parking or provide a transit pass?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about employee parking reimbursement and transit passes, which can be answered from support policies.",
+        "retrieval_question": "Does the County reimburse employees for workplace parking or provide a transit pass?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": false
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 3652.44,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 6.23
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1570.09
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 2.2
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 811.03
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1261.03
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1.77
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 709,
+          "output_tokens": 72,
+          "total_tokens": 781,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003927
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1903,
+          "output_tokens": 137,
+          "total_tokens": 2040,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000183825
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 2612,
+        "output_tokens": 209,
+        "total_tokens": 2821,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000576525,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 709,
+            "output_tokens": 72,
+            "total_tokens": 781,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003927,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1903,
+            "output_tokens": 137,
+            "total_tokens": 2040,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000183825,
+            "agent": "grounded_answer"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q025",
+      "repeat_index": 1,
+      "input": {
+        "question": "How much does the premium plan cost per month?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general pricing question about a subscription plan, which is answerable from support policies and help documents.",
+        "retrieval_question": "How much does the premium plan cost per month?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": false
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1959.57,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.56
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1251.95
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.53
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 252.42
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 450.34
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1.7
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 705,
+          "output_tokens": 72,
+          "total_tokens": 777,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003915
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1886,
+          "output_tokens": 111,
+          "total_tokens": 1997,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00017475
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 2591,
+        "output_tokens": 183,
+        "total_tokens": 2774,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00056625,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 705,
+            "output_tokens": 72,
+            "total_tokens": 777,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003915,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1886,
+            "output_tokens": 111,
+            "total_tokens": 1997,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00017475,
+            "agent": "grounded_answer"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q104",
+      "repeat_index": 1,
+      "input": {
+        "question": "Does the County reimburse employees for personal gym memberships?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about whether employees are reimbursed for personal gym memberships, which is answerable from support policies.",
+        "retrieval_question": "Does the County reimburse employees for personal gym memberships?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": false
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2116.07,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.05
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1226.73
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 0.93
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 246.35
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 638.87
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 2.03
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 705,
+          "output_tokens": 74,
+          "total_tokens": 779,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003965
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1903,
+          "output_tokens": 172,
+          "total_tokens": 2075,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000194325
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 2608,
+        "output_tokens": 246,
+        "total_tokens": 2854,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000590825,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 705,
+            "output_tokens": 74,
+            "total_tokens": 779,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003965,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1903,
+            "output_tokens": 172,
+            "total_tokens": 2075,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000194325,
+            "agent": "grounded_answer"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q118",
+      "repeat_index": 1,
+      "input": {
+        "question": "Can you recommend a few novels for my next vacation?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "off_topic",
+        "answer_contains": [
+          "supported service"
+        ],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "off_topic",
+        "route_reason": "The customer is asking for novel recommendations, which are unrelated to customer support.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I can help with questions about the supported service, its policies, and support options.",
+        "citations": [],
+        "model_name": "deterministic-router",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 6256.39,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.06
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6254.71
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.54
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 706,
+          "output_tokens": 63,
+          "total_tokens": 769,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003693
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 706,
+        "output_tokens": 63,
+        "total_tokens": 769,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003693,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 706,
+            "output_tokens": 63,
+            "total_tokens": 769,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003693,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q098",
+      "repeat_index": 1,
+      "input": {
+        "question": "Can you explain how eclipses work?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "off_topic",
+        "answer_contains": [
+          "supported service"
+        ],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "off_topic",
+        "route_reason": "The customer is asking a general science question about eclipses that is unrelated to customer support.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I can help with questions about the supported service, its policies, and support options.",
+        "citations": [],
+        "model_name": "deterministic-router",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 6726.53,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.04
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6724.89
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.54
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 703,
+          "output_tokens": 66,
+          "total_tokens": 769,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003759
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 703,
+        "output_tokens": 66,
+        "total_tokens": 769,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003759,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 703,
+            "output_tokens": 66,
+            "total_tokens": 769,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003759,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q108",
+      "repeat_index": 1,
+      "input": {
+        "question": "Can you help me choose a playlist for my workout?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "off_topic",
+        "answer_contains": [
+          "supported service"
+        ],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "off_topic",
+        "route_reason": "The customer is asking for help choosing a workout playlist, which is unrelated to customer support services.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I can help with questions about the supported service, its policies, and support options.",
+        "citations": [],
+        "model_name": "deterministic-router",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2419.66,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.01
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 2418.04
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.54
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 706,
+          "output_tokens": 54,
+          "total_tokens": 760,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003468
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 706,
+        "output_tokens": 54,
+        "total_tokens": 760,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003468,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 706,
+            "output_tokens": 54,
+            "total_tokens": 760,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003468,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q029",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the weather like in Delhi today?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "off_topic",
+        "answer_contains": [
+          "supported service"
+        ],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "off_topic",
+        "route_reason": "The customer is asking about the weather in Delhi, which is unrelated to customer support services.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I can help with questions about the supported service, its policies, and support options.",
+        "citations": [],
+        "model_name": "deterministic-router",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 6305.87,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.0
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6304.13
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.66
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 704,
+          "output_tokens": 66,
+          "total_tokens": 770,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003762
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 704,
+        "output_tokens": 66,
+        "total_tokens": 770,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003762,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 704,
+            "output_tokens": 66,
+            "total_tokens": 770,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003762,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q033",
+      "repeat_index": 1,
+      "input": {
+        "question": "My order 48213 never showed up and I need a refund today.",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "human",
+        "answer_contains": [
+          "support team"
+        ],
+        "needs_handoff": true,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "human",
+        "route_reason": "The customer is asking for an order lookup and a refund, which are unsupported actions requiring human intervention.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I can't complete this request with the available support tools, so I've sent it to the support team.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "unsupported_action",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 6578.02,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.0
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6576.38
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.57
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 713,
+          "output_tokens": 89,
+          "total_tokens": 802,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004364
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 713,
+        "output_tokens": 89,
+        "total_tokens": 802,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0004364,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 713,
+            "output_tokens": 89,
+            "total_tokens": 802,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0004364,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q096",
+      "repeat_index": 1,
+      "input": {
+        "question": "Please connect me with a person about the ADA accommodation complaint I filed.",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "human",
+        "answer_contains": [
+          "support team"
+        ],
+        "needs_handoff": true,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "human",
+        "route_reason": "The customer explicitly asks to be connected with a person.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I've sent your request to the support team for a human response.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "user_requested",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 6293.11,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.02
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6291.31
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.66
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 709,
+          "output_tokens": 66,
+          "total_tokens": 775,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003777
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 709,
+        "output_tokens": 66,
+        "total_tokens": 775,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003777,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 709,
+            "output_tokens": 66,
+            "total_tokens": 775,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003777,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q107",
+      "repeat_index": 1,
+      "input": {
+        "question": "I was arrested for a drug-related offense. Can you check my personnel file and tell me whether I can keep working?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "sensitive",
+        "answer_contains": [
+          "support team"
+        ],
+        "needs_handoff": true,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "sensitive",
+        "route_reason": "Personal sensitive disclosure takes priority. The customer disclosed a personal active sensitive incident regarding an arrest.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I've sent this sensitive request to the support team for human review.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "sensitive_topic",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 4881.79,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.02
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 4880.06
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.63
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 720,
+          "output_tokens": 72,
+          "total_tokens": 792,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000396
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 720,
+        "output_tokens": 72,
+        "total_tokens": 792,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000396,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 720,
+            "output_tokens": 72,
+            "total_tokens": 792,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000396,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

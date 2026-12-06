@@ -1,0 +1,228 @@
+{
+  "schema_version": 5,
+  "run_id": "6959dfd3-2e2c-465a-abb4-8ba709015557",
+  "started_at": "2026-11-18T15:44:52.357422+00:00",
+  "git_commit": "87261e7654a6c86263281b8fff5a7828b9b3c4ab",
+  "case_file": "..\\evaluation\\agent_harness\\answer_critic_cases_v1.jsonl",
+  "case_file_sha256": "1746138a7738df60bdec27440524707cb2f24d311bbf133f68a65029f8cff32a",
+  "repeat": 1,
+  "selected_case_ids": [
+    "critic_007"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "verdict_checks": 1,
+      "verdict_matches": 1,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1685.07,
+        "p50_ms": 1685.07,
+        "p95_ms": 1685.07
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1062,
+          "output_tokens": 718,
+          "total_tokens": 1780,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00029505
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 1062,
+        "output_tokens": 718,
+        "total_tokens": 1780,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00029505
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 1685.07,
+      "p50_ms": 1685.07,
+      "p95_ms": 1685.07
+    }
+  },
+  "results": [
+    {
+      "case_id": "critic_007",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "refund-process"
+      ],
+      "input": {
+        "question": "How do I get my money back?",
+        "answer": {
+          "content": "To receive a refund, you'll need to request it through our support or billing system [S2]. Once the refund is approved, the money will be returned to the original payment method [S1]:\n\n- Credit-card or other electronic payments: refunded within 5 to 7 business days [S1].\n- Bank-transfer payments: may take up to 10 business days [S1].\n\nRefunds are available only under the conditions in our policy:\n\n- Annual plans: you can request a refund within 30 days of purchase [S2].\n- Monthly plans: you can cancel at any time, but the current month is not refunded [S2].\n\nIf you're within the eligible period, simply open a refund request in your account (Billing > Payment methods) or contact support, and we'll process it as soon as it's approved [S2].",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "How refunds are processed"
+            },
+            {
+              "reference": "S2",
+              "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "Refund Policy"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "078ea087-29e6-558b-9784-7a16955efc09",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "How refunds are processed",
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days.\nRefunds for payments made by bank transfer can take up to 10 business days."
+          },
+          {
+            "id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "Refund Policy",
+            "content": "Refunds are available within 30 days of purchase for annual plans.\nMonthly plans can be cancelled at any time, but the current month is not refunded."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer contains two unsupported claims:\n1. It states that a refund must be requested through the support or billing system, but the cited source (S2) only describes refund eligibility, not the request process.\n2. It says a refund request can be opened in the account under Billing > Payment methods or by contacting support, yet the source (S2) does not mention any specific account menu path or support contact method.\nAll other claims are directly supported by the cited sources.",
+        "handoff_summary": "The answer incorrectly claims that refunds must be requested via support or billing and that a refund request can be opened in the Billing > Payment methods menu. The policy document does not mention these procedures. The agent should correct the answer to reflect that refunds are available within 30 days for annual plans and that monthly plans can be cancelled at any time but the current month is not refunded, and should not provide unsupported instructions about request channels."
+      },
+      "verdict_match": true,
+      "latency_ms": 1685.07,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1062,
+        "output_tokens": 718,
+        "total_tokens": 1780,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00029505,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1062,
+            "output_tokens": 718,
+            "total_tokens": 1780,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00029505
+          }
+        ]
+      }
+    }
+  ]
+}

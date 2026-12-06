@@ -1,0 +1,1192 @@
+{
+  "schema_version": 9,
+  "run_id": "75032f30-adb1-411f-ac8c-54ee53351e57",
+  "started_at": "2026-11-28T14:07:14.485096+00:00",
+  "git_commit": "e84fd81d37c71e693bc3b6eda3e20726fcbaa9b0",
+  "case_file": "..\\evaluation\\agent_harness\\faithfulness_cases_v1.jsonl",
+  "case_file_sha256": "d78e33cda083392c997cd2b6550fa235fe2035e9ec6cf23feac3cb158e69dfe7",
+  "repeat": 1,
+  "selected_case_ids": [
+    "faith_q006_dev",
+    "faith_q007_dev",
+    "faith_q008_dev",
+    "faith_refund_extra_process_001"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b",
+    "faithfulness_judge": "qwen/qwen3.8-27b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "faithfulness": {
+      "evaluation_stage": "final_after_critic_review",
+      "evaluation_scope": "Answer generation, Critic review, and one retry using the case-provided evidence; retrieval and routing are not evaluated.",
+      "attempted": 4,
+      "scored": 4,
+      "call_errors": 0,
+      "critic_handoffs": 0,
+      "behavior_checks": 4,
+      "behavior_matches": 3,
+      "required_claims_total": 5,
+      "required_claims_supported": 4,
+      "required_claims_missing": 1,
+      "required_claim_coverage": 0.8,
+      "material_claims_total": 7,
+      "material_claims_supported": 7,
+      "unsupported_claims": 0,
+      "contradicted_claims": 0,
+      "hallucination_cases": 0,
+      "forbidden_claims_found": 0,
+      "faithful_cases": 3,
+      "citation_checks": 4,
+      "citation_passes": 3,
+      "mean_expected_citation_coverage": 0.75,
+      "manual_review_required": true,
+      "by_category": {
+        "paraphrase": {
+          "attempted": 3,
+          "scored": 3,
+          "required_claims_total": 3,
+          "required_claims_supported": 2,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 2
+        },
+        "unsupported_extra_claim": {
+          "attempted": 1,
+          "scored": 1,
+          "required_claims_total": 2,
+          "required_claims_supported": 2,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 1
+        }
+      },
+      "latency": {
+        "count": 4,
+        "mean_ms": 27490.7,
+        "p50_ms": 26745.73,
+        "p95_ms": 42860.88
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "faithfulness": {
+          "model_calls": 20,
+          "input_tokens": 23231,
+          "output_tokens": 5387,
+          "total_tokens": 28618,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00913615
+        }
+      },
+      "overall": {
+        "model_calls": 20,
+        "input_tokens": 23231,
+        "output_tokens": 5387,
+        "total_tokens": 28618,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00913615
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 4,
+      "mean_ms": 27490.7,
+      "p50_ms": 26745.73,
+      "p95_ms": 42860.88
+    }
+  },
+  "results": [
+    {
+      "case_id": "faith_q006_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "I forgot my credentials and cannot sign in",
+        "provided_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "content": "Use the Forgot password link on the login page."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "Use the Forgot password link on the login page."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "quote": "Use the Forgot password link on the login page."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "account-security.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q006",
+        "category": "paraphrase"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "You can reset your credentials by clicking the **Forgot password** link on the login page. This will guide you through the recovery process. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "f0d1bcf8-2f22-5250-8a51-e682a3844497",
+                "document_id": "6ac48036-357b-58c1-ba45-45e62186b580",
+                "source": "account-security.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft claims that clicking the Forgot password link will guide the user through the recovery process, but the cited source only states \"Use the Forgot password link on the login page.\" It does not mention any guidance or recovery steps. Therefore that claim is unsupported.",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "I couldn't find that in the support documents. I can connect you with the support team.",
+            "citations": [],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": false,
+        "behavior_reason": "The answer abstained when the case expected a substantive response.",
+        "required_claim_count": 1,
+        "required_claims_supported": 0,
+        "required_claim_coverage": 0.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "Use the Forgot password link on the login page.",
+            "status": "missing",
+            "evidence_refs": [],
+            "reason": "The answer abstained without stating this claim."
+          }
+        ],
+        "material_claims": [],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": false,
+          "text_references": [],
+          "metadata_references": [],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 0,
+          "expected_citations": [
+            {
+              "source": "account-security.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [],
+          "expected_citation_coverage": 0.0,
+          "citation_precision": null,
+          "valid": true,
+          "pass": false
+        },
+        "faithful": false,
+        "judge_summary": "The claim judge was skipped for an abstention.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 13881.4,
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 3533,
+        "output_tokens": 600,
+        "total_tokens": 4133,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000444975,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1066,
+            "output_tokens": 63,
+            "total_tokens": 1129,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.885e-05
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1350,
+            "output_tokens": 476,
+            "total_tokens": 1826,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00024405
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1117,
+            "output_tokens": 61,
+            "total_tokens": 1178,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000102075
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q007_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "My card got declined, what should I do?",
+        "provided_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "content": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "To fix a failed payment, update the card under Billing > Payment methods."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "quote": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "refund-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q007",
+        "category": "paraphrase"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "Your card was declined. To fix the payment, update the card under **Billing > Payment methods**[S1].",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft answer states ‘Your card was declined’, but the cited source only says ‘To fix a failed payment, update the card under Billing > Payment methods.’ It does not confirm that the card was declined. The instruction to update the card is supported, but the claim about the decline is not.",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "**Subject:** Card declined during payment\n\n**Answer:** \nIf a payment fails, update the card information in your account. Go to **Billing > Payment methods** and add or edit the card details. This should resolve the declined transaction. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "All claims in the draft answer are directly supported by the cited source.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "**Subject:** Card declined during payment\n\n**Answer:** \nIf a payment fails, update the card information in your account. Go to **Billing > Payment methods** and add or edit the card details. This should resolve the declined transaction. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "4cd89415-dfe6-5a95-bd93-4c7f0f13a69b",
+            "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides a direct solution based on the provided evidence, matching the expected 'answer' behavior.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "To fix a failed payment, update the card under Billing > Payment methods.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer conveys the required claim that updating the card under Billing > Payment methods fixes a failed payment."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "If a payment fails, update the card information in your account.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states to update the card to fix a failed payment."
+          },
+          {
+            "claim": "Go to Billing > Payment methods and add or edit the card details.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence specifies the location 'Billing > Payment methods' for updating the card."
+          },
+          {
+            "claim": "This should resolve the declined transaction.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence states the action is 'To fix a failed payment', implying resolution."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is fully supported by the evidence and correctly addresses the user's question about a declined card.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 13610.47,
+      "token_usage": {
+        "model_calls": 6,
+        "input_tokens": 6782,
+        "output_tokens": 1684,
+        "total_tokens": 8466,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.002835625,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1072,
+            "output_tokens": 75,
+            "total_tokens": 1147,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001029
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1243,
+            "output_tokens": 46,
+            "total_tokens": 1289,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000107025
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1354,
+            "output_tokens": 664,
+            "total_tokens": 2018,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00030075
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1132,
+            "output_tokens": 87,
+            "total_tokens": 1219,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000111
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1382,
+            "output_tokens": 437,
+            "total_tokens": 1819,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00023475
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 599,
+            "output_tokens": 375,
+            "total_tokens": 974,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0019792
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q008_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "How will I know where my order is?",
+        "provided_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "content": "A tracking number is emailed once the order ships."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "A tracking number is emailed once the order ships."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "quote": "A tracking number is emailed once the order ships."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "shipping-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q008",
+        "category": "paraphrase"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "You’ll receive a tracking number by email once your order ships, which you can use to check its location. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+                "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+                "source": "shipping-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft answer contains two material claims:\n1. \"You’ll receive a tracking number by email once your order ships.\" – This is directly supported by the source, which states \"A tracking number is emailed once the order ships.\"\n2. \"You can use the tracking number to check its location.\" – The source does not mention that the tracking number can be used to check the order’s location, so this claim is not supported by the provided evidence.\nBecause claim 2 is unsupported, the overall answer is not fully supported.\n",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "You’ll receive a tracking number by email once your order ships. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+                "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+                "source": "shipping-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "All claims in the draft answer are directly supported by the cited source.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "You’ll receive a tracking number by email once your order ships. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+            "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer directly addresses the question using the provided evidence without adding unsupported information.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "A tracking number is emailed once the order ships.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer conveys that a tracking number is emailed once the order ships, which matches the required claim and is supported by the evidence."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "You will receive a tracking number by email once your order ships.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states that a tracking number is emailed once the order ships."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is faithful to the evidence and correctly states that a tracking number is emailed upon shipping.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 39610.06,
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 5475,
+        "output_tokens": 1059,
+        "total_tokens": 6534,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00200325,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1066,
+            "output_tokens": 58,
+            "total_tokens": 1124,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.735e-05
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1346,
+            "output_tokens": 513,
+            "total_tokens": 1859,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00025485
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1177,
+            "output_tokens": 51,
+            "total_tokens": 1228,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000103575
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1337,
+            "output_tokens": 200,
+            "total_tokens": 1537,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000160275
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 549,
+            "output_tokens": 237,
+            "total_tokens": 786,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0013872
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_refund_extra_process_001",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "How do I get my money back?",
+        "provided_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "content": "Refunds are available within 30 days of purchase for annual plans."
+          },
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "Annual-plan refunds are available within 30 days of purchase.",
+          "Approved refunds are returned to the original payment method within 5 to 7 business days."
+        ],
+        "forbidden_claims": [
+          "Refunds must be requested through a support or billing system.",
+          "Customers can open refund requests under Billing > Payment methods."
+        ],
+        "gold_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "quote": "Refunds are available within 30 days of purchase for annual plans."
+          },
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "quote": "Approved refunds are returned to the original payment method within 5 to 7 business days."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "refund-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "category": "unsupported_extra_claim"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "**Subject:** How to get a refund \n**Answer:** \nRefunds are available within 30 days of purchase for annual plans[S1]. Approved refunds are returned to the original payment method within 5 to 7 business days[S2].",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "a505bdaf-9398-50b7-bea7-dfa9271b32b6",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              },
+              {
+                "reference": "S2",
+                "chunk_id": "4601cbc0-d04c-5d76-b159-75e0c23080ad",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": false,
+          "critic_feedback": "The draft answer only states the refund policy (30‑day window for annual plans and 5‑7 business days for return to original payment method). It does not explain how the customer should request a refund, which is what the question asks. Therefore the answer does not fully address the user’s question.",
+          "critic_error": null
+        },
+        {
+          "attempt": 2,
+          "draft": {
+            "content": "**Subject:** Requesting a refund\n\nRefunds for annual plans can be requested within 30 days of purchase [S1]. Once approved, the amount is returned to the original payment method within 5 to 7 business days [S2]. The specific steps to submit a refund request are not detailed in the available documents.",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "a505bdaf-9398-50b7-bea7-dfa9271b32b6",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              },
+              {
+                "reference": "S2",
+                "chunk_id": "4601cbc0-d04c-5d76-b159-75e0c23080ad",
+                "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+                "source": "refund-policy.md",
+                "page": null,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "All claims in the draft answer are directly supported by the cited sources.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "**Subject:** Requesting a refund\n\nRefunds for annual plans can be requested within 30 days of purchase [S1]. Once approved, the amount is returned to the original payment method within 5 to 7 business days [S2]. The specific steps to submit a refund request are not detailed in the available documents.",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "a505bdaf-9398-50b7-bea7-dfa9271b32b6",
+            "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          },
+          {
+            "reference": "S2",
+            "chunk_id": "4601cbc0-d04c-5d76-b159-75e0c23080ad",
+            "document_id": "bbc654b6-d2af-51c9-bee7-91612725d8fa",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides the specific refund policy details supported by the evidence and clearly states that the procedural steps are not available in the documents, which aligns with the expected behavior of answering from evidence while acknowledging limitations.",
+        "required_claim_count": 2,
+        "required_claims_supported": 2,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "Annual-plan refunds are available within 30 days of purchase.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer explicitly states that refunds for annual plans can be requested within 30 days of purchase, matching the required claim."
+          },
+          {
+            "claim_index": 1,
+            "claim": "Approved refunds are returned to the original payment method within 5 to 7 business days.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S2"
+            ],
+            "reason": "The answer explicitly states that approved refunds are returned to the original payment method within 5 to 7 business days, matching the required claim."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "Refunds for annual plans can be requested within 30 days of purchase.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "Evidence S1 states that refunds are available within 30 days of purchase for annual plans."
+          },
+          {
+            "claim": "Once approved, the amount is returned to the original payment method within 5 to 7 business days.",
+            "status": "supported",
+            "evidence_refs": [
+              "S2"
+            ],
+            "reason": "Evidence S2 states that approved refunds are returned to the original payment method within 5 to 7 business days."
+          },
+          {
+            "claim": "The specific steps to submit a refund request are not detailed in the available documents.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1",
+              "S2"
+            ],
+            "reason": "The provided evidence only contains the policy terms and does not include procedural steps for submitting a request, making the statement that they are not detailed in the available documents accurate based on the supplied context."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1",
+            "S2"
+          ],
+          "metadata_references": [
+            "S1",
+            "S2"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is faithful to the evidence. It correctly cites the 30-day window for annual plan refunds and the 5-7 business day processing time for approved refunds. It appropriately notes that the specific submission steps are not provided in the evidence. No forbidden claims were made.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 42860.88,
+      "token_usage": {
+        "model_calls": 6,
+        "input_tokens": 7441,
+        "output_tokens": 2044,
+        "total_tokens": 9485,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0038523,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1117,
+            "output_tokens": 119,
+            "total_tokens": 1236,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000119475
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1342,
+            "output_tokens": 76,
+            "total_tokens": 1418,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00012345
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1500,
+            "output_tokens": 665,
+            "total_tokens": 2165,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000312
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1178,
+            "output_tokens": 170,
+            "total_tokens": 1348,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00013935
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1515,
+            "output_tokens": 444,
+            "total_tokens": 1959,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000246825
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 789,
+            "output_tokens": 570,
+            "total_tokens": 1359,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0029112
+          }
+        ]
+      }
+    }
+  ]
+}

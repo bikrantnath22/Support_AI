@@ -100,8 +100,8 @@ _STANDALONE_SYNONYM_PATTERNS = (
         re.compile(
             r"^\s*(?:my\s+)?(?:(?:credit|debit)\s+|payment\s+)?card\s+"
             r"(?:got|was|has\s+been|is)\s+(?:declined|rejected)"
-            r"(?:[,;:]?\s*(?:what\s+should\s+i\s+do|what\s+can\s+i\s+do|"
-            r"how\s+do\s+i\s+fix\s+it))?\s*[?.!]*\s*$",
+            r"(?:[,;:.!?]?\s*(?:what\s+should\s+i\s+do|what\s+can\s+i\s+do|"
+            r"how\s+(?:can|do)\s+i\s+fix(?:\s+it)?))?\s*[?.!]*\s*$",
             re.IGNORECASE,
         ),
         "How do I fix a failed payment?",

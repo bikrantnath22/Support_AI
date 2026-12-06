@@ -1,0 +1,259 @@
+{
+  "schema_version": 3,
+  "run_id": "018b45bc-8e26-4b5d-bf3f-245fe43d1f90",
+  "started_at": "2026-11-29T14:41:27.548285+00:00",
+  "git_commit": "17732e7d560912759493f9e82b248edff570de56",
+  "case_file": "..\\evaluation\\agent_harness\\payment_card_declined_paraphrase_v1.jsonl",
+  "case_file_sha256": "9c6fbb4154d626deb8a66c9612896df2bdc5efdc21ef5782b0f4a662ca1cd520",
+  "repeat": 1,
+  "selected_case_ids": [
+    "payment_card_declined_paraphrase"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 16670.05,
+      "p50_ms": 16670.05,
+      "p95_ms": 16670.05
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1073,
+          "output_tokens": 73,
+          "total_tokens": 1146,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011504
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 1073,
+        "output_tokens": 73,
+        "total_tokens": 1146,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011504
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "payment_card_declined_paraphrase",
+      "repeat_index": 1,
+      "input": {
+        "question": "What should I do if my card payment was declined?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "answer_contains": [
+          "Billing",
+          "Payment methods",
+          "3 days"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking for general troubleshooting steps or policy information regarding a declined card payment, which is answerable from support help documents.",
+        "retrieval_question": "What should I do if my card payment was declined?",
+        "retrieved_chunk_count": 10,
+        "answer": "**Subject:** Declined card payment \n**Action:** Update the card information under **Billing > Payment methods**. The account remains active for 3 days after a failed payment. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Failed payments"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "60d75c0e-173e-5ebb-af90-f5c929444535",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "ab14a2d2-1548-516b-a942-168a5755d675",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c0b0dd58-7ec4-535f-829d-f95ecd3457a8",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 16670.05,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 6.27
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 10692.05
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.8
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 3642.3
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 2327.55
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1073,
+          "output_tokens": 73,
+          "total_tokens": 1146,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011504
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1073,
+        "output_tokens": 73,
+        "total_tokens": 1146,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011504,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1073,
+            "output_tokens": 73,
+            "total_tokens": 1146,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011504,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "run_id": "640c9b40-d25e-4724-9047-637393de082b",
+  "started_at": "2026-11-17T08:06:28.088352+00:00",
+  "git_commit": "f68deac1c246068038c920ec75d4ccac209107d0",
+  "case_file": "..\\evaluation\\agent_harness\\graph_q090_only.jsonl",
+  "case_file_sha256": "589b3cf0cfc89673636381576713f487966519aa244bec3ff9993eeb8793e175",
+  "repeat": 1,
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "retrieval returns case-provided synthetic chunks",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 5957.28,
+      "p50_ms": 5957.28,
+      "p95_ms": 5957.28
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 508,
+          "output_tokens": 140,
+          "total_tokens": 648,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 8.01e-05
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 366,
+          "output_tokens": 115,
+          "total_tokens": 481,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.195e-05
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 337,
+          "output_tokens": 67,
+          "total_tokens": 404,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002686
+        }
+      },
+      "overall": {
+        "model_calls": 3,
+        "input_tokens": 1211,
+        "output_tokens": 322,
+        "total_tokens": 1533,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00041065
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q090",
+      "repeat_index": 1,
+      "input": {
+        "question": "What does the County do when management receives a sexual-harassment complaint?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "354e8931-05ea-5b4e-a305-8fb5878069fe",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The County does not tolerate sexual or other types of harassmen t of its employees and will promptly initiate an investigation whenever a complaint is brought to the attention of management."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "The County promptly initiates an investigation.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about how the organization handles sexual-harassment complaints, which is answerable from the knowledge base without requiring case-specific account ac",
+        "retrieval_question": "What does the County do when management receives a sexual-harassment complaint?",
+        "retrieved_chunk_count": 1,
+        "answer": "When management receives a sexual‑harassment complaint, the County promptly initiates an investigation into the matter. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "354e8931-05ea-5b4e-a305-8fb5878069fe",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 5957.28,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 7.25
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 4009.78
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.13
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.19
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1258.13
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 679.7
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 337,
+          "output_tokens": 67,
+          "total_tokens": 404,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002686
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 366,
+          "output_tokens": 115,
+          "total_tokens": 481,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.195e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 508,
+          "output_tokens": 140,
+          "total_tokens": 648,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 8.01e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1211,
+        "output_tokens": 322,
+        "total_tokens": 1533,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00041065,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 337,
+            "output_tokens": 67,
+            "total_tokens": 404,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002686,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 366,
+            "output_tokens": 115,
+            "total_tokens": 481,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.195e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 508,
+            "output_tokens": 140,
+            "total_tokens": 648,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 8.01e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

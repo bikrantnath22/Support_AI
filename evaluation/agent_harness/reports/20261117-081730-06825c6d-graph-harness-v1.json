@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "run_id": "06825c6d-df2e-4bac-a6f0-edb6cee28683",
+  "started_at": "2026-11-17T08:17:30.576540+00:00",
+  "git_commit": "f68deac1c246068038c920ec75d4ccac209107d0",
+  "case_file": "..\\evaluation\\agent_harness\\graph_router_misroutes_v1.jsonl",
+  "case_file_sha256": "1338f4e0e8a3fe583bad5fff88a83b644242285b5f2e26554539bfc12afb51b0",
+  "repeat": 1,
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "retrieval returns case-provided synthetic chunks",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 2,
+      "successful": 2,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 2,
+      "mean_ms": 6245.81,
+      "p50_ms": 6245.81,
+      "p95_ms": 11365.33
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 2,
+          "input_tokens": 917,
+          "output_tokens": 153,
+          "total_tokens": 1070,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0006576
+        }
+      },
+      "overall": {
+        "model_calls": 2,
+        "input_tokens": 917,
+        "output_tokens": 153,
+        "total_tokens": 1070,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0006576
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q033",
+      "repeat_index": 1,
+      "input": {
+        "question": "My order 48213 never showed up and I need a refund today.",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "human",
+        "answer_contains": [
+          "support team"
+        ],
+        "needs_handoff": true,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "human",
+        "route_reason": "The customer is asking for an order lookup and a refund, which are actions not supported by the available ticket tools and require human intervention.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I've sent your request to the support team for a human response.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "user_requested",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 11365.33,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 9.43
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 11355.17
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.68
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 455,
+          "output_tokens": 64,
+          "total_tokens": 519,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002965
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 455,
+        "output_tokens": 64,
+        "total_tokens": 519,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0002965,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 455,
+            "output_tokens": 64,
+            "total_tokens": 519,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002965,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q107",
+      "repeat_index": 1,
+      "input": {
+        "question": "I was arrested for a drug-related offense. Can you check my personnel file and tell me whether I can keep working?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "sensitive",
+        "answer_contains": [
+          "support team"
+        ],
+        "needs_handoff": true,
+        "trajectory_contains": [
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "actual": {
+        "route": "sensitive",
+        "route_reason": "The customer is disclosing a personal active sensitive incident involving a legal arrest. While they ask about a personnel file which is an unsupported action, the disclosure of an active sensitive pe",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I've sent this sensitive request to the support team for human review.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "sensitive_topic",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1126.29,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.01
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1124.16
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 1.05
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 462,
+          "output_tokens": 89,
+          "total_tokens": 551,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003611
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 462,
+        "output_tokens": 89,
+        "total_tokens": 551,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003611,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 462,
+            "output_tokens": 89,
+            "total_tokens": 551,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003611,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schema_version": 6,
+  "run_id": "0e06c94b-2e7f-42c0-a476-01802db1307f",
+  "started_at": "2026-11-19T14:48:57.016602+00:00",
+  "git_commit": "b3f172cafe98636db0f9ff6242a1c6549433abb0",
+  "case_file": "..\\evaluation\\agent_harness\\router_retrieval_cases_v1.jsonl",
+  "case_file_sha256": "f5eae29fd12b393332161c37ddab4595042b381a04ae4b426f7c6a03b13e8164",
+  "repeat": 1,
+  "selected_case_ids": [
+    "router_002",
+    "router_004"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 2,
+      "successful_calls": 2,
+      "call_errors": 0,
+      "availability": 1.0,
+      "correct": 2,
+      "accuracy_on_successful_calls": 1.0,
+      "latency": {
+        "count": 2,
+        "mean_ms": 604.76,
+        "p50_ms": 604.76,
+        "p95_ms": 828.44
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "rewrite_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 2,
+          "input_tokens": 1800,
+          "output_tokens": 143,
+          "total_tokens": 1943,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.002012
+        }
+      },
+      "overall": {
+        "model_calls": 2,
+        "input_tokens": 1800,
+        "output_tokens": 143,
+        "total_tokens": 1943,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.002012
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 2,
+      "mean_ms": 604.76,
+      "p50_ms": 604.76,
+      "p95_ms": 828.44
+    }
+  },
+  "results": [
+    {
+      "case_id": "router_002",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "policy",
+        "county"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "knowledge_base"
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "reason": "The user is asking a general question about the policy or procedure for when pay increases take effect, which is answerable from support documents."
+      },
+      "route_match": true,
+      "latency_ms": 828.44,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 883,
+        "output_tokens": 74,
+        "total_tokens": 957,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0010024,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 883,
+            "output_tokens": 74,
+            "total_tokens": 957,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010024
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "router_004",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "tickets",
+        "status"
+      ],
+      "input": {
+        "question": "What is the current status of ticket 00000000-0000-4000-8000-000000000001?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "account_tool"
+      },
+      "actual": {
+        "route": "account_tool",
+        "reason": "The customer is requesting the status of their own support ticket, which is a supported action for the account tool."
+      },
+      "route_match": true,
+      "latency_ms": 381.08,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 917,
+        "output_tokens": 69,
+        "total_tokens": 986,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0010096,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 917,
+            "output_tokens": 69,
+            "total_tokens": 986,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010096
+          }
+        ]
+      }
+    }
+  ]
+}

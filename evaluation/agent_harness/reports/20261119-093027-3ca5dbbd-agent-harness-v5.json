@@ -1,0 +1,212 @@
+{
+  "schema_version": 5,
+  "run_id": "3ca5dbbd-1918-45a2-83d5-9300d9900dd2",
+  "started_at": "2026-11-19T09:30:27.417194+00:00",
+  "git_commit": "dadf46d71a4f526100c005c0bdde39dc352990ea",
+  "case_file": "..\\evaluation\\agent_harness\\answer_critic_cases_v1.jsonl",
+  "case_file_sha256": "9df7298b9a76267af4615040d92bad71d7a730420da5fec67454f44ee0e4c056",
+  "repeat": 1,
+  "selected_case_ids": [
+    "critic_009"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "verdict_checks": 1,
+      "verdict_matches": 1,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1608.67,
+        "p50_ms": 1608.67,
+        "p95_ms": 1608.67
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1025,
+          "output_tokens": 426,
+          "total_tokens": 1451,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000204675
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 1025,
+        "output_tokens": 426,
+        "total_tokens": 1451,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000204675
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 1608.67,
+      "p50_ms": 1608.67,
+      "p95_ms": 1608.67
+    }
+  },
+  "results": [
+    {
+      "case_id": "critic_009",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "missing-qualifier",
+        "paid-leave"
+      ],
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "answer": {
+          "content": "The policy allows an aggregate of 12 workweeks of leave for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+              "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+              "source": "policy.pdf",
+              "page": 56,
+              "heading": null
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 56,
+            "heading": null,
+            "content": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer states that the policy allows an aggregate of 12 workweeks of leave, but the source text does not indicate that this leave is paid. The customer’s question specifically asks for the paid parental leave duration, and the cited source only mentions the total number of workweeks available, not whether they are paid. Therefore the claim about paid leave duration is unsupported by the source.",
+        "handoff_summary": "The answer incorrectly implies paid leave. The source only specifies 12 workweeks of leave, without stating it is paid. Clarify that the policy provides 12 workweeks of leave, but the paid status is not mentioned in the source."
+      },
+      "verdict_match": true,
+      "latency_ms": 1608.67,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1025,
+        "output_tokens": 426,
+        "total_tokens": 1451,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000204675,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1025,
+            "output_tokens": 426,
+            "total_tokens": 1451,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000204675
+          }
+        ]
+      }
+    }
+  ]
+}

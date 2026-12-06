@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "run_id": "931acddc-b36a-44c0-b7b0-907cfd58bd38",
+  "started_at": "2026-11-20T06:01:48.567295+00:00",
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "case_file": "..\\evaluation\\agent_harness\\real_retrieval_q021_v1.jsonl",
+  "case_file_sha256": "7587432bfe16fe3ea2f1581c7204c287d913954c60f9b5e64d21d17cd741465b",
+  "repeat": 1,
+  "retrieval_mode": "production",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 4282.43,
+      "p50_ms": 4282.43,
+      "p95_ms": 4282.43
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1644,
+          "output_tokens": 541,
+          "total_tokens": 2185,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002856
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1352,
+          "output_tokens": 242,
+          "total_tokens": 1594,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000174
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1000,
+          "output_tokens": 67,
+          "total_tokens": 1067,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001068
+        }
+      },
+      "overall": {
+        "model_calls": 3,
+        "input_tokens": 3996,
+        "output_tokens": 850,
+        "total_tokens": 4846,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0015276
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q021",
+      "repeat_index": 1,
+      "input": {
+        "question": "How do I get my money back?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Annual plans can be refunded within 30 days of purchase, and approved refunds are returned to the original payment method within 5 to 7 business days.",
+        "manual_quality_review_required": true,
+        "citations_present": true,
+        "answer_contains": [
+          "30 days",
+          "5 to 7 business days"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking about the refund process, which is a general question answerable from support policies.",
+        "retrieval_question": "How do I get my money back?",
+        "retrieved_chunk_count": 10,
+        "answer": "You can receive a refund once it’s approved. Approved refunds are returned to the original payment method within 5‑7 business days (up to 10 business days for bank‑transfer payments) [S1]. For annual plans, refunds are available within 30 days of purchase; monthly plans can be cancelled anytime, but the current month isn’t refunded [S3].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "How refunds are processed"
+          },
+          {
+            "reference": "S3",
+            "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Refund Policy"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S3"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S3"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "citations_present": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 4282.43,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 12.26
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 785.16
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.93
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1513.55
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 839.27
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1130.18
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1000,
+          "output_tokens": 67,
+          "total_tokens": 1067,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001068
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1352,
+          "output_tokens": 242,
+          "total_tokens": 1594,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000174
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1644,
+          "output_tokens": 541,
+          "total_tokens": 2185,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002856
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 3996,
+        "output_tokens": 850,
+        "total_tokens": 4846,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0015276,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1000,
+            "output_tokens": 67,
+            "total_tokens": 1067,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001068,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1352,
+            "output_tokens": 242,
+            "total_tokens": 1594,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000174,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1644,
+            "output_tokens": 541,
+            "total_tokens": 2185,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002856,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

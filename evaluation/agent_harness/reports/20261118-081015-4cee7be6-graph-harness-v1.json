@@ -1,0 +1,1943 @@
+{
+  "schema_version": 1,
+  "run_id": "4cee7be6-86f4-4752-a572-8a1da7654ab8",
+  "started_at": "2026-11-18T08:10:15.401701+00:00",
+  "git_commit": "890b295df559fd7aeebfe485105c02c5991a8db6",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_02.jsonl",
+  "case_file_sha256": "7aa12da310625e2525bdb1deff0445c2a6e1ce0be3c9f86e591a3a5f0ff7a72d",
+  "repeat": 1,
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "retrieval returns case-provided synthetic chunks",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 10,
+      "successful": 10,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 10,
+      "mean_ms": 1960.1,
+      "p50_ms": 2005.01,
+      "p95_ms": 3287.6
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 8,
+          "input_tokens": 4568,
+          "output_tokens": 1018,
+          "total_tokens": 5586,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000648
+        },
+        "grounded_answer": {
+          "model_calls": 8,
+          "input_tokens": 3030,
+          "output_tokens": 1367,
+          "total_tokens": 4397,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00063735
+        },
+        "router": {
+          "model_calls": 10,
+          "input_tokens": 7091,
+          "output_tokens": 712,
+          "total_tokens": 7803,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0039073
+        }
+      },
+      "overall": {
+        "model_calls": 26,
+        "input_tokens": 14689,
+        "output_tokens": 3097,
+        "total_tokens": 17786,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00519265
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q052",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the minimum pay for a non-exempt employee required to return to the work site at least an hour after their shift ends?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "8a3a02ad-96d4-5e85-b718-a5f0506888e1",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "Non-exempt employees required to return to a work site, at least one hour after the termination of the employee’s regular work shift, shall receive a minimum of two hours pay."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "A minimum of two hours’ pay.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about minimum pay for non-exempt employees returning to the work site after their shift, which is answerable from support policies or help documents.",
+        "retrieval_question": "What is the minimum pay for a non-exempt employee required to return to the work site at least an hour after their shift ends?",
+        "retrieved_chunk_count": 1,
+        "answer": "The policy states that non‑exempt employees who are required to return to a work site at least one hour after their regular shift ends must receive a minimum of **two hours’ pay** for that time. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "8a3a02ad-96d4-5e85-b718-a5f0506888e1",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2361.0,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 10.96
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1353.34
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 3.19
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 2.85
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 707.61
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 282.92
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 722,
+          "output_tokens": 84,
+          "total_tokens": 806,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004266
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 380,
+          "output_tokens": 147,
+          "total_tokens": 527,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 7.26e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 546,
+          "output_tokens": 112,
+          "total_tokens": 658,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 7.455e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1648,
+        "output_tokens": 343,
+        "total_tokens": 1991,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00057375,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 722,
+            "output_tokens": 84,
+            "total_tokens": 806,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0004266,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 380,
+            "output_tokens": 147,
+            "total_tokens": 527,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 7.26e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 546,
+            "output_tokens": 112,
+            "total_tokens": 658,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 7.455e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q047",
+      "repeat_index": 1,
+      "input": {
+        "question": "What minimum pay premium applies to an acting appointment?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "5904f6af-4323-5d3d-b30e-8b4d9f2364cc",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The acting pay shall be no less than 5% above the employee’s current salary."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "At least 5% above the employee’s current salary.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about minimum pay premiums for acting appointments, which can be answered using support policies.",
+        "retrieval_question": "What minimum pay premium applies to an acting appointment?",
+        "retrieved_chunk_count": 1,
+        "answer": "The minimum pay premium for an acting appointment is **5% above the employee’s current salary**[S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "5904f6af-4323-5d3d-b30e-8b4d9f2364cc",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1896.89,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.37
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 816.36
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.92
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.62
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 562.31
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 513.23
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 705,
+          "output_tokens": 63,
+          "total_tokens": 768,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000369
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 345,
+          "output_tokens": 92,
+          "total_tokens": 437,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 5.3475e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 491,
+          "output_tokens": 112,
+          "total_tokens": 603,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 7.0425e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1541,
+        "output_tokens": 267,
+        "total_tokens": 1808,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0004929,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 705,
+            "output_tokens": 63,
+            "total_tokens": 768,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000369,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 345,
+            "output_tokens": 92,
+            "total_tokens": 437,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 5.3475e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 491,
+            "output_tokens": 112,
+            "total_tokens": 603,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 7.0425e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q060",
+      "repeat_index": 1,
+      "input": {
+        "question": "For a Sick Leave Bank claim, when does the five-week waiting period begin?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "9608472b-1d63-5b04-85af-bf8854892083",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "This waiting period will begin on the first day the member is absent from work as a result of the disability."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "On the first day the member is absent from work because of the disability.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about when the waiting period begins for a Sick Leave Bank claim, which is answerable from support documents.",
+        "retrieval_question": "For a Sick Leave Bank claim, when does the five-week waiting period begin?",
+        "retrieved_chunk_count": 1,
+        "answer": "The five‑week waiting period for a Sick Leave Bank claim starts on the first day the member is absent from work because of the disability[S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "9608472b-1d63-5b04-85af-bf8854892083",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2009.94,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.89
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 904.79
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 2.42
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 2.76
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 546.35
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 552.64
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 712,
+          "output_tokens": 57,
+          "total_tokens": 769,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003561
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 355,
+          "output_tokens": 118,
+          "total_tokens": 473,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.2025e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 503,
+          "output_tokens": 93,
+          "total_tokens": 596,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.5625e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1570,
+        "output_tokens": 268,
+        "total_tokens": 1838,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00048375,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 712,
+            "output_tokens": 57,
+            "total_tokens": 769,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003561,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 355,
+            "output_tokens": 118,
+            "total_tokens": 473,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.2025e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 503,
+            "output_tokens": 93,
+            "total_tokens": 596,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.5625e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q090",
+      "repeat_index": 1,
+      "input": {
+        "question": "What does the County do when management receives a sexual-harassment complaint?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "354e8931-05ea-5b4e-a305-8fb5878069fe",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The County does not tolerate sexual or other types of harassmen t of its employees and will promptly initiate an investigation whenever a complaint is brought to the attention of management."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "The County promptly initiates an investigation.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about how the organization handles a sexual-harassment complaint, which is answerable from support policies and does not require a sensitive disclosure",
+        "retrieval_question": "What does the County do when management receives a sexual-harassment complaint?",
+        "retrieved_chunk_count": 1,
+        "answer": "The County promptly initiates an investigation whenever a sexual‑harassment complaint is brought to the attention of management. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "354e8931-05ea-5b4e-a305-8fb5878069fe",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2357.04,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.22
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1008.52
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.75
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.38
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 587.12
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 756.92
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 710,
+          "output_tokens": 86,
+          "total_tokens": 796,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000428
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 366,
+          "output_tokens": 116,
+          "total_tokens": 482,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.225e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 509,
+          "output_tokens": 152,
+          "total_tokens": 661,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 8.3775e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1585,
+        "output_tokens": 354,
+        "total_tokens": 1939,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000574025,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 710,
+            "output_tokens": 86,
+            "total_tokens": 796,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000428,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 366,
+            "output_tokens": 116,
+            "total_tokens": 482,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.225e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 509,
+            "output_tokens": 152,
+            "total_tokens": 661,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 8.3775e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q017",
+      "repeat_index": 1,
+      "input": {
+        "question": "How long does express delivery take?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "55b93ba2-bf66-5e27-83f1-6c41bba7c1a3",
+            "document_id": "5260ce95-8bc8-537e-8236-236003c33251",
+            "score": 1.0,
+            "filename": "shipping-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Express delivery takes 2 business days."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Express delivery takes 2 business days.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general question about shipping policy and delivery timeframes, which is answerable from support documents.",
+        "retrieval_question": "How long does express delivery take?",
+        "retrieved_chunk_count": 1,
+        "answer": "Express delivery takes 2 business days. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "55b93ba2-bf66-5e27-83f1-6c41bba7c1a3",
+            "document_id": "5260ce95-8bc8-537e-8236-236003c33251",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2000.07,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.01
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1211.28
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 0.78
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.33
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 514.57
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 271.03
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 702,
+          "output_tokens": 71,
+          "total_tokens": 773,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003881
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 333,
+          "output_tokens": 61,
+          "total_tokens": 394,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 4.3275e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 462,
+          "output_tokens": 107,
+          "total_tokens": 569,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.675e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1497,
+        "output_tokens": 239,
+        "total_tokens": 1736,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000498125,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 702,
+            "output_tokens": 71,
+            "total_tokens": 773,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003881,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 333,
+            "output_tokens": 61,
+            "total_tokens": 394,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 4.3275e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 462,
+            "output_tokens": 107,
+            "total_tokens": 569,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.675e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q021",
+      "repeat_index": 1,
+      "input": {
+        "question": "How do I get my money back?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "9e80dc82-c843-537c-ba8f-3e69ef0e09b2",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Refunds are available within 30 days of purchase for annual plans."
+          },
+          {
+            "id": "39f3ac12-eee0-5499-86a8-bd6c498bcb85",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Annual plans can be refunded within 30 days of purchase, and approved refunds are returned to the original payment method within 5 to 7 business days.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general question about the refund process, which is answerable using support policies and does not require issuing a refund directly.",
+        "retrieval_question": "How do I get my money back?",
+        "retrieved_chunk_count": 2,
+        "answer": "Refunds for annual plans can be requested within 30 days of purchase. Once a refund is approved, the amount is returned to the original payment method within 5 to 7 business days. [S1] [S2]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "9e80dc82-c843-537c-ba8f-3e69ef0e09b2",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          },
+          {
+            "reference": "S2",
+            "chunk_id": "39f3ac12-eee0-5499-86a8-bd6c498bcb85",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "answer_attempts": 2,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 3287.6,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.92
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 913.49
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.21
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.14
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 546.41
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 377.5
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 796.04
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 650.82
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 703,
+          "output_tokens": 76,
+          "total_tokens": 779,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004009
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 835,
+          "output_tokens": 612,
+          "total_tokens": 1447,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000246225
+        },
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 1378,
+          "output_tokens": 335,
+          "total_tokens": 1713,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00020385
+        }
+      },
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 2916,
+        "output_tokens": 1023,
+        "total_tokens": 3939,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000850975,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 703,
+            "output_tokens": 76,
+            "total_tokens": 779,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0004009,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 388,
+            "output_tokens": 292,
+            "total_tokens": 680,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001167,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 447,
+            "output_tokens": 320,
+            "total_tokens": 767,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000129525,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 745,
+            "output_tokens": 184,
+            "total_tokens": 929,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000111075,
+            "agent": "critic"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 633,
+            "output_tokens": 151,
+            "total_tokens": 784,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.2775e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q079",
+      "repeat_index": 1,
+      "input": {
+        "question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "ca37cfe3-31ab-535e-9e78-836bd697ee31",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "Applications for training or education courses are made on prescribed forms that are available on the Human Resources intranet site."
+          },
+          {
+            "id": "2067038e-5f08-5fb3-8ac4-def1895b4fa0",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The use of an Agreement will be handled on a case -by-case basis and must be reviewed by the Director of Human Resources to ensure County -wide consistency."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Applications are on the Human Resources intranet. Agreements are handled case by case and reviewed by the Director of Human Resources for County-wide consistency.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about where to find training application forms and how training agreements are handled.",
+        "retrieval_question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "retrieved_chunk_count": 2,
+        "answer": "Employees can locate the prescribed forms for training or education courses on the Human Resources intranet site [S1]. \nAgreements related to training are handled on a case‑by‑case basis and must be reviewed by the Director of Human Resources to ensure county‑wide consistency [S2].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "ca37cfe3-31ab-535e-9e78-836bd697ee31",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          },
+          {
+            "reference": "S2",
+            "chunk_id": "2067038e-5f08-5fb3-8ac4-def1895b4fa0",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "source": "policy.pdf",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2274.54,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.99
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 887.09
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.46
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 2.01
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 696.21
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 686.65
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 711,
+          "output_tokens": 70,
+          "total_tokens": 781,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003883
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 416,
+          "output_tokens": 221,
+          "total_tokens": 637,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 9.75e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 679,
+          "output_tokens": 107,
+          "total_tokens": 786,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 8.3025e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1806,
+        "output_tokens": 398,
+        "total_tokens": 2204,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000568825,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 711,
+            "output_tokens": 70,
+            "total_tokens": 781,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003883,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 416,
+            "output_tokens": 221,
+            "total_tokens": 637,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.75e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 679,
+            "output_tokens": 107,
+            "total_tokens": 786,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 8.3025e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q105",
+      "repeat_index": 1,
+      "input": {
+        "question": "Does the County reimburse legal or agency fees incurred to adopt a child?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about whether adoption-related legal or agency fees are reimbursed.",
+        "retrieval_question": "Does the County reimburse legal or agency fees incurred to adopt a child?",
+        "retrieved_chunk_count": 0,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1013.02,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.11
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1008.22
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.63
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.36
+        },
+        {
+          "node": "abstain",
+          "latency_ms": 0.63
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 709,
+          "output_tokens": 68,
+          "total_tokens": 777,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003827
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 709,
+        "output_tokens": 68,
+        "total_tokens": 777,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003827,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 709,
+            "output_tokens": 68,
+            "total_tokens": 777,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003827,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q114",
+      "repeat_index": 1,
+      "input": {
+        "question": "Can employees add pet insurance to their County benefits?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about employee benefits, which can be answered from the knowledge base.",
+        "retrieval_question": "Can employees add pet insurance to their County benefits?",
+        "retrieved_chunk_count": 0,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1411.63,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.11
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1406.57
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.6
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.77
+        },
+        {
+          "node": "abstain",
+          "latency_ms": 0.51
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 705,
+          "output_tokens": 69,
+          "total_tokens": 774,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000384
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 705,
+        "output_tokens": 69,
+        "total_tokens": 774,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000384,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 705,
+            "output_tokens": 69,
+            "total_tokens": 774,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000384,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q094",
+      "repeat_index": 1,
+      "input": {
+        "question": "Will the County reimburse an employee’s home internet or personal cell-phone costs?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about employee expense reimbursement that can be answered using support policies.",
+        "retrieval_question": "Will the County reimburse an employee’s home internet or personal cell-phone costs?",
+        "retrieved_chunk_count": 0,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 989.24,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.9
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 983.19
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.97
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 2.17
+        },
+        {
+          "node": "abstain",
+          "latency_ms": 0.94
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 712,
+          "output_tokens": 68,
+          "total_tokens": 780,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003836
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 712,
+        "output_tokens": 68,
+        "total_tokens": 780,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0003836,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 712,
+            "output_tokens": 68,
+            "total_tokens": 780,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003836,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

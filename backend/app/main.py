@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -7,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # from app.api.routes import admin_documents, admin_tickets, admin_users, auth, staff_tickets, tickets
 from app.core.config import settings
+from app.ai.langfuse_tracing import get_langfuse_client
 from app.db.session import get_db
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.api.routes import (
@@ -20,6 +23,11 @@ from app.api.routes import (
     staff_tickets,
     tickets,
 )
+from prometheus_fastapi_instrumentator import Instrumentator
+
+
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -35,6 +43,15 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         await rate_limit_redis.aclose()
+        try:
+            langfuse = get_langfuse_client()
+            if langfuse is not None:
+                await asyncio.to_thread(langfuse.flush)
+        except Exception:
+            logger.warning(
+                "Could not flush Langfuse traces during shutdown.",
+                exc_info=True,
+            )
 
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
@@ -54,3 +71,5 @@ app.include_router(customer_memories.router)
 async def health(db: AsyncSession = Depends(get_db)):
     await db.execute(text("SELECT 1"))
     return {"status": "ok", "environment": settings.ENVIRONMENT, "database": "ok"}
+
+Instrumentator().instrument(app).expose(app, include_in_schema=False)

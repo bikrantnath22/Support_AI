@@ -1,0 +1,296 @@
+{
+  "schema_version": 3,
+  "run_id": "df341570-8a9c-43e3-b17d-4aad85482af7",
+  "started_at": "2026-11-28T10:09:01.321915+00:00",
+  "git_commit": "f4422dcf2082ece3b0faa536137afafe296e539c",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_01.jsonl",
+  "case_file_sha256": "a6011cde66d78b44030a5a29fc65b5d42ec8afd877a6793a5bd6694b626501c4",
+  "repeat": 1,
+  "selected_case_ids": [
+    "graph_kb_paid_leave_limitation"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 25106.21,
+      "p50_ms": 25106.21,
+      "p95_ms": 25106.21
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2486,
+          "output_tokens": 621,
+          "total_tokens": 3107,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00037275
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 72,
+          "total_tokens": 1142,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001144
+        }
+      },
+      "overall": {
+        "model_calls": 2,
+        "input_tokens": 3556,
+        "output_tokens": 693,
+        "total_tokens": 4249,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00151675
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "graph_kb_paid_leave_limitation",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_contains": [
+          "both spouses",
+          "12 workweeks",
+          "birth",
+          "newborn",
+          "doesn't state whether this leave is paid"
+        ],
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee benefits and leave policies, which is covered by the available HR policy documents.",
+        "retrieval_question": "What is the paid parental leave duration?",
+        "retrieved_chunk_count": 10,
+        "answer": "“When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care” The excerpt doesn't state whether this leave is paid. [S4]",
+        "citations": [
+          {
+            "reference": "S4",
+            "chunk_id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 56,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S4"
+        ],
+        "metadata_citation_refs": [
+          "S4"
+        ],
+        "retrieved_chunk_ids": [
+          "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "58c5c777-034a-5681-b343-6d76743ac401",
+          "58ff5443-491f-54fa-bdba-e838871fad7d",
+          "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+          "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "8ff4a87a-bde2-53ac-be69-9a482845f683",
+          "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "acc4c75b-1b2d-54c3-8642-3b1b7a8b3d24",
+          "be679ad7-c163-551d-926b-54da4b7b5706",
+          "cd44de4f-004d-5b9d-b2e2-df6be0bb01b6"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 25106.21,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 11.36
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 17769.22
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.93
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 5723.49
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 4.52
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1595.6
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 72,
+          "total_tokens": 1142,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001144
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2486,
+          "output_tokens": 621,
+          "total_tokens": 3107,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00037275
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 3556,
+        "output_tokens": 693,
+        "total_tokens": 4249,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00151675,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1070,
+            "output_tokens": 72,
+            "total_tokens": 1142,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001144,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2486,
+            "output_tokens": 621,
+            "total_tokens": 3107,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00037275,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

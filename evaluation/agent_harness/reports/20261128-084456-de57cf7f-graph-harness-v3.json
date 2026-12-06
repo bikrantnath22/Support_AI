@@ -1,0 +1,337 @@
+{
+  "schema_version": 3,
+  "run_id": "de57cf7f-0cc0-4c1b-9847-bf270f25d188",
+  "started_at": "2026-11-28T08:44:56.008068+00:00",
+  "git_commit": "835b6d1de245c0e7f77372cc64a9fd5d92f80602",
+  "case_file": "..\\evaluation\\agent_harness\\tracking_payment_regressions_v1.jsonl",
+  "case_file_sha256": "e71a683e8072f2fa3340dec73de3974e2e29537d3f2f1364784ed9e0f604b2d6",
+  "repeat": 1,
+  "selected_case_ids": [
+    "general_order_tracking"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 35481.5,
+      "p50_ms": 35481.5,
+      "p95_ms": 35481.5
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 3613,
+          "output_tokens": 1009,
+          "total_tokens": 4622,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000573675
+        },
+        "grounded_answer": {
+          "model_calls": 3,
+          "input_tokens": 5064,
+          "output_tokens": 270,
+          "total_tokens": 5334,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004608
+        }
+      },
+      "overall": {
+        "model_calls": 5,
+        "input_tokens": 8677,
+        "output_tokens": 1279,
+        "total_tokens": 9956,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001034475
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "general_order_tracking",
+      "repeat_index": 1,
+      "input": {
+        "question": "How will I know where my order is?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "answer_contains": [
+          "tracking number",
+          "email",
+          "24 hours"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking how order tracking works, not for a specific order lookup.",
+        "retrieval_question": "How do customers receive tracking information after an order ships?",
+        "retrieved_chunk_count": 10,
+        "answer": "**Answer** \nA tracking number is emailed once the order ships, and tracking updates can take up to 24 hours to appear [S1]. Orders are shipped within 2 business days of payment, with standard delivery taking 5–7 business days and express delivery 2 business days [S5].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+            "document_id": "880c9029-1fe3-4cdd-9cac-329bf7f8c1b1",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": "Tracking"
+          },
+          {
+            "reference": "S5",
+            "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+            "document_id": "880c9029-1fe3-4cdd-9cac-329bf7f8c1b1",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": "Shipping Policy"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S5"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S5"
+        ],
+        "retrieved_chunk_ids": [
+          "120cb1e1-c37b-5476-83fe-2fc487445a7c",
+          "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "6e422719-0f47-52d7-8bc3-20f475efa4b1",
+          "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "8a45300a-9822-5b74-a7cd-763676e1d320",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "e7dcd6bd-b81e-58c2-94a7-2661352a14e4"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 2,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 35481.5,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 7.25
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 2.43
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.48
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 14811.71
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 3714.94
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1256.87
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1362.46
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 14324.27
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 3,
+          "input_tokens": 5064,
+          "output_tokens": 270,
+          "total_tokens": 5334,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004608
+        },
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 3613,
+          "output_tokens": 1009,
+          "total_tokens": 4622,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000573675
+        }
+      },
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 8677,
+        "output_tokens": 1279,
+        "total_tokens": 9956,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001034475,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1559,
+            "output_tokens": 60,
+            "total_tokens": 1619,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000134925,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1641,
+            "output_tokens": 115,
+            "total_tokens": 1756,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000157575,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1864,
+            "output_tokens": 95,
+            "total_tokens": 1959,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001683,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1747,
+            "output_tokens": 591,
+            "total_tokens": 2338,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000308325,
+            "agent": "critic"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1866,
+            "output_tokens": 418,
+            "total_tokens": 2284,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00026535,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

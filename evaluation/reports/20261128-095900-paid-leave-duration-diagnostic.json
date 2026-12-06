@@ -1,0 +1,182 @@
+{
+  "run_id": "0dd81344-6e41-43de-9abf-bf29be5e807d",
+  "name": "paid-leave-duration-diagnostic",
+  "dataset": {
+    "name": "paid_leave_retrieval_diagnostic_v1",
+    "version": "3a248b119b70"
+  },
+  "git_commit": "f4422dcf2082ece3b0faa536137afafe296e539c",
+  "config": {
+    "retriever": "hybrid-bm25-rrf-reranked",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "bm25"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "candidate_limit": 10,
+      "batch_size": 16
+    },
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "precision@5": 0.2,
+      "precision@10": 0.1,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.25,
+      "ndcg@10": 0.4307
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.4307
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.0354,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q999",
+      "category": "paraphrase",
+      "question": "What is the paid parental leave duration?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 56: When both spouses are employed by the County, they are limited to an a"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "first_ranks": [
+        4
+      ],
+      "top": [
+        {
+          "chunk_id": "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "score": 0.0354,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "5.21 Revised 05-2022  for a parent with a serious health condition. The County defines the"
+        },
+        {
+          "chunk_id": "58c5c777-034a-5681-b343-6d76743ac401",
+          "score": 0.0342,
+          "file": "policy.pdf",
+          "page": 61,
+          "heading": null,
+          "preview": "service between one hundred eighty-one (181) and two hundred forty (240) months, accumulat"
+        },
+        {
+          "chunk_id": "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "score": 0.0335,
+          "file": "policy.pdf",
+          "page": 62,
+          "heading": null,
+          "preview": "policies are not eligible and do not receive compensation for any sick leave balance. b. A"
+        },
+        {
+          "chunk_id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+          "score": 0.0202,
+          "file": "policy.pdf",
+          "page": 56,
+          "heading": null,
+          "preview": "month period and requires group health benefits to be maintained during the leave as if em"
+        },
+        {
+          "chunk_id": "acc4c75b-1b2d-54c3-8642-3b1b7a8b3d24",
+          "score": 0.0201,
+          "file": "policy.pdf",
+          "page": 52,
+          "heading": null,
+          "preview": "5.16 Revised 05-2022  workday. An employee who is summoned and appears for jury duty for f"
+        },
+        {
+          "chunk_id": "8ff4a87a-bde2-53ac-be69-9a482845f683",
+          "score": 0.02,
+          "file": "policy.pdf",
+          "page": 61,
+          "heading": null,
+          "preview": "5.25 Revised 05-2022  Section 5-15: Leave Accruals Paid at Separation Employees are paid f"
+        },
+        {
+          "chunk_id": "be679ad7-c163-551d-926b-54da4b7b5706",
+          "score": 0.0199,
+          "file": "policy.pdf",
+          "page": 57,
+          "heading": null,
+          "preview": "status. a. To be eligible for leave an employee must have been employed for at least 12 mo"
+        },
+        {
+          "chunk_id": "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "score": 0.0195,
+          "file": "policy.pdf",
+          "page": 41,
+          "heading": null,
+          "preview": "5.5 Revised 05-2022  as it is not earned until the end of the month. Sick leave, if not ex"
+        },
+        {
+          "chunk_id": "58ff5443-491f-54fa-bdba-e838871fad7d",
+          "score": 0.0194,
+          "file": "policy.pdf",
+          "page": 58,
+          "heading": null,
+          "preview": "on the first day the eligible employee takes military caregiver leave and ends 12 months a"
+        },
+        {
+          "chunk_id": "cd44de4f-004d-5b9d-b2e2-df6be0bb01b6",
+          "score": 0.0194,
+          "file": "policy.pdf",
+          "page": 58,
+          "heading": null,
+          "preview": "5.22 Revised 05-2022  3. To care for an immediate family member (spouse, child (as defined"
+        }
+      ]
+    }
+  ]
+}

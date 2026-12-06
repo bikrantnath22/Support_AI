@@ -1,0 +1,856 @@
+{
+  "schema_version": 1,
+  "run_id": "4d5e697f-be3e-4409-bee4-a503b5051269",
+  "started_at": "2026-11-19T15:34:57.753377+00:00",
+  "git_commit": "a3f71a74fec58ed9ba44c85d951466e39aad31a9",
+  "case_file": "..\\evaluation\\agent_harness\\real_retrieval_smoke_v1.jsonl",
+  "case_file_sha256": "6d850b70c049ea5a2ddb6a22235b64834baba98b29abf9f585ebfbd769ad4685",
+  "repeat": 1,
+  "retrieval_mode": "production",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 5,
+      "successful": 5,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 5,
+      "mean_ms": 3663.3,
+      "p50_ms": 3039.93,
+      "p95_ms": 8483.01
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 4121,
+          "output_tokens": 560,
+          "total_tokens": 4681,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000477075
+        },
+        "grounded_answer": {
+          "model_calls": 3,
+          "input_tokens": 5470,
+          "output_tokens": 323,
+          "total_tokens": 5793,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00050715
+        },
+        "retrieval_rewrite": {
+          "model_calls": 1,
+          "input_tokens": 204,
+          "output_tokens": 15,
+          "total_tokens": 219,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002232
+        },
+        "router": {
+          "model_calls": 5,
+          "input_tokens": 4448,
+          "output_tokens": 359,
+          "total_tokens": 4807,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0049944
+        }
+      },
+      "overall": {
+        "model_calls": 11,
+        "input_tokens": 14243,
+        "output_tokens": 1257,
+        "total_tokens": 15500,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.006201825
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "real_refund_answer",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the refund window for annual plans?",
+        "customer_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "30 days"
+        ],
+        "should_abstain": false,
+        "citations_present": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking about the refund policy for annual plans, which is a general question answerable from support documents.",
+        "retrieval_question": "What is the refund window for annual plans?",
+        "retrieved_chunk_count": 10,
+        "answer": "The refund window for annual plans is 30 days from the date of purchase [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Refund Policy"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citations_present": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 3039.93,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 9.01
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 880.21
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.53
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 882.05
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 703.92
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 563.1
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 881,
+          "output_tokens": 70,
+          "total_tokens": 951,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0009848
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1715,
+          "output_tokens": 84,
+          "total_tokens": 1799,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000153825
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 1867,
+          "output_tokens": 265,
+          "total_tokens": 2132,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000219525
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 4463,
+        "output_tokens": 419,
+        "total_tokens": 4882,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00135815,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 881,
+            "output_tokens": 70,
+            "total_tokens": 951,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0009848,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1715,
+            "output_tokens": 84,
+            "total_tokens": 1799,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000153825,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1867,
+            "output_tokens": 265,
+            "total_tokens": 2132,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000219525,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "real_policy_followup",
+      "repeat_index": 1,
+      "input": {
+        "question": "Who can set a different date?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [
+          {
+            "role": "user",
+            "content": "When do approved performance-related pay increases usually take effect?"
+          },
+          {
+            "role": "assistant",
+            "content": "They usually take effect July 1, unless a different date is designated."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "County Administrator",
+          "Board of Supervisors"
+        ],
+        "should_abstain": false,
+        "citations_present": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about who has the authority to designate a different effective date for pay increases, which is answerable from support policies or help documents.",
+        "retrieval_question": "Who can set a different effective date for approved performance-related pay increases?",
+        "retrieved_chunk_count": 10,
+        "answer": "The County Administrator and/or the Board of Supervisors may designate a different effective date for a performance‑related pay increase. [S3]",
+        "citations": [
+          {
+            "reference": "S3",
+            "chunk_id": "1948f4ba-1cec-5168-a778-7b687053de3a",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S3"
+        ],
+        "metadata_citation_refs": [
+          "S3"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citations_present": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 5849.54,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.13
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 367.18
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 283.65
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 720.68
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 451.84
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 4024.98
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 926,
+          "output_tokens": 81,
+          "total_tokens": 1007,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010648
+        },
+        "retrieval_rewrite": {
+          "model_calls": 1,
+          "input_tokens": 204,
+          "output_tokens": 15,
+          "total_tokens": 219,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002232
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 2132,
+          "output_tokens": 154,
+          "total_tokens": 2286,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002061
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2254,
+          "output_tokens": 295,
+          "total_tokens": 2549,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00025755
+        }
+      },
+      "token_usage": {
+        "model_calls": 4,
+        "input_tokens": 5516,
+        "output_tokens": 545,
+        "total_tokens": 6061,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00175165,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 926,
+            "output_tokens": 81,
+            "total_tokens": 1007,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010648,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 204,
+            "output_tokens": 15,
+            "total_tokens": 219,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002232,
+            "agent": "retrieval_rewrite"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2132,
+            "output_tokens": 154,
+            "total_tokens": 2286,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002061,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2254,
+            "output_tokens": 295,
+            "total_tokens": 2549,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00025755,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "real_unanswerable_abstention",
+      "repeat_index": 1,
+      "input": {
+        "question": "Do you offer student discounts?",
+        "customer_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citations_present": false
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general question about pricing policies and discounts, which is answerable from support documentation.",
+        "retrieval_question": "Do you offer student discounts?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citations_present": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 8483.01,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.24
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 407.35
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.36
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 259.54
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 7811.51
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1.95
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 878,
+          "output_tokens": 68,
+          "total_tokens": 946,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0009744
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 1623,
+          "output_tokens": 85,
+          "total_tokens": 1708,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000147225
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 2501,
+        "output_tokens": 153,
+        "total_tokens": 2654,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001121625,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 878,
+            "output_tokens": 68,
+            "total_tokens": 946,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0009744,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1623,
+            "output_tokens": 85,
+            "total_tokens": 1708,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000147225,
+            "agent": "grounded_answer"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "real_human_request",
+      "repeat_index": 1,
+      "input": {
+        "question": "Please connect me to a human support representative.",
+        "customer_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "expected": {
+        "route": "human",
+        "needs_handoff": true
+      },
+      "actual": {
+        "route": "human",
+        "route_reason": "The customer explicitly requested to be connected to a human support representative.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "I've sent your request to the support team for a human response.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "user_requested",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "needs_handoff": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 606.6,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.05
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 604.51
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.97
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 881,
+          "output_tokens": 69,
+          "total_tokens": 950,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0009808
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 881,
+        "output_tokens": 69,
+        "total_tokens": 950,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0009808,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 881,
+            "output_tokens": 69,
+            "total_tokens": 950,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0009808,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "real_account_tool_mock",
+      "repeat_index": 1,
+      "input": {
+        "question": "Please list my support tickets and their current statuses.",
+        "customer_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "expected": {
+        "route": "account_tool",
+        "mock_tool_called": true,
+        "answer_contains": [
+          "Mock account-tool response."
+        ]
+      },
+      "actual": {
+        "route": "account_tool",
+        "route_reason": "The customer is requesting a list of their own support tickets and statuses, which is a supported action for the account tool.",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "Mock account-tool response.",
+        "citations": [],
+        "model_name": "evaluation-mock-tool",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": true,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "tool_agent"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "mock_tool_called": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 337.4,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.89
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 336.11
+        },
+        {
+          "node": "tool_agent",
+          "latency_ms": 0.33
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 882,
+          "output_tokens": 71,
+          "total_tokens": 953,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0009896
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 882,
+        "output_tokens": 71,
+        "total_tokens": 953,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0009896,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 882,
+            "output_tokens": 71,
+            "total_tokens": 953,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0009896,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

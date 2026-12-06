@@ -1,0 +1,346 @@
+{
+  "schema_version": 3,
+  "run_id": "ba7b04b2-d7a2-46b3-8a09-079bfa3dbb9a",
+  "started_at": "2026-11-29T15:00:58.877513+00:00",
+  "git_commit": "17732e7d560912759493f9e82b248edff570de56",
+  "case_file": "..\\evaluation\\agent_harness\\payment_card_declined_variant_2_v1.jsonl",
+  "case_file_sha256": "2633f9b582a36ff48e7a62641058878f79a2cd6805e6cdded72943c3de7b0a78",
+  "repeat": 1,
+  "selected_case_ids": [
+    "payment_card_declined_variant_2"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 22233.58,
+      "p50_ms": 22233.58,
+      "p95_ms": 22233.58
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 3750,
+          "output_tokens": 1714,
+          "total_tokens": 5464,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00079545
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 3419,
+          "output_tokens": 164,
+          "total_tokens": 3583,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000305625
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1074,
+          "output_tokens": 75,
+          "total_tokens": 1149,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011592
+        }
+      },
+      "overall": {
+        "model_calls": 5,
+        "input_tokens": 8243,
+        "output_tokens": 1953,
+        "total_tokens": 10196,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.002260275
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "payment_card_declined_variant_2",
+      "repeat_index": 1,
+      "input": {
+        "question": "My payment card was rejected. How can I fix it?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "answer_contains": [
+          "Billing",
+          "Payment methods",
+          "3 days"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking for general troubleshooting steps to resolve a payment card rejection, which is a standard support process question answerable from help documents.",
+        "retrieval_question": "My payment card was rejected. How can I fix it?",
+        "retrieved_chunk_count": 10,
+        "answer": "Your card was declined. Update the card information under **Billing > Payment methods**; this will resolve the failed payment. The account remains active for 3 days while the issue is fixed. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Failed payments"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "ab14a2d2-1548-516b-a942-168a5755d675",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "e7dcd6bd-b81e-58c2-94a7-2661352a14e4",
+          "ed99739a-dbbb-59f8-91f8-42cb32f213a7"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 2,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer",
+          "store_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 22233.58,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 7.45
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 10681.16
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.59
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 3577.49
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 2285.53
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 764.12
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 2072.16
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 762.81
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1544.85
+        },
+        {
+          "node": "store_answer_cache",
+          "latency_ms": 536.34
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1074,
+          "output_tokens": 75,
+          "total_tokens": 1149,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011592
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 3419,
+          "output_tokens": 164,
+          "total_tokens": 3583,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000305625
+        },
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 3750,
+          "output_tokens": 1714,
+          "total_tokens": 5464,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00079545
+        }
+      },
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 8243,
+        "output_tokens": 1953,
+        "total_tokens": 10196,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.002260275,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1074,
+            "output_tokens": 75,
+            "total_tokens": 1149,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011592,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1657,
+            "output_tokens": 79,
+            "total_tokens": 1736,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000147975,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1762,
+            "output_tokens": 85,
+            "total_tokens": 1847,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00015765,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1875,
+            "output_tokens": 902,
+            "total_tokens": 2777,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000411225,
+            "agent": "critic"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1875,
+            "output_tokens": 812,
+            "total_tokens": 2687,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000384225,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

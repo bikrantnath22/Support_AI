@@ -165,6 +165,7 @@ def _expectation_checks(
     actual: dict[str, Any],
     *,
     real_retrieval: bool = False,
+    allow_cache_hits: bool = False,
 ) -> dict[str, bool]:
     """Check declared expectations using mode-appropriate validation.
 
@@ -173,6 +174,13 @@ def _expectation_checks(
     retrieved-chunk consistency instead of fixture-specific label numbers.
     """
     checks: dict[str, bool] = {}
+    accepted_cached_answer = (
+        allow_cache_hits
+        and actual.get("answer_cache_hit") is True
+        and expected.get("route") == "knowledge_base"
+        and expected.get("should_abstain") is not True
+        and expected.get("needs_handoff") is not True
+    )
 
     if "route" in expected:
         checks["route"] = actual.get("route") == expected["route"]
@@ -248,8 +256,11 @@ def _expectation_checks(
 
     if "critic_supported" in expected:
         checks["critic_supported"] = (
-            actual.get("critic_supported")
-            is expected["critic_supported"]
+            actual.get("critic_supported") is expected["critic_supported"]
+            or (
+                accepted_cached_answer
+                and expected["critic_supported"] is True
+            )
         )
 
     if "mock_tool_called" in expected:
@@ -260,6 +271,7 @@ def _expectation_checks(
     if "answer_attempts" in expected:
         checks["answer_attempts"] = (
             actual.get("answer_attempts") == expected["answer_attempts"]
+            or accepted_cached_answer
         )
 
     if "retrieval_query_contains" in expected:
@@ -286,6 +298,24 @@ def _expectation_checks(
                 )
                 and actual.get("abstained") is True
             )
+        elif (
+            accepted_cached_answer
+            and any(
+                node in expected_trajectory
+                for node in ("generate_answer", "critique_answer")
+            )
+        ):
+            # A valid cached answer skips fresh generation and critique. Keep
+            # the expected path through retrieval, then accept the cache lookup.
+            generation_index = (
+                expected_trajectory.index("generate_answer")
+                if "generate_answer" in expected_trajectory
+                else expected_trajectory.index("critique_answer")
+            )
+            checks["trajectory_contains"] = _contains_in_order(
+                actual_trajectory,
+                expected_trajectory[:generation_index],
+            ) and "lookup_answer_cache" in actual_trajectory
         else:
             checks["trajectory_contains"] = _contains_in_order(
                 actual_trajectory,
@@ -303,6 +333,7 @@ async def evaluate_case(
     pricing: dict[str, dict[str, float]],
     *,
     real_retrieval: bool = False,
+    allow_cache_hits: bool = False,
 ) -> dict[str, Any]:
     """Run the compiled graph once and record its final state and token use."""
     payload = case["input"]
@@ -403,7 +434,43 @@ async def evaluate_case(
         else None
     )
 
+    cache_lookup_index = (
+        trajectory.index("lookup_answer_cache")
+        if "lookup_answer_cache" in trajectory
+        else None
+    )
+    retrieval_index = (
+        trajectory.index("retrieve_evidence")
+        if "retrieve_evidence" in trajectory
+        else None
+    )
+    citation_chunk_ids = [
+        str(item.get("chunk_id"))
+        for item in citations
+        if isinstance(item, dict) and item.get("chunk_id")
+    ]
+    answer_cache_hit = (
+        error is None
+        and cache_lookup_index is not None
+        and cache_lookup_index == len(trajectory) - 1
+        and retrieval_index is not None
+        and retrieval_index < cache_lookup_index
+        and "generate_answer" not in trajectory
+        and "critique_answer" not in trajectory
+        and bool(answer_content.strip())
+        and answer_content.strip() != support_graph.ABSTENTION_MESSAGE
+        and bool(citations)
+        and not bool(final_state.get("needs_handoff", False))
+        and text_citation_refs == metadata_citation_refs
+        and len(citation_chunk_ids) == len(citations)
+        and all(
+            chunk_id in retrieved_chunk_ids
+            for chunk_id in citation_chunk_ids
+        )
+    )
+
     actual = {
+        "answer_cache_hit": answer_cache_hit,
         "route": final_state.get("route"),
         "route_reason": final_state.get("route_reason"),
         "retrieval_question": (
@@ -429,6 +496,7 @@ async def evaluate_case(
         ),
         "answer_attempts": final_state.get("answer_attempt"),
         "critic_supported": critic_supported,
+        "critic_feedback": final_state.get("critic_feedback"),
         "needs_handoff": bool(final_state.get("needs_handoff", False)),
         "escalation_reason": final_state.get("escalation_reason"),
         "mock_tool_called": bool(
@@ -446,6 +514,7 @@ async def evaluate_case(
         expected,
         actual,
         real_retrieval=real_retrieval,
+        allow_cache_hits=allow_cache_hits,
     )
     task_success = (
         error is None
@@ -649,8 +718,14 @@ def _build_evaluation_reranked_retriever(
     model = load_reranker_model(model_name)
 
     def reranked_retrieval(question: str) -> list[RetrievedChunk]:
-        candidates = base_retriever(question)[:candidate_limit]
-        return rerank_chunks(
+        retrieval = base_retriever(question)
+        knowledge_base_version = getattr(
+            retrieval,
+            "knowledge_base_version",
+            None,
+        )
+        candidates = retrieval[:candidate_limit]
+        ranked_chunks = rerank_chunks(
             question,
             candidates,
             model_name=model_name,
@@ -658,6 +733,12 @@ def _build_evaluation_reranked_retriever(
             batch_size=batch_size,
             model=model,
         )
+        if knowledge_base_version is not None:
+            return support_graph.RetrievedEvidence(
+                ranked_chunks,
+                knowledge_base_version,
+            )
+        return ranked_chunks
 
     return reranked_retrieval
 
@@ -697,6 +778,14 @@ def parse_args() -> argparse.Namespace:
         help="Run only this case ID. May be supplied more than once.",
     )
     parser.add_argument(
+        "--allow-cache-hits",
+        action="store_true",
+        help=(
+            "In real-retrieval mode, accept evidence-cited answer-cache hits "
+            "that skip generation and critic nodes."
+        ),
+    )
+    parser.add_argument(
         "--real-retrieval",
         action="store_true",
         help=(
@@ -722,6 +811,7 @@ async def run_all(
     pricing: dict[str, dict[str, float]],
     *,
     real_retrieval: bool = False,
+    allow_cache_hits: bool = False,
     reranker_settings: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Run cases with synthetic, production, or evaluation-reranked retrieval."""
@@ -820,6 +910,7 @@ async def run_all(
                             active_case,
                             pricing,
                             real_retrieval=real_retrieval,
+                            allow_cache_hits=allow_cache_hits,
                         )
                     )
             return results
@@ -835,6 +926,8 @@ def main() -> None:
         raise SystemExit(
             "--evaluation-reranker requires --real-retrieval."
         )
+    if args.allow_cache_hits and not args.real_retrieval:
+        raise SystemExit("--allow-cache-hits requires --real-retrieval.")
 
     cases = load_cases(args.cases)
     if args.case_id:
@@ -883,6 +976,7 @@ def main() -> None:
             args.repeat,
             pricing,
             real_retrieval=args.real_retrieval,
+            allow_cache_hits=args.allow_cache_hits,
             reranker_settings=reranker_settings,
         )
     )
@@ -927,10 +1021,20 @@ def main() -> None:
             else "fixture_reference_ids"
         ),
         "trajectory_validation_mode": (
-            "production_abstention_path_compatible"
-            if args.real_retrieval
-            else "fixture_path"
+            "production_cache_hit_aware"
+            if args.real_retrieval and args.allow_cache_hits
+            else (
+                "production_abstention_path_compatible"
+                if args.real_retrieval
+                else "fixture_path"
+            )
         ),
+        "cache_hit_scoring": {
+            "enabled": args.allow_cache_hits,
+            "mode": "verified_cited_cache_hit_alternative"
+            if args.allow_cache_hits
+            else "disabled",
+        },
         "models": {
             "router": support_graph.classify_message.__module__,
             "retrieval_rewrite": (

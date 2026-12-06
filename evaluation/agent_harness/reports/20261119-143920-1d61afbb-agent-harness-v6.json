@@ -1,0 +1,205 @@
+{
+  "schema_version": 6,
+  "run_id": "1d61afbb-6536-411f-b48a-6eebd450180c",
+  "started_at": "2026-11-19T14:39:20.343568+00:00",
+  "git_commit": "b3f172cafe98636db0f9ff6242a1c6549433abb0",
+  "case_file": "..\\evaluation\\agent_harness\\router_retrieval_cases_v1.jsonl",
+  "case_file_sha256": "f5eae29fd12b393332161c37ddab4595042b381a04ae4b426f7c6a03b13e8164",
+  "repeat": 1,
+  "selected_case_ids": [
+    "rewrite_002"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 1,
+      "rewrite_calls_expected": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "exact_matches_on_successful_calls": 1,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 521.45,
+        "p50_ms": 521.45,
+        "p95_ms": 521.45
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "retrieval_rewrite": {
+          "model_calls": 1,
+          "input_tokens": 169,
+          "output_tokens": 17,
+          "total_tokens": 186,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002032
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 169,
+        "output_tokens": 17,
+        "total_tokens": 186,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0002032
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 521.45,
+      "p50_ms": 521.45,
+      "p95_ms": 521.45
+    }
+  },
+  "results": [
+    {
+      "case_id": "rewrite_002",
+      "agent": "retrieval_rewrite",
+      "repeat_index": 1,
+      "tags": [
+        "follow-up",
+        "duration"
+      ],
+      "input": {
+        "question": "How long does that last?",
+        "conversation_history": [
+          {
+            "role": "user",
+            "content": "How long is a password reset link valid?"
+          },
+          {
+            "role": "assistant",
+            "content": "The reset link stays valid for 30 minutes."
+          }
+        ]
+      },
+      "expected": {
+        "standalone_question": "How long is a password reset link valid?",
+        "must_preserve": [
+          "password reset link",
+          "validity duration"
+        ],
+        "must_not_answer": true,
+        "must_not_add_facts": true
+      },
+      "rewrite_call_expected": true,
+      "actual": {
+        "standalone_question": "How long is a password reset link valid?"
+      },
+      "rewrite_exact_match": true,
+      "manual_semantic_review_required": true,
+      "latency_ms": 521.45,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 169,
+        "output_tokens": 17,
+        "total_tokens": 186,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0002032,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 169,
+            "output_tokens": 17,
+            "total_tokens": 186,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002032
+          }
+        ]
+      }
+    }
+  ]
+}

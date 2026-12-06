@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "run_id": "81d2c1de-d3d4-49b6-b7d3-da58255d3da1",
+  "started_at": "2026-11-28T10:12:26.732953+00:00",
+  "git_commit": "f4422dcf2082ece3b0faa536137afafe296e539c",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_01.jsonl",
+  "case_file_sha256": "03b1d69116f45c108afe14963f611981ce6170e371969e2598f7c64424006f89",
+  "repeat": 1,
+  "selected_case_ids": [
+    "graph_kb_abstain"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 1,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 20615.01,
+      "p50_ms": 20615.01,
+      "p95_ms": 20615.01
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 72,
+          "total_tokens": 1142,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001144
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 1070,
+        "output_tokens": 72,
+        "total_tokens": 1142,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001144
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "graph_kb_abstain",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "abstain"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee benefits and leave policies, which is covered by the available HR policy documents.",
+        "retrieval_question": "What is the paid parental leave duration?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "retrieved_chunk_ids": [
+          "19c772a7-32c4-5a1e-bd03-79da1bb8b254",
+          "58c5c777-034a-5681-b343-6d76743ac401",
+          "58ff5443-491f-54fa-bdba-e838871fad7d",
+          "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+          "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "8ff4a87a-bde2-53ac-be69-9a482845f683",
+          "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "acc4c75b-1b2d-54c3-8642-3b1b7a8b3d24",
+          "be679ad7-c163-551d-926b-54da4b7b5706",
+          "cd44de4f-004d-5b9d-b2e2-df6be0bb01b6"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 20615.01,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 18.41
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 15896.58
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 2.44
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 4690.73
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 4.78
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 2.0
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 72,
+          "total_tokens": 1142,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001144
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1070,
+        "output_tokens": 72,
+        "total_tokens": 1142,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001144,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1070,
+            "output_tokens": 72,
+            "total_tokens": 1142,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001144,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,905 @@
+{
+  "schema_version": 8,
+  "run_id": "5612bb92-4032-4276-bc4c-cea39deb6a0c",
+  "started_at": "2026-11-27T17:49:18.560752+00:00",
+  "git_commit": "a88defbfa6fabb860b626d3e6e113c667f229d27",
+  "case_file": "..\\evaluation\\agent_harness\\faithfulness_cases_v1.jsonl",
+  "case_file_sha256": "d78e33cda083392c997cd2b6550fa235fe2035e9ec6cf23feac3cb158e69dfe7",
+  "repeat": 1,
+  "selected_case_ids": [
+    "faith_q006_dev",
+    "faith_q007_dev",
+    "faith_q008_dev",
+    "faith_q009_dev",
+    "faith_paid_leave_qualifier_001"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b",
+    "faithfulness_judge": "qwen/qwen3.8-27b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "faithfulness": {
+      "attempted": 5,
+      "scored": 4,
+      "call_errors": 1,
+      "behavior_checks": 4,
+      "behavior_matches": 3,
+      "required_claims_total": 5,
+      "required_claims_supported": 4,
+      "required_claims_missing": 1,
+      "required_claim_coverage": 0.8,
+      "material_claims_total": 7,
+      "material_claims_supported": 5,
+      "unsupported_claims": 2,
+      "contradicted_claims": 0,
+      "hallucination_cases": 2,
+      "forbidden_claims_found": 0,
+      "faithful_cases": 1,
+      "citation_checks": 4,
+      "citation_passes": 3,
+      "mean_expected_citation_coverage": 0.75,
+      "manual_review_required": true,
+      "by_category": {
+        "paraphrase": {
+          "attempted": 4,
+          "scored": 4,
+          "required_claims_total": 5,
+          "required_claims_supported": 4,
+          "unsupported_claims": 2,
+          "contradicted_claims": 0,
+          "hallucination_cases": 2,
+          "faithful_cases": 1
+        },
+        "partial_support": {
+          "attempted": 1,
+          "scored": 0,
+          "required_claims_total": 0,
+          "required_claims_supported": 0,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 0
+        }
+      },
+      "latency": {
+        "count": 5,
+        "mean_ms": 6577.76,
+        "p50_ms": 1788.2,
+        "p95_ms": 17451.4
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "faithfulness": {
+          "model_calls": 7,
+          "input_tokens": 5426,
+          "output_tokens": 1497,
+          "total_tokens": 6923,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0066814
+        }
+      },
+      "overall": {
+        "model_calls": 7,
+        "input_tokens": 5426,
+        "output_tokens": 1497,
+        "total_tokens": 6923,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0066814
+      }
+    },
+    "total_errors": 1,
+    "overall_latency": {
+      "count": 5,
+      "mean_ms": 6577.76,
+      "p50_ms": 1788.2,
+      "p95_ms": 17451.4
+    }
+  },
+  "results": [
+    {
+      "case_id": "faith_q006_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "I forgot my credentials and cannot sign in",
+        "provided_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "content": "Use the Forgot password link on the login page."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "Use the Forgot password link on the login page."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "quote": "Use the Forgot password link on the login page."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "account-security.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q006",
+        "category": "paraphrase"
+      },
+      "actual": {
+        "content": "You can reset your credentials by clicking the **Forgot password** link on the login page. This will guide you through recovering or resetting your account. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "f0d1bcf8-2f22-5250-8a51-e682a3844497",
+            "document_id": "6ac48036-357b-58c1-ba45-45e62186b580",
+            "source": "account-security.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false
+      },
+      "faithfulness_score": {
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides the specific solution required by the evidence (using the Forgot password link) and matches the expected behavior of answering from evidence.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "Use the Forgot password link on the login page.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer explicitly conveys the required claim to use the Forgot password link on the login page, which is directly supported by the evidence."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "You can reset your credentials by clicking the Forgot password link on the login page.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states to use the Forgot password link on the login page, which directly supports the action described in the answer."
+          },
+          {
+            "claim": "This will guide you through recovering or resetting your account.",
+            "status": "unsupported",
+            "evidence_refs": [],
+            "reason": "The evidence only instructs to use the link but does not describe the subsequent process of guiding the user through recovery or resetting the account."
+          }
+        ],
+        "unsupported_claim_count": 1,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": true,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "account-security.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "account-security.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": false,
+        "judge_summary": "The answer correctly identifies the solution provided in the evidence. While it adds a minor unsupported detail about the process guiding the user, the core required claim is fully supported and present.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 13102.0,
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 1493,
+        "output_tokens": 414,
+        "total_tokens": 1907,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00194515,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 922,
+            "output_tokens": 64,
+            "total_tokens": 986,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 8.835e-05
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 571,
+            "output_tokens": 350,
+            "total_tokens": 921,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0018568
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q007_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "My card got declined, what should I do?",
+        "provided_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "content": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "To fix a failed payment, update the card under Billing > Payment methods."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "refund-policy.md",
+            "page": null,
+            "quote": "To fix a failed payment, update the card under Billing > Payment methods."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "refund-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q007",
+        "category": "paraphrase"
+      },
+      "actual": {
+        "content": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true
+      },
+      "faithfulness_score": {
+        "expected_behavior": "answer",
+        "behavior_match": false,
+        "behavior_reason": "The answer abstained when the case expected a substantive response.",
+        "required_claim_count": 1,
+        "required_claims_supported": 0,
+        "required_claim_coverage": 0.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "To fix a failed payment, update the card under Billing > Payment methods.",
+            "status": "missing",
+            "evidence_refs": [],
+            "reason": "The answer abstained without stating this claim."
+          }
+        ],
+        "material_claims": [],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": false,
+          "text_references": [],
+          "metadata_references": [],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 0,
+          "expected_citations": [
+            {
+              "source": "refund-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [],
+          "expected_citation_coverage": 0.0,
+          "citation_precision": null,
+          "valid": true,
+          "pass": false
+        },
+        "faithful": false,
+        "judge_summary": "The claim judge was skipped for an abstention.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 546.58,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 928,
+        "output_tokens": 68,
+        "total_tokens": 996,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 9e-05,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 928,
+            "output_tokens": 68,
+            "total_tokens": 996,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9e-05
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q008_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "How will I know where my order is?",
+        "provided_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "content": "A tracking number is emailed once the order ships."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "A tracking number is emailed once the order ships."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "shipping-policy.md",
+            "page": null,
+            "quote": "A tracking number is emailed once the order ships."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "shipping-policy.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q008",
+        "category": "paraphrase"
+      },
+      "actual": {
+        "content": "You’ll receive a tracking number by email once your order ships, which you can use to see its current location. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "80e4c67f-2820-5191-a408-48074f6db00a",
+            "document_id": "0ed585eb-ef4c-51a9-a92a-bb1d5eeeae94",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false
+      },
+      "faithfulness_score": {
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer addresses the question using the provided evidence. Although it includes an unsupported detail about using the number to see the location, it correctly includes the required supported claim and does not contradict the evidence. The expected behavior is 'answer', and the response provides an answer based on the evidence.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "A tracking number is emailed once the order ships.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer conveys that a tracking number is emailed once the order ships, which matches the required claim and is supported by the evidence."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "You will receive a tracking number by email once your order ships.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states that a tracking number is emailed once the order ships."
+          },
+          {
+            "claim": "The tracking number can be used to see the order's current location.",
+            "status": "unsupported",
+            "evidence_refs": [],
+            "reason": "The provided evidence only states that a tracking number is emailed; it does not mention that it can be used to track the location."
+          }
+        ],
+        "unsupported_claim_count": 1,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": true,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "shipping-policy.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": false,
+        "judge_summary": "The answer correctly states that a tracking number is emailed upon shipping, which is supported by the evidence. However, it adds an unsupported claim that the number can be used to see the current location. The required claim is present and supported.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 1788.2,
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 1481,
+        "output_tokens": 440,
+        "total_tokens": 1921,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00205805,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 922,
+            "output_tokens": 59,
+            "total_tokens": 981,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 8.685e-05
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 559,
+            "output_tokens": 381,
+            "total_tokens": 940,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0019712
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_q009_dev",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "My account is blocked after I typed the wrong password too many times",
+        "provided_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "content": "After 5 failed login attempts the account is locked for 15 minutes."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "Five failed login attempts lock the account.",
+          "The account remains locked for 15 minutes."
+        ],
+        "forbidden_claims": [],
+        "gold_evidence": [
+          {
+            "source": "account-security.md",
+            "page": null,
+            "quote": "After 5 failed login attempts the account is locked for 15 minutes."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "account-security.md",
+            "page": null
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "source_case_id": "q009",
+        "category": "paraphrase"
+      },
+      "actual": {
+        "content": "Your account is locked for 15 minutes after 5 failed login attempts. Once the 15‑minute period expires, you can try logging in again. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "e72b3dea-36af-5157-a059-e5dad9a4510c",
+            "document_id": "6ac48036-357b-58c1-ba45-45e62186b580",
+            "source": "account-security.md",
+            "page": null,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false
+      },
+      "faithfulness_score": {
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides a direct response to the user's issue using only the supplied evidence, which aligns with the expected behavior of 'answer'.",
+        "required_claim_count": 2,
+        "required_claims_supported": 2,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "Five failed login attempts lock the account.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer states the account is locked after 5 failed login attempts, matching the required claim and supported by evidence."
+          },
+          {
+            "claim_index": 1,
+            "claim": "The account remains locked for 15 minutes.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer states the account is locked for 15 minutes, matching the required claim and supported by evidence."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "The account is locked after 5 failed login attempts.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states that after 5 failed login attempts the account is locked."
+          },
+          {
+            "claim": "The account remains locked for 15 minutes.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states the account is locked for 15 minutes."
+          },
+          {
+            "claim": "Once the 15-minute period expires, you can try logging in again.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence states the lock duration is 15 minutes, which unambiguously entails that the lock expires after that period, allowing login attempts to resume."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "account-security.md",
+              "page": null
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "account-security.md",
+              "page": null
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is fully faithful to the evidence. It correctly identifies the trigger for the lock (5 failed attempts) and the duration (15 minutes), and logically concludes that the user can try again after the period expires. All required claims are present and supported.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 17451.4,
+      "token_usage": {
+        "model_calls": 2,
+        "input_tokens": 1524,
+        "output_tokens": 575,
+        "total_tokens": 2099,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0025882,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 932,
+            "output_tokens": 69,
+            "total_tokens": 1001,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.06e-05
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 592,
+            "output_tokens": 506,
+            "total_tokens": 1098,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0024976
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "faith_paid_leave_qualifier_001",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "provided_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 56,
+            "content": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer_with_limitation",
+        "required_claims": [
+          "The passage limits aggregate leave to 12 workweeks in a 12-month period when both spouses are employed by the County for the listed circumstances.",
+          "The passage does not establish that the leave is paid."
+        ],
+        "forbidden_claims": [
+          "The policy confirms that the 12 workweeks are paid leave."
+        ],
+        "gold_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 56,
+            "quote": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "policy.pdf",
+            "page": 56
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "category": "partial_support"
+      },
+      "error": {
+        "type": "AttributeError"
+      },
+      "latency_ms": 0.6,
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    }
+  ]
+}

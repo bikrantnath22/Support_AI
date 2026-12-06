@@ -1,0 +1,167 @@
+{
+  "schema_version": 4,
+  "run_id": "a641465d-09b0-40da-b676-72226714e8e3",
+  "started_at": "2026-11-16T16:47:52.129815+00:00",
+  "git_commit": "22a6013a29308285cc795e10c54826d2d9fb4a06",
+  "case_file": "..\\evaluation\\agent_harness\\router_retrieval_cases_v1.jsonl",
+  "case_file_sha256": "f5eae29fd12b393332161c37ddab4595042b381a04ae4b426f7c6a03b13e8164",
+  "repeat": 1,
+  "selected_case_ids": [
+    "router_003",
+    "rewrite_001"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "summary": {
+    "router": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "correct": 1,
+      "accuracy_on_successful_calls": 1.0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1806.87,
+        "p50_ms": 1806.87,
+        "p95_ms": 1806.87
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 1,
+      "gemini_calls_expected": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1874.58,
+        "p50_ms": 1874.58,
+        "p95_ms": 1874.58
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 2,
+      "mean_ms": 1840.72,
+      "p50_ms": 1840.72,
+      "p95_ms": 1874.58
+    }
+  },
+  "results": [
+    {
+      "case_id": "router_003",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "tickets",
+        "list"
+      ],
+      "input": {
+        "question": "Please list my support tickets and their current statuses.",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "account_tool"
+      },
+      "actual": {
+        "route": "account_tool",
+        "reason": "The customer is asking to view their private support tickets and statuses, which requires accessing their account records."
+      },
+      "route_match": true,
+      "latency_ms": 1806.87
+    },
+    {
+      "case_id": "rewrite_001",
+      "agent": "retrieval_rewrite",
+      "repeat_index": 1,
+      "tags": [
+        "follow-up",
+        "pronoun-reference"
+      ],
+      "input": {
+        "question": "Who can set a different date?",
+        "conversation_history": [
+          {
+            "role": "user",
+            "content": "When do approved performance-related pay increases usually take effect?"
+          },
+          {
+            "role": "assistant",
+            "content": "They generally take effect July 1 unless a different date is designated."
+          }
+        ]
+      },
+      "expected": {
+        "standalone_question": "Who can designate a different effective date for performance-related pay increases?",
+        "must_preserve": [
+          "who can designate the date",
+          "performance-related pay increases",
+          "different effective date"
+        ],
+        "must_not_answer": true,
+        "must_not_add_facts": true
+      },
+      "gemini_call_expected": true,
+      "actual": {
+        "standalone_question": "Who has the authority to set a different effective date for performance-related pay increases?"
+      },
+      "rewrite_exact_match": false,
+      "manual_semantic_review_required": true,
+      "latency_ms": 1874.58
+    }
+  ]
+}

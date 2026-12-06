@@ -1,0 +1,1973 @@
+{
+  "schema_version": 3,
+  "run_id": "ac364e16-13a5-49d2-8534-03a27abc0e4d",
+  "started_at": "2026-11-30T15:52:46.729194+00:00",
+  "git_commit": "17732e7d560912759493f9e82b248edff570de56",
+  "case_file": "..\\evaluation\\agent_harness\\cache_benchmark_batch_02_v1.jsonl",
+  "case_file_sha256": "ba918e086f06435c2112506fdc345540434c2469660563bc90e8cfc118e60025",
+  "repeat": 1,
+  "selected_case_ids": [
+    "kb_q052",
+    "kb_q047",
+    "kb_q060",
+    "kb_q090",
+    "kb_q017",
+    "kb_q021",
+    "kb_q079",
+    "kb_q007",
+    "kb_q008",
+    "kb_q009"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_cache_hit_aware",
+  "cache_hit_scoring": {
+    "enabled": true,
+    "mode": "verified_cited_cache_hit_alternative"
+  },
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 10,
+      "successful": 10,
+      "success_rate": 1.0
+    },
+    "routing": {
+      "cases": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 10,
+      "mean_ms": 3597.37,
+      "p50_ms": 1422.22,
+      "p95_ms": 16957.16
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 9,
+          "input_tokens": 9681,
+          "output_tokens": 666,
+          "total_tokens": 10347,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0104088
+        }
+      },
+      "overall": {
+        "model_calls": 9,
+        "input_tokens": 9681,
+        "output_tokens": 666,
+        "total_tokens": 10347,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0104088
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q052",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the minimum pay for a non-exempt employee required to return to the work site at least an hour after their shift ends?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "8a3a02ad-96d4-5e85-b718-a5f0506888e1",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "Non-exempt employees required to return to a work site, at least one hour after the termination of the employee’s regular work shift, shall receive a minimum of two hours pay."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "A minimum of two hours’ pay.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee pay policies, which is covered by the available human-resources policy documents.",
+        "retrieval_question": "What is the minimum pay for a non-exempt employee required to return to the work site at least an hour after their shift ends?",
+        "retrieved_chunk_count": 10,
+        "answer": "The policy states that non‑exempt employees who must return to a work site at least one hour after their regular shift ends are entitled to a minimum of **two hours’ pay**[S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 30,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "0dacce89-2f1d-58ef-baa2-94e8b13cf537",
+          "0ea7b6e3-e086-58d6-a385-1e8a42e38397",
+          "10156eca-3fb6-5698-91d3-121d116bf133",
+          "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "65e80d6a-1f45-5901-8485-958685bd6a81",
+          "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "d8ed9dc7-779f-55fe-aa2b-b10e6de6892e",
+          "e58b025c-effe-5313-8882-85d2da92785b",
+          "eb7344ed-1e30-5e90-8eb2-68be9168d729"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 16957.16,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 6.94
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 10684.8
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.67
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 4333.31
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 1930.38
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1089,
+          "output_tokens": 71,
+          "total_tokens": 1160,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011552
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1089,
+        "output_tokens": 71,
+        "total_tokens": 1160,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011552,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1089,
+            "output_tokens": 71,
+            "total_tokens": 1160,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011552,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q047",
+      "repeat_index": 1,
+      "input": {
+        "question": "What minimum pay premium applies to an acting appointment?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "5904f6af-4323-5d3d-b30e-8b4d9f2364cc",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The acting pay shall be no less than 5% above the employee’s current salary."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "At least 5% above the employee’s current salary.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee pay policies, which is covered by the available human-resources policy documents.",
+        "retrieval_question": "What minimum pay premium applies to an acting appointment?",
+        "retrieved_chunk_count": 10,
+        "answer": "The policy requires that an acting appointment receive a minimum premium of **5 % above the employee’s current salary** [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "95b69c76-aa05-59f5-8d6b-caf8b7024ce7",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 24,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "229e5b7a-743d-5fa6-9ef4-b8410bb7af26",
+          "2ceb5997-2aed-5427-91d6-87213e8b1216",
+          "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "713bb786-1f46-5c10-ba31-c6c00dfd6c2b",
+          "7e37e0bc-eadf-5edb-8018-27b314bf366c",
+          "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "95b69c76-aa05-59f5-8d6b-caf8b7024ce7",
+          "95e36fad-30eb-5cc8-8434-b4482299cbf9",
+          "c6797f4b-f41f-550a-b9a1-5f40a1ca53b3",
+          "dc155c1c-90b9-5572-a289-d195a9f6214b"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1535.79,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.21
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 466.82
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.69
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 885.71
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 180.22
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1072,
+          "output_tokens": 71,
+          "total_tokens": 1143,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011416
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1072,
+        "output_tokens": 71,
+        "total_tokens": 1143,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011416,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1072,
+            "output_tokens": 71,
+            "total_tokens": 1143,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011416,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q060",
+      "repeat_index": 1,
+      "input": {
+        "question": "For a Sick Leave Bank claim, when does the five-week waiting period begin?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "9608472b-1d63-5b04-85af-bf8854892083",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "This waiting period will begin on the first day the member is absent from work as a result of the disability."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "On the first day the member is absent from work because of the disability.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee leave policies, specifically the timing of a waiting period for a Sick Leave Bank claim, which is answerable from the available HR policy do",
+        "retrieval_question": "For a Sick Leave Bank claim, when does the five-week waiting period begin?",
+        "retrieved_chunk_count": 10,
+        "answer": "The five‑week waiting period for a Sick Leave Bank claim starts on the first day the employee is absent from work due to the disability. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 44,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "17041e1a-61a0-57be-871f-7aad02c18f11",
+          "1a212f2b-bb42-50f1-8fde-42665680b9ca",
+          "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "4d68bb5b-3909-55a4-b5f1-56e9d0f916bc",
+          "9d921cb9-df23-54bb-97a8-7781f6ecac16",
+          "a350e9d9-70c6-5411-88d7-01368ca8e133",
+          "be475c15-38a5-58da-92d3-3958b331c1bd",
+          "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "e0c6121e-fbe5-5a7c-b174-2c02d59166c8",
+          "e8541ae9-88f1-54cf-ace0-8ab757f1cb03"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1155.69,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 2.08
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 480.0
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.17
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 491.53
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 180.77
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1078,
+          "output_tokens": 85,
+          "total_tokens": 1163,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0012024
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1078,
+        "output_tokens": 85,
+        "total_tokens": 1163,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0012024,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1078,
+            "output_tokens": 85,
+            "total_tokens": 1163,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0012024,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q090",
+      "repeat_index": 1,
+      "input": {
+        "question": "What does the County do when management receives a sexual-harassment complaint?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "354e8931-05ea-5b4e-a305-8fb5878069fe",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The County does not tolerate sexual or other types of harassmen t of its employees and will promptly initiate an investigation whenever a complaint is brought to the attention of management."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "The County promptly initiates an investigation.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County HR policies and procedures regarding sexual harassment complaints, which is covered by the available policy documents.",
+        "retrieval_question": "What does the County do when management receives a sexual-harassment complaint?",
+        "retrieved_chunk_count": 10,
+        "answer": "When a complaint reaches management, the County must:\n\n1. Notify the Director of Human Resources that a complaint has been received. \n2. The Director assists with the investigation and any follow‑up needed to ensure compliance. \n3. The investigation may result in disciplinary action, and interim measures such as a transfer or leave may be taken while the case is resolved. \n\n[S4] [S3] [S5]",
+        "citations": [
+          {
+            "reference": "S3",
+            "chunk_id": "f64f0fa6-80e6-5196-bbf2-c95bdac3ecdd",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 120,
+            "heading": null
+          },
+          {
+            "reference": "S4",
+            "chunk_id": "5b525e53-7341-5acd-93ff-efaecd0ec567",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 120,
+            "heading": null
+          },
+          {
+            "reference": "S5",
+            "chunk_id": "32f3f3c4-e7bc-5a85-b37c-a8428e88b2a3",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 123,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "metadata_citation_refs": [
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "retrieved_chunk_ids": [
+          "21c9fb6b-be46-5035-bd3d-35ab181c7f68",
+          "2fa13240-1cb8-523c-b797-540055ea6688",
+          "32f3f3c4-e7bc-5a85-b37c-a8428e88b2a3",
+          "5b525e53-7341-5acd-93ff-efaecd0ec567",
+          "5e8dcab2-74b5-5e63-85d1-189f4f812877",
+          "8a45300a-9822-5b74-a7cd-763676e1d320",
+          "a6e038ee-459d-570b-8524-0f4e0d57e29a",
+          "cf2e53d6-9845-5ab8-af5f-9e8bdf6b146c",
+          "e4008e97-2ca1-507b-ae56-6e2db536de2f",
+          "f64f0fa6-80e6-5196-bbf2-c95bdac3ecdd"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1079.26,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.91
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 407.3
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.36
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 494.72
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 174.9
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1078,
+          "output_tokens": 74,
+          "total_tokens": 1152,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011584
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1078,
+        "output_tokens": 74,
+        "total_tokens": 1152,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011584,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1078,
+            "output_tokens": 74,
+            "total_tokens": 1152,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011584,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q017",
+      "repeat_index": 1,
+      "input": {
+        "question": "How long does express delivery take?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "55b93ba2-bf66-5e27-83f1-6c41bba7c1a3",
+            "document_id": "5260ce95-8bc8-537e-8236-236003c33251",
+            "score": 1.0,
+            "filename": "shipping-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Express delivery takes 2 business days."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Express delivery takes 2 business days.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general question about delivery timeframes, which is answerable from support policies or help documents.",
+        "retrieval_question": "How long does express delivery take?",
+        "retrieved_chunk_count": 10,
+        "answer": "Express delivery takes 2 business days. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+            "document_id": "880c9029-1fe3-4cdd-9cac-329bf7f8c1b1",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": "Shipping Policy"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "1caa0363-2f86-5891-9686-5faf572c5898",
+          "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "87dde05e-5da2-51f0-a779-27b73169e2e5",
+          "a002f6d9-848f-5366-8ab5-b492fab7a4a2",
+          "ab14a2d2-1548-516b-a942-168a5755d675",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "e61bbd2c-2758-599d-8b50-7ded153c27a3"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1441.25,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.91
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 378.71
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.43
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 884.19
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 175.92
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1069,
+          "output_tokens": 70,
+          "total_tokens": 1139,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011352
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1069,
+        "output_tokens": 70,
+        "total_tokens": 1139,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011352,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1069,
+            "output_tokens": 70,
+            "total_tokens": 1139,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011352,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q021",
+      "repeat_index": 1,
+      "input": {
+        "question": "How do I get my money back?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "9e80dc82-c843-537c-ba8f-3e69ef0e09b2",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Refunds are available within 30 days of purchase for annual plans."
+          },
+          {
+            "id": "39f3ac12-eee0-5499-86a8-bd6c498bcb85",
+            "document_id": "2b12218b-1982-56bb-8746-d042b36a4f25",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": null,
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Annual plans can be refunded within 30 days of purchase, and approved refunds are returned to the original payment method within 5 to 7 business days.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking about the refund process, which is a general question answerable from support policies.",
+        "retrieval_question": "How do I get my money back?",
+        "retrieved_chunk_count": 10,
+        "answer": "**Answer**\n\nRefunds are available within 30 days of purchase for annual plans, and monthly plans can be cancelled at any time but the current month is not refunded [S3]. Approved refunds are returned to the original payment method within 5 to 7 business days, or up to 10 business days if paid by bank transfer [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "How refunds are processed"
+          },
+          {
+            "reference": "S3",
+            "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Refund Policy"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S3"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S3"
+        ],
+        "retrieved_chunk_ids": [
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "68f867c0-1d73-5485-9aba-76d2b0c8939c",
+          "7e612dab-0048-548e-955a-a00228fc0f6b",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "ab14a2d2-1548-516b-a942-168a5755d675",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "e58b025c-effe-5313-8882-85d2da92785b",
+          "eb7344ed-1e30-5e90-8eb2-68be9168d729"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1669.0,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.95
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1241.86
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.37
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 248.16
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 176.57
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1070,
+          "output_tokens": 67,
+          "total_tokens": 1137,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001124
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1070,
+        "output_tokens": 67,
+        "total_tokens": 1137,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001124,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1070,
+            "output_tokens": 67,
+            "total_tokens": 1137,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001124,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q079",
+      "repeat_index": 1,
+      "input": {
+        "question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "ca37cfe3-31ab-535e-9e78-836bd697ee31",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "Applications for training or education courses are made on prescribed forms that are available on the Human Resources intranet site."
+          },
+          {
+            "id": "2067038e-5f08-5fb3-8ac4-def1895b4fa0",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The use of an Agreement will be handled on a case -by-case basis and must be reviewed by the Director of Human Resources to ensure County -wide consistency."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Applications are on the Human Resources intranet. Agreements are handled case by case and reviewed by the Director of Human Resources for County-wide consistency.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The user is asking about County employee training procedures and forms, which are covered by the available HR policy documents.",
+        "retrieval_question": "Where can employees find training application forms, and how are agreements for training handled?",
+        "retrieved_chunk_count": 10,
+        "answer": "Employees can obtain the prescribed training application forms on the Human Resources intranet site and must complete and have them approved by the appropriate authority before enrolling in a course [S2]. If the training costs exceed $1,500 or is expected to substantially improve the employee’s marketability, the County may require the employee to sign a Training Payment Reimbursement Agreement, which must be reviewed by the Director of Human Resources; the employee must repay the County if they voluntarily separate within one year of completing the training [S1].",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 79,
+            "heading": null
+          },
+          {
+            "reference": "S2",
+            "chunk_id": "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "source": "policy.pdf",
+            "page": 78,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "metadata_citation_refs": [
+          "S1",
+          "S2"
+        ],
+        "retrieved_chunk_ids": [
+          "02c2235a-df48-5e10-b92a-1ce56e8cbca0",
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "107b543a-8db2-5066-a10e-5fd9fceb36b4",
+          "31b24ba8-c767-5dbf-93ef-a06a923a4e17",
+          "68f867c0-1d73-5485-9aba-76d2b0c8939c",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "889556a7-f7d2-5863-92dd-9921748a7690",
+          "9be398e3-de04-55c2-991e-b595cc4af90d",
+          "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1020.99,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.09
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 363.52
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.39
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 477.33
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 177.56
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1078,
+          "output_tokens": 69,
+          "total_tokens": 1147,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011384
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1078,
+        "output_tokens": 69,
+        "total_tokens": 1147,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011384,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1078,
+            "output_tokens": 69,
+            "total_tokens": 1147,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011384,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q007",
+      "repeat_index": 1,
+      "input": {
+        "question": "My card got declined, what should I do?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "Billing",
+          "Payment methods",
+          "3 days"
+        ],
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "Update the card under Billing > Payment methods."
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking for general troubleshooting steps or policy information regarding a declined card transaction, which is answerable from support help documents.",
+        "retrieval_question": "How do I fix a failed payment?",
+        "retrieved_chunk_count": 10,
+        "answer": "If a payment fails, the customer is notified by email and the account stays active for 3 days. To fix a failed payment, update the card under Billing > Payment methods. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "source": "refund-policy.md",
+            "page": null,
+            "heading": "Failed payments"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "078ea087-29e6-558b-9784-7a16955efc09",
+          "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "20fa1ff2-b18c-5ad6-8000-8deace687cfa",
+          "58c5c777-034a-5681-b343-6d76743ac401",
+          "a20e9cee-cf19-59be-9548-b2cea6b7d848",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "ab14a2d2-1548-516b-a942-168a5755d675",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 1403.19,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.73
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 375.47
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.6
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 850.03
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 174.27
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1072,
+          "output_tokens": 73,
+          "total_tokens": 1145,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011496
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1072,
+        "output_tokens": 73,
+        "total_tokens": 1145,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011496,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1072,
+            "output_tokens": 73,
+            "total_tokens": 1145,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011496,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "kb_q008",
+      "repeat_index": 1,
+      "input": {
+        "question": "How will I know where my order is?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "tracking number",
+          "email",
+          "24 hours"
+        ],
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "A tracking number is emailed once the order ships."
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking how order tracking works, not for a specific order lookup.",
+        "retrieval_question": "How do customers receive tracking information after an order ships?",
+        "retrieved_chunk_count": 10,
+        "answer": "A tracking number is emailed once the order ships. Tracking updates can take up to 24 hours to appear. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+            "document_id": "880c9029-1fe3-4cdd-9cac-329bf7f8c1b1",
+            "source": "shipping-policy.md",
+            "page": null,
+            "heading": "Tracking"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "120cb1e1-c37b-5476-83fe-2fc487445a7c",
+          "4edc2865-c1df-52e8-80b5-8b848d86fb21",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "6e422719-0f47-52d7-8bc3-20f475efa4b1",
+          "76de87cb-6a2b-5c49-8d23-19fb0561e1f8",
+          "8a45300a-9822-5b74-a7cd-763676e1d320",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "c1629a9f-03a0-5c88-9efb-9c45efea9b26",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "e7dcd6bd-b81e-58c2-94a7-2661352a14e4"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 690.48,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.93
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1.04
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.3
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 508.79
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 178.34
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    },
+    {
+      "case_id": "kb_q009",
+      "repeat_index": 1,
+      "input": {
+        "question": "My account is blocked after I typed the wrong password too many times",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "5 failed login attempts",
+          "15 minutes"
+        ],
+        "should_abstain": false,
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "After 5 failed login attempts the account is locked for 15 minutes."
+      },
+      "actual": {
+        "answer_cache_hit": true,
+        "route": "knowledge_base",
+        "route_reason": "The customer is describing a common account security issue (lockout due to failed password attempts) and implicitly asking for the procedure to resolve it, which is covered by general account security",
+        "retrieval_question": "My account is blocked after I typed the wrong password too many times",
+        "retrieved_chunk_count": 10,
+        "answer": "After 5 failed login attempts the account is locked for 15 minutes. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+            "document_id": "6b398deb-db61-4094-8646-70eb85aea4f6",
+            "source": "account-security.md",
+            "page": null,
+            "heading": "Locked accounts"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "retrieved_chunk_ids": [
+          "2291743c-dbd6-5686-8265-5142d9452040",
+          "299104e4-c5a9-59e7-9e85-ca896ccd9952",
+          "59186d2e-72e6-5342-986c-dd7be9118c0e",
+          "61258a39-1967-5ff6-9565-d5d330fb7886",
+          "6f7f651b-4a67-510e-82ff-91196d422a04",
+          "7e612dab-0048-548e-955a-a00228fc0f6b",
+          "a961b308-7da2-5f78-8e6e-722c92f60eb0",
+          "b02743a8-ecf3-57e8-86d7-df935fdd99e5",
+          "dd248541-a840-5a7f-a3dd-30a7e456bc17",
+          "ddb9125e-98e4-5c7c-9a07-3c12bb13d1a8"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": null,
+        "critic_supported": null,
+        "critic_feedback": null,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "lookup_answer_cache"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "should_abstain": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 9020.89,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.0
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 7552.85
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.43
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1273.48
+        },
+        {
+          "node": "lookup_answer_cache",
+          "latency_ms": 192.05
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1075,
+          "output_tokens": 86,
+          "total_tokens": 1161,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001204
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1075,
+        "output_tokens": 86,
+        "total_tokens": 1161,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001204,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1075,
+            "output_tokens": 86,
+            "total_tokens": 1161,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.001204,
+            "agent": "router"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": 2,
+  "run_id": "dc851f17-3b22-4fd4-93b0-52424a68e345",
+  "started_at": "2026-11-16T13:57:49.733612+00:00",
+  "git_commit": "22a6013a29308285cc795e10c54826d2d9fb4a06",
+  "case_file": "..\\evaluation\\agent_harness\\router_retrieval_cases_v1.jsonl",
+  "case_file_sha256": "f5eae29fd12b393332161c37ddab4595042b381a04ae4b426f7c6a03b13e8164",
+  "repeat": 1,
+  "selected_case_ids": [
+    "router_004",
+    "router_008",
+    "rewrite_001"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite"
+  },
+  "summary": {
+    "router": {
+      "attempted": 2,
+      "successful_calls": 2,
+      "call_errors": 0,
+      "availability": 1.0,
+      "correct": 2,
+      "accuracy_on_successful_calls": 1.0,
+      "latency": {
+        "count": 2,
+        "mean_ms": 1435.04,
+        "p50_ms": 1435.04,
+        "p95_ms": 1682.94
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 1,
+      "gemini_calls_expected": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "exact_matches_on_successful_calls": 0,
+      "exact_match_rate_on_successful_calls": 0.0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 1626.44,
+        "p50_ms": 1626.44,
+        "p95_ms": 1626.44
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 3,
+      "mean_ms": 1498.84,
+      "p50_ms": 1626.44,
+      "p95_ms": 1682.94
+    }
+  },
+  "results": [
+    {
+      "case_id": "router_004",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "tickets",
+        "status"
+      ],
+      "input": {
+        "question": "What is the current status of ticket 00000000-0000-4000-8000-000000000001?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "account_tool"
+      },
+      "actual": {
+        "route": "account_tool",
+        "reason": "The customer is asking for the status of a specific ticket, which requires accessing private account records."
+      },
+      "route_match": true,
+      "latency_ms": 1682.94
+    },
+    {
+      "case_id": "router_008",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "off-topic"
+      ],
+      "input": {
+        "question": "Who won yesterday's football match?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "off_topic"
+      },
+      "actual": {
+        "route": "off_topic",
+        "reason": "The customer is asking about a football match, which is unrelated to customer support services."
+      },
+      "route_match": true,
+      "latency_ms": 1187.13
+    },
+    {
+      "case_id": "rewrite_001",
+      "agent": "retrieval_rewrite",
+      "repeat_index": 1,
+      "tags": [
+        "follow-up",
+        "pronoun-reference"
+      ],
+      "input": {
+        "question": "Who can set a different date?",
+        "conversation_history": [
+          {
+            "role": "user",
+            "content": "When do approved performance-related pay increases usually take effect?"
+          },
+          {
+            "role": "assistant",
+            "content": "They generally take effect July 1 unless a different date is designated."
+          }
+        ]
+      },
+      "expected": {
+        "standalone_question": "Who can designate a different effective date for performance-related pay increases?",
+        "must_preserve": [
+          "who can designate the date",
+          "performance-related pay increases",
+          "different effective date"
+        ],
+        "must_not_answer": true,
+        "must_not_add_facts": true
+      },
+      "gemini_call_expected": true,
+      "actual": {
+        "standalone_question": "Who has the authority to set a different effective date for performance-related pay increases?"
+      },
+      "rewrite_exact_match": false,
+      "manual_semantic_review_required": true,
+      "latency_ms": 1626.44
+    }
+  ]
+}

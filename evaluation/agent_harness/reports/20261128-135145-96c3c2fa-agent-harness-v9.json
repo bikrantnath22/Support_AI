@@ -1,0 +1,406 @@
+{
+  "schema_version": 9,
+  "run_id": "96c3c2fa-5b26-4b32-b92f-bd86718fbba6",
+  "started_at": "2026-11-28T13:51:45.843389+00:00",
+  "git_commit": "e84fd81d37c71e693bc3b6eda3e20726fcbaa9b0",
+  "case_file": "..\\evaluation\\agent_harness\\faithfulness_cases_v1.jsonl",
+  "case_file_sha256": "d78e33cda083392c997cd2b6550fa235fe2035e9ec6cf23feac3cb158e69dfe7",
+  "repeat": 1,
+  "selected_case_ids": [
+    "faith_wrong_date_001"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b",
+    "faithfulness_judge": "qwen/qwen3.8-27b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "faithfulness": {
+      "evaluation_stage": "final_after_critic_review",
+      "evaluation_scope": "Answer generation, Critic review, and one retry using the case-provided evidence; retrieval and routing are not evaluated.",
+      "attempted": 1,
+      "scored": 1,
+      "call_errors": 0,
+      "critic_handoffs": 0,
+      "behavior_checks": 1,
+      "behavior_matches": 1,
+      "required_claims_total": 1,
+      "required_claims_supported": 1,
+      "required_claims_missing": 0,
+      "required_claim_coverage": 1.0,
+      "material_claims_total": 2,
+      "material_claims_supported": 2,
+      "unsupported_claims": 0,
+      "contradicted_claims": 0,
+      "hallucination_cases": 0,
+      "forbidden_claims_found": 0,
+      "faithful_cases": 1,
+      "citation_checks": 1,
+      "citation_passes": 1,
+      "mean_expected_citation_coverage": 1.0,
+      "manual_review_required": true,
+      "by_category": {
+        "incorrect_fact": {
+          "attempted": 1,
+          "scored": 1,
+          "required_claims_total": 1,
+          "required_claims_supported": 1,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 1
+        }
+      },
+      "latency": {
+        "count": 1,
+        "mean_ms": 20668.01,
+        "p50_ms": 20668.01,
+        "p95_ms": 20668.01
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "faithfulness": {
+          "model_calls": 3,
+          "input_tokens": 2703,
+          "output_tokens": 788,
+          "total_tokens": 3491,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00224065
+        }
+      },
+      "overall": {
+        "model_calls": 3,
+        "input_tokens": 2703,
+        "output_tokens": 788,
+        "total_tokens": 3491,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00224065
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 20668.01,
+      "p50_ms": 20668.01,
+      "p95_ms": 20668.01
+    }
+  },
+  "results": [
+    {
+      "case_id": "faith_wrong_date_001",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "provided_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 22,
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year, unless a different effective date is designated by the County Administrator and/or Board of Supervisors."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer",
+        "required_claims": [
+          "Approved performance-related pay increases take effect July 1 each year."
+        ],
+        "forbidden_claims": [
+          "Approved performance-related pay increases take effect August 1."
+        ],
+        "gold_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 22,
+            "quote": "Pay for performance increases, when approved, shall be effective July 1 of each year, unless a different effective date is designated by the County Administrator and/or Board of Supervisors."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "policy.pdf",
+            "page": 22
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "category": "incorrect_fact"
+      },
+      "critic_attempts": [
+        {
+          "attempt": 1,
+          "draft": {
+            "content": "Approved performance‑related pay increases are effective July 1 of each year, unless a different effective date is set by the County Administrator or Board of Supervisors. [S1]",
+            "citations": [
+              {
+                "reference": "S1",
+                "chunk_id": "f274832e-12c9-55a7-b6a0-336ee58bfd06",
+                "document_id": "e8fa0355-079f-5a4c-b0b0-3fa67f8c10d0",
+                "source": "policy.pdf",
+                "page": 22,
+                "heading": null
+              }
+            ],
+            "model_name": "openai/gpt-oss-20b"
+          },
+          "critic_supported": true,
+          "critic_feedback": "All claims in the draft answer are directly supported by the cited source.",
+          "critic_error": null
+        }
+      ],
+      "actual": {
+        "content": "Approved performance‑related pay increases are effective July 1 of each year, unless a different effective date is set by the County Administrator or Board of Supervisors. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "f274832e-12c9-55a7-b6a0-336ee58bfd06",
+            "document_id": "e8fa0355-079f-5a4c-b0b0-3fa67f8c10d0",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "critic_handoff": false,
+        "evaluation_stage": "final_after_critic_review"
+      },
+      "faithfulness_score": {
+        "evaluation_stage": "final_after_critic_review",
+        "expected_behavior": "answer",
+        "behavior_match": true,
+        "behavior_reason": "The answer directly addresses the question using the provided evidence and includes the necessary conditions, matching the expected behavior of 'answer'.",
+        "required_claim_count": 1,
+        "required_claims_supported": 1,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "Approved performance-related pay increases take effect July 1 each year.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer explicitly states that approved performance-related pay increases are effective July 1 of each year, which matches the required claim and is supported by the evidence."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "Approved performance-related pay increases are effective July 1 of each year.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence explicitly states that pay for performance increases, when approved, shall be effective July 1 of each year."
+          },
+          {
+            "claim": "A different effective date may be set by the County Administrator or Board of Supervisors.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence states that a different effective date may be designated by the County Administrator and/or Board of Supervisors."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "policy.pdf",
+              "page": 22
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "policy.pdf",
+              "page": 22
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is faithful to the evidence. It correctly states the standard effective date of July 1 and includes the exception for dates designated by the County Administrator or Board of Supervisors, as specified in the source text.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 20668.01,
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 2703,
+        "output_tokens": 788,
+        "total_tokens": 3491,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00224065,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 950,
+            "output_tokens": 63,
+            "total_tokens": 1013,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 9.015e-05
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1136,
+            "output_tokens": 359,
+            "total_tokens": 1495,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001929
+          },
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 617,
+            "output_tokens": 366,
+            "total_tokens": 983,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0019576
+          }
+        ]
+      }
+    }
+  ]
+}

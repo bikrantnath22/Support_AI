@@ -1,0 +1,182 @@
+{
+  "run_id": "a4a8348f-c355-468a-aca3-316275f6a847",
+  "name": "q075-testing-wording-diagnostic",
+  "dataset": {
+    "name": "kb_q075_normalized_retrieval_v1",
+    "version": "1c0db2b481ff"
+  },
+  "git_commit": "78497f4cb925704f83a12407587ef35081ba1c34",
+  "config": {
+    "retriever": "hybrid-bm25-rrf-reranked",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "bm25"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "candidate_limit": 10,
+      "batch_size": 16
+    },
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "precision@5": 0.2,
+      "precision@10": 0.1,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.0204,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q075",
+      "category": "paraphrase",
+      "question": "Who may conduct applicant testing?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 69: Testing may be done by the Human Resources Department, the Virginia Em"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "first_ranks": [
+        2
+      ],
+      "top": [
+        {
+          "chunk_id": "62f00460-9080-52bb-805a-704a3037efa1",
+          "score": 0.0204,
+          "file": "policy.pdf",
+          "page": 111,
+          "heading": null,
+          "preview": "employment consideration. As part of the job application process, an applicant for a posit"
+        },
+        {
+          "chunk_id": "bdc6e920-0859-5bda-88d2-d249f212b801",
+          "score": 0.02,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "6.3 Adopted 2016  combination thereof and must relate to the duties and respon sibilities "
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.02,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "fef13c53-7a3d-5661-af65-e0375baab255",
+          "score": 0.0199,
+          "file": "policy.pdf",
+          "page": 116,
+          "heading": null,
+          "preview": "13.10 Revised 08-2021  and/or alcohol test within two hours. Refusal by an employee will b"
+        },
+        {
+          "chunk_id": "4ef661ca-4f74-56a1-a50f-47f514feb879",
+          "score": 0.0198,
+          "file": "policy.pdf",
+          "page": 69,
+          "heading": null,
+          "preview": "of full -time, active duty service in the armed forces of the United states or reserve com"
+        },
+        {
+          "chunk_id": "c9bdc80b-1772-5a5c-868e-7df37e70f535",
+          "score": 0.0196,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "13.9 Revised 08-2021  based on a scientifically valid method for random selection, as perm"
+        },
+        {
+          "chunk_id": "70cdf078-b3eb-5d50-8f96-41ff98f0f4d1",
+          "score": 0.0196,
+          "file": "policy.pdf",
+          "page": 113,
+          "heading": null,
+          "preview": "a result of a transfer into a position requiring the performance of safety sensitive funct"
+        },
+        {
+          "chunk_id": "f73a55cc-d30d-5446-a618-31bb0025c464",
+          "score": 0.0195,
+          "file": "policy.pdf",
+          "page": 114,
+          "heading": null,
+          "preview": "tested. For purposes of this paragraph, an \"accident\" is any use of a vehicle which result"
+        },
+        {
+          "chunk_id": "059c3632-9448-53f0-9605-975dbc8efbd6",
+          "score": 0.0192,
+          "file": "policy.pdf",
+          "page": 72,
+          "heading": null,
+          "preview": "Section 6-7: Physical Requirements Applicants for employment are given a physical examinat"
+        },
+        {
+          "chunk_id": "20632667-ea20-5281-b8c9-7768f6ccd0d3",
+          "score": 0.019,
+          "file": "policy.pdf",
+          "page": 114,
+          "heading": null,
+          "preview": "13.8 Revised 08-2021  negative within the previous six months for alcohol or controlled su"
+        }
+      ]
+    }
+  ]
+}

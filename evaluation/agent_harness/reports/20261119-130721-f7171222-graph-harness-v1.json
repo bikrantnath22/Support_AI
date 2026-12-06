@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "run_id": "f7171222-b223-48ce-9402-a808759d971a",
+  "started_at": "2026-11-19T13:07:21.232467+00:00",
+  "git_commit": "dadf46d71a4f526100c005c0bdde39dc352990ea",
+  "case_file": "..\\evaluation\\agent_harness\\real_retrieval_paid_leave_only_v1.jsonl",
+  "case_file_sha256": "c1c6b5100c58f7b153cdd2e23272bc4de1800d9cf31123046a8210d7dc4b0286",
+  "repeat": 1,
+  "retrieval_mode": "production",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 1,
+    "latency": {
+      "count": 1,
+      "mean_ms": 38602.25,
+      "p50_ms": 38602.25,
+      "p95_ms": 38602.25
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 2335,
+          "output_tokens": 610,
+          "total_tokens": 2945,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 4452,
+          "output_tokens": 1227,
+          "total_tokens": 5679,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000702
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 703,
+          "output_tokens": 70,
+          "total_tokens": 773,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003859
+        }
+      },
+      "overall": {
+        "model_calls": 5,
+        "input_tokens": 7490,
+        "output_tokens": 1907,
+        "total_tokens": 9397,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "graph_kb_abstain",
+      "repeat_index": 1,
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": []
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "should_abstain": true,
+        "citation_refs": [],
+        "needs_handoff": false,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about paid parental leave duration, which can be answered from support policies.",
+        "retrieval_question": "What is the paid parental leave duration?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't verify a reliable answer from the support documents. I've sent this to the support team for help.",
+        "citations": [],
+        "model_name": "deterministic-critic-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": 2,
+        "critic_supported": false,
+        "needs_handoff": true,
+        "escalation_reason": "critic_rejected",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer",
+          "prepare_handoff"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "should_abstain": false,
+        "citation_refs": true,
+        "needs_handoff": false,
+        "trajectory_contains": true
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [
+        {
+          "agent": "critic",
+          "model": "openai/gpt-oss-20b",
+          "provider": "groq"
+        }
+      ],
+      "latency_ms": 38602.25,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 10.14
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 8305.92
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.42
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 943.09
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1929.74
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1242.45
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1175.41
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 24993.42
+        },
+        {
+          "node": "prepare_handoff",
+          "latency_ms": 0.57
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 703,
+          "output_tokens": 70,
+          "total_tokens": 773,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0003859
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 4452,
+          "output_tokens": 1227,
+          "total_tokens": 5679,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000702
+        },
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 2335,
+          "output_tokens": 610,
+          "total_tokens": 2945,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        }
+      },
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 7490,
+        "output_tokens": 1907,
+        "total_tokens": 9397,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 703,
+            "output_tokens": 70,
+            "total_tokens": 773,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0003859,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2147,
+            "output_tokens": 692,
+            "total_tokens": 2839,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000368625,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2305,
+            "output_tokens": 535,
+            "total_tokens": 2840,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000333375,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2335,
+            "output_tokens": 610,
+            "total_tokens": 2945,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000358125,
+            "agent": "critic"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null,
+            "usage_available": false,
+            "call_error": true,
+            "estimated_cost_usd": null,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

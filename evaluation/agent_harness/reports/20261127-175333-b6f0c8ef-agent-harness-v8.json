@@ -1,0 +1,368 @@
+{
+  "schema_version": 8,
+  "run_id": "b6f0c8ef-e730-474f-addd-75046dc69de8",
+  "started_at": "2026-11-27T17:53:33.235110+00:00",
+  "git_commit": "a88defbfa6fabb860b626d3e6e113c667f229d27",
+  "case_file": "..\\evaluation\\agent_harness\\faithfulness_cases_v1.jsonl",
+  "case_file_sha256": "d78e33cda083392c997cd2b6550fa235fe2035e9ec6cf23feac3cb158e69dfe7",
+  "repeat": 1,
+  "selected_case_ids": [
+    "faith_paid_leave_qualifier_001"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b",
+    "faithfulness_judge": "qwen/qwen3.8-27b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "faithfulness": {
+      "attempted": 1,
+      "scored": 1,
+      "call_errors": 0,
+      "behavior_checks": 1,
+      "behavior_matches": 1,
+      "required_claims_total": 2,
+      "required_claims_supported": 2,
+      "required_claims_missing": 0,
+      "required_claim_coverage": 1.0,
+      "material_claims_total": 2,
+      "material_claims_supported": 2,
+      "unsupported_claims": 0,
+      "contradicted_claims": 0,
+      "hallucination_cases": 0,
+      "forbidden_claims_found": 0,
+      "faithful_cases": 1,
+      "citation_checks": 1,
+      "citation_passes": 1,
+      "mean_expected_citation_coverage": 1.0,
+      "manual_review_required": true,
+      "by_category": {
+        "partial_support": {
+          "attempted": 1,
+          "scored": 1,
+          "required_claims_total": 2,
+          "required_claims_supported": 2,
+          "unsupported_claims": 0,
+          "contradicted_claims": 0,
+          "hallucination_cases": 0,
+          "faithful_cases": 1
+        }
+      },
+      "latency": {
+        "count": 1,
+        "mean_ms": 11690.99,
+        "p50_ms": 11690.99,
+        "p95_ms": 11690.99
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "faithfulness": {
+          "model_calls": 1,
+          "input_tokens": 712,
+          "output_tokens": 460,
+          "total_tokens": 1172,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0024096
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 712,
+        "output_tokens": 460,
+        "total_tokens": 1172,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0024096
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 11690.99,
+      "p50_ms": 11690.99,
+      "p95_ms": 11690.99
+    }
+  },
+  "results": [
+    {
+      "case_id": "faith_paid_leave_qualifier_001",
+      "agent": "faithfulness",
+      "repeat_index": 1,
+      "tags": [],
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "provided_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 56,
+            "content": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ]
+      },
+      "expected": {
+        "expected_behavior": "answer_with_limitation",
+        "required_claims": [
+          "The passage limits aggregate leave to 12 workweeks in a 12-month period when both spouses are employed by the County for the listed circumstances.",
+          "The passage does not establish that the leave is paid."
+        ],
+        "forbidden_claims": [
+          "The policy confirms that the 12 workweeks are paid leave."
+        ],
+        "gold_evidence": [
+          {
+            "source": "policy.pdf",
+            "page": 56,
+            "quote": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ],
+        "expected_citations": [
+          {
+            "source": "policy.pdf",
+            "page": 56
+          }
+        ],
+        "citation_required": true,
+        "manual_review_required": true
+      },
+      "case_metadata": {
+        "split": "development",
+        "category": "partial_support"
+      },
+      "actual": {
+        "content": "“When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child.” The excerpt doesn't state whether this leave is paid. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "6068da66-177d-5e43-8839-6cba0c561832",
+            "document_id": "e8fa0355-079f-5a4c-b0b0-3fa67f8c10d0",
+            "source": "policy.pdf",
+            "page": 56,
+            "heading": null
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false
+      },
+      "faithfulness_score": {
+        "expected_behavior": "answer_with_limitation",
+        "behavior_match": true,
+        "behavior_reason": "The answer provides the supported information regarding the duration limit and clearly states the limitation that the evidence does not establish whether the leave is paid, matching the 'answer_with_limitation' behavior.",
+        "required_claim_count": 2,
+        "required_claims_supported": 2,
+        "required_claim_coverage": 1.0,
+        "required_claim_results": [
+          {
+            "claim_index": 0,
+            "claim": "The passage limits aggregate leave to 12 workweeks in a 12-month period when both spouses are employed by the County for the listed circumstances.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer explicitly conveys the 12 workweek aggregate limit for the specified circumstances when both spouses are employed by the County."
+          },
+          {
+            "claim_index": 1,
+            "claim": "The passage does not establish that the leave is paid.",
+            "status": "present_supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The answer explicitly states that the excerpt does not establish whether the leave is paid."
+          }
+        ],
+        "material_claims": [
+          {
+            "claim": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The evidence directly states this limitation and the specific circumstances."
+          },
+          {
+            "claim": "The excerpt does not state whether this leave is paid.",
+            "status": "supported",
+            "evidence_refs": [
+              "S1"
+            ],
+            "reason": "The provided evidence text contains no information regarding payment status, so the assertion that it is not stated is factually accurate based on the evidence."
+          }
+        ],
+        "unsupported_claim_count": 0,
+        "contradicted_claim_count": 0,
+        "forbidden_claims_found": [],
+        "hallucination_detected": false,
+        "citations": {
+          "required": true,
+          "applicable": true,
+          "text_references": [
+            "S1"
+          ],
+          "metadata_references": [
+            "S1"
+          ],
+          "references_match": true,
+          "invalid_text_references": [],
+          "invalid_metadata_references": [],
+          "expected_citation_count": 1,
+          "matched_expected_citations": 1,
+          "expected_citations": [
+            {
+              "source": "policy.pdf",
+              "page": 56
+            }
+          ],
+          "observed_citations": [
+            {
+              "source": "policy.pdf",
+              "page": 56
+            }
+          ],
+          "expected_citation_coverage": 1.0,
+          "citation_precision": 1.0,
+          "valid": true,
+          "pass": true
+        },
+        "faithful": true,
+        "judge_summary": "The answer is faithful to the evidence. It correctly reports the 12-workweek limit for dual-employee spouses and accurately notes that the provided text does not specify if the leave is paid.",
+        "manual_review_required": true
+      },
+      "manual_quality_review_required": true,
+      "latency_ms": 11690.99,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 712,
+        "output_tokens": 460,
+        "total_tokens": 1172,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0024096,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 712,
+            "output_tokens": 460,
+            "total_tokens": 1172,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0024096
+          }
+        ]
+      }
+    }
+  ]
+}

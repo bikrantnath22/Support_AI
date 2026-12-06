@@ -1,0 +1,1047 @@
+{
+  "schema_version": 1,
+  "run_id": "78086fb7-c1f8-45be-b0cf-b971af232e0e",
+  "started_at": "2026-11-17T07:25:45.924539+00:00",
+  "git_commit": "f68deac1c246068038c920ec75d4ccac209107d0",
+  "case_file": "..\\evaluation\\agent_harness\\graph_kb_policy_only.jsonl",
+  "case_file_sha256": "17c20e0f01f6a901abd161e66f0fe552bec216b882d0765ec1343e7cbea83899",
+  "repeat": 5,
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "retrieval returns case-provided synthetic chunks",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 5,
+      "successful": 4,
+      "success_rate": 0.8
+    },
+    "routing": {
+      "cases": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "provider_call_errors": 1,
+    "latency": {
+      "count": 5,
+      "mean_ms": 4468.32,
+      "p50_ms": 3504.35,
+      "p95_ms": 7542.9
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 4,
+          "input_tokens": 2049,
+          "output_tokens": 304,
+          "total_tokens": 2353,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.000244875
+        },
+        "grounded_answer": {
+          "model_calls": 4,
+          "input_tokens": 1460,
+          "output_tokens": 537,
+          "total_tokens": 1997,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002706
+        },
+        "router": {
+          "model_calls": 5,
+          "input_tokens": 1012,
+          "output_tokens": 213,
+          "total_tokens": 1225,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        }
+      },
+      "overall": {
+        "model_calls": 13,
+        "input_tokens": 4521,
+        "output_tokens": 1054,
+        "total_tokens": 5575,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "graph_kb_policy",
+      "repeat_index": 1,
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Approved performance-related pay increases generally take effect on July 1 of each year unless the County Administrator and/or Board of Supervisors designate a different effective date.",
+            "score": 1.0
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "July",
+          "each year"
+        ],
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_attempts": 1,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about when pay increases take effect, which can be answered from support documents.",
+        "retrieval_question": "When do approved performance-related pay increases usually take effect?",
+        "retrieved_chunk_count": 1,
+        "answer": "Approved performance‑related pay increases generally take effect on July 1 of each year, unless the County Administrator and/or Board of Supervisors designate a different effective date. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": "Pay for Performance Increases"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "answer_attempts": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 7542.9,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 8.16
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 6027.97
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.49
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.54
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 914.71
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 588.95
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 253,
+          "output_tokens": 51,
+          "total_tokens": 304,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002034
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 365,
+          "output_tokens": 130,
+          "total_tokens": 495,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.6375e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 512,
+          "output_tokens": 76,
+          "total_tokens": 588,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.12e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1130,
+        "output_tokens": 257,
+        "total_tokens": 1387,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000330975,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 253,
+            "output_tokens": 51,
+            "total_tokens": 304,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002034,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 365,
+            "output_tokens": 130,
+            "total_tokens": 495,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.6375e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 512,
+            "output_tokens": 76,
+            "total_tokens": 588,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.12e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "graph_kb_policy",
+      "repeat_index": 2,
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Approved performance-related pay increases generally take effect on July 1 of each year unless the County Administrator and/or Board of Supervisors designate a different effective date.",
+            "score": 1.0
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "July",
+          "each year"
+        ],
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_attempts": 1,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "human",
+        "route_reason": "router_unavailable",
+        "retrieval_question": null,
+        "retrieved_chunk_count": 0,
+        "answer": "The assistant couldn't route this request, so I've sent it to the support team for help.",
+        "citations": [],
+        "model_name": "deterministic-router-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "answer_attempts": null,
+        "critic_supported": null,
+        "needs_handoff": true,
+        "escalation_reason": "tool_failure",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "handle_non_kb_route"
+        ]
+      },
+      "checks": {
+        "route": false,
+        "answer_contains": false,
+        "citation_refs": false,
+        "needs_handoff": false,
+        "critic_supported": false,
+        "answer_attempts": false,
+        "trajectory_contains": false
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [
+        {
+          "agent": "router",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "google"
+        }
+      ],
+      "latency_ms": 3504.35,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.1
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 3502.7
+        },
+        {
+          "node": "handle_non_kb_route",
+          "latency_ms": 0.51
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "critic": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        }
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null,
+            "usage_available": false,
+            "call_error": true,
+            "estimated_cost_usd": null,
+            "agent": "router"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "graph_kb_policy",
+      "repeat_index": 3,
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Approved performance-related pay increases generally take effect on July 1 of each year unless the County Administrator and/or Board of Supervisors designate a different effective date.",
+            "score": 1.0
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "July",
+          "each year"
+        ],
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_attempts": 1,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about when pay increases take effect, which can be answered using standard company knowledge or support documents.",
+        "retrieval_question": "When do approved performance-related pay increases usually take effect?",
+        "retrieved_chunk_count": 1,
+        "answer": "Approved performance‑related pay increases generally take effect on **July 1 of each year** unless the County Administrator and/or Board of Supervisors designate a different effective date. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": "Pay for Performance Increases"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "answer_attempts": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 5620.08,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 0.87
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 4637.75
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.64
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.25
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 680.79
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 297.71
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 253,
+          "output_tokens": 55,
+          "total_tokens": 308,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002134
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 365,
+          "output_tokens": 132,
+          "total_tokens": 497,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.6975e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 513,
+          "output_tokens": 74,
+          "total_tokens": 587,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.0675e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1131,
+        "output_tokens": 261,
+        "total_tokens": 1392,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00034105,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 253,
+            "output_tokens": 55,
+            "total_tokens": 308,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002134,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 365,
+            "output_tokens": 132,
+            "total_tokens": 497,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.6975e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 513,
+            "output_tokens": 74,
+            "total_tokens": 587,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.0675e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "graph_kb_policy",
+      "repeat_index": 4,
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Approved performance-related pay increases generally take effect on July 1 of each year unless the County Administrator and/or Board of Supervisors designate a different effective date.",
+            "score": 1.0
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "July",
+          "each year"
+        ],
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_attempts": 1,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about when performance-related pay increases take effect, which can be answered using standard support documentation.",
+        "retrieval_question": "When do approved performance-related pay increases usually take effect?",
+        "retrieved_chunk_count": 1,
+        "answer": "Approved performance‑related pay increases generally take effect on July 1 of each year, unless the County Administrator and/or Board of Supervisors designate a different effective date. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": "Pay for Performance Increases"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "answer_attempts": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 2512.99,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.03
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1312.65
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.69
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 2.67
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 667.79
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 527.08
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 253,
+          "output_tokens": 55,
+          "total_tokens": 308,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002134
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 365,
+          "output_tokens": 139,
+          "total_tokens": 504,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.9075e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 512,
+          "output_tokens": 78,
+          "total_tokens": 590,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.18e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1130,
+        "output_tokens": 272,
+        "total_tokens": 1402,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000344275,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 253,
+            "output_tokens": 55,
+            "total_tokens": 308,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002134,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 365,
+            "output_tokens": 139,
+            "total_tokens": 504,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.9075e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 512,
+            "output_tokens": 78,
+            "total_tokens": 590,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.18e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "graph_kb_policy",
+      "repeat_index": 5,
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Approved performance-related pay increases generally take effect on July 1 of each year unless the County Administrator and/or Board of Supervisors designate a different effective date.",
+            "score": 1.0
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "answer_contains": [
+          "July",
+          "each year"
+        ],
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "answer_attempts": 1,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The customer is asking a general policy question about when pay increases take effect, which can be answered using standard help documentation.",
+        "retrieval_question": "When do approved performance-related pay increases usually take effect?",
+        "retrieved_chunk_count": 1,
+        "answer": "Approved performance‑related pay increases generally take effect on July 1 of each year, unless the County Administrator and/or Board of Supervisors designate a different effective date. [S1]",
+        "citations": [
+          {
+            "reference": "S1",
+            "chunk_id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "source": "policy.pdf",
+            "page": 22,
+            "heading": "Pay for Performance Increases"
+          }
+        ],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": false,
+        "text_citation_refs": [
+          "S1"
+        ],
+        "metadata_citation_refs": [
+          "S1"
+        ],
+        "answer_attempts": 1,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ]
+      },
+      "checks": {
+        "route": true,
+        "answer_contains": true,
+        "citation_refs": true,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "answer_attempts": true,
+        "trajectory_contains": true
+      },
+      "task_success": true,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 3161.29,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 1.25
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1246.42
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.38
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 1.45
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 1399.15
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 511.57
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 253,
+          "output_tokens": 52,
+          "total_tokens": 305,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0002059
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 1,
+          "input_tokens": 365,
+          "output_tokens": 136,
+          "total_tokens": 501,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.8175e-05
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 512,
+          "output_tokens": 76,
+          "total_tokens": 588,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 6.12e-05
+        }
+      },
+      "token_usage": {
+        "model_calls": 3,
+        "input_tokens": 1130,
+        "output_tokens": 264,
+        "total_tokens": 1394,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000335275,
+        "calls": [
+          {
+            "provider": "google",
+            "model": "gemini-3.5-flash-lite",
+            "input_tokens": 253,
+            "output_tokens": 52,
+            "total_tokens": 305,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002059,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 365,
+            "output_tokens": 136,
+            "total_tokens": 501,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.8175e-05,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 512,
+            "output_tokens": 76,
+            "total_tokens": 588,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 6.12e-05,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

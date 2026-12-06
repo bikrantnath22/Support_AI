@@ -1,0 +1,174 @@
+{
+  "run_id": "86a7ce6b-8a83-4392-8b9e-6d8aa3223b45",
+  "name": "q042-postgres-keyword",
+  "dataset": {
+    "name": "kb_q042_retrieval_only_v1",
+    "version": "9bc578cb9d0c"
+  },
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "config": {
+    "retriever": "postgres-keyword",
+    "embedding_model": null,
+    "collection": null,
+    "fusion": null,
+    "reranker": null,
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "precision@5": 0.0,
+      "precision@10": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.9,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q042",
+      "category": "paraphrase",
+      "question": "Where should employees be able to find a current version of the rules?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 15: A current information copy of these policies shall be available in eac"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "98a04875-725d-5c00-9722-59911de43b17",
+          "score": 0.9,
+          "file": "policy.pdf",
+          "page": 32,
+          "heading": null,
+          "preview": "4.1 Adopted 2016  Chapter 4: Benefits Section 4-1: General Benefits are a privilege of emp"
+        },
+        {
+          "chunk_id": "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "score": 0.8,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "the presence of the employee or to provide care for immediate family members impacted by c"
+        },
+        {
+          "chunk_id": "6f9603a8-6fa4-59c5-afe9-fe789897ca67",
+          "score": 0.8,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "6.5 Adopted 2016  assigned position, and to reject any employee not meeting expectations. "
+        },
+        {
+          "chunk_id": "88d68c7e-c984-55ff-abba-386d2bc07578",
+          "score": 0.8,
+          "file": "policy.pdf",
+          "page": 117,
+          "heading": null,
+          "preview": "13.11 Revised 08-2021  covered employee's return to duty. j. Employee Assistance The Count"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.8,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        },
+        {
+          "chunk_id": "f662f12b-cc90-5b0d-9e60-1bb33ac9eab4",
+          "score": 0.8,
+          "file": "policy.pdf",
+          "page": 55,
+          "heading": null,
+          "preview": "5.19 Revised 05-2022  Blood Drives may be granted up to two hours paid leave to do so duri"
+        },
+        {
+          "chunk_id": "14b45812-e457-5173-a5a5-1a620faaa205",
+          "score": 0.7,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "children, including foster children, legal wards, and children placed with an employee for"
+        },
+        {
+          "chunk_id": "4af9d3bb-1710-589e-86af-2aa6ff23a0b1",
+          "score": 0.7,
+          "file": "policy.pdf",
+          "page": 127,
+          "heading": null,
+          "preview": "Section 13-13: Gifts and Gratuities An employee is subject to disciplinary action if the e"
+        },
+        {
+          "chunk_id": "5a9616b0-5b39-544a-8598-e0f86481f3f7",
+          "score": 0.7,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "weaknesses with the employee; b. Whether the employee is performing satisfactory work; c. "
+        },
+        {
+          "chunk_id": "632bb909-8015-5835-bc81-22899591da9d",
+          "score": 0.7,
+          "file": "policy.pdf",
+          "page": 51,
+          "heading": null,
+          "preview": "attend the criminal proceedings. An employee appearing in court as either a defendant or p"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"case_id":"router_refund_001","agent":"router","input":{"question":"How do I get my money back?","conversation_history":[]},"expected":{"route":"knowledge_base"},"tags":["refund","policy","regression"]}

@@ -1,0 +1,182 @@
+{
+  "run_id": "e6540838-f2db-459d-842f-388b723832f0",
+  "name": "q062-source-wording-diagnostic",
+  "dataset": {
+    "name": "kb_q062_normalized_retrieval_v1",
+    "version": "706c8aa32e1b"
+  },
+  "git_commit": "78497f4cb925704f83a12407587ef35081ba1c34",
+  "config": {
+    "retriever": "hybrid-bm25-rrf-reranked",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "bm25"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "candidate_limit": 10,
+      "batch_size": 16
+    },
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "precision@5": 0.2,
+      "precision@10": 0.1,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.0369,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q062",
+      "category": "paraphrase",
+      "question": "For regular part-time employees, how are contributions and the benefit payable by the Bank prorated according to average hours worked per week?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 46: The contribution of regular part- time employees will be in partial da"
+      ],
+      "metrics": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "precision@5": 0.2,
+        "precision@10": 0.1,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "first_ranks": [
+        1
+      ],
+      "top": [
+        {
+          "chunk_id": "e8541ae9-88f1-54cf-ace0-8ab757f1cb03",
+          "score": 0.0369,
+          "file": "policy.pdf",
+          "page": 46,
+          "heading": null,
+          "preview": "5.10 Revised 05-2022  usage. d) Make available all forms for application for participation"
+        },
+        {
+          "chunk_id": "1b520cc7-1e1b-58cc-bf5d-cde87899258b",
+          "score": 0.0349,
+          "file": "policy.pdf",
+          "page": 17,
+          "heading": null,
+          "preview": "2.1 Adopted 2016  Chapter 2: Classification Section 2-1: Employment Categories Regular Ful"
+        },
+        {
+          "chunk_id": "f662f12b-cc90-5b0d-9e60-1bb33ac9eab4",
+          "score": 0.0342,
+          "file": "policy.pdf",
+          "page": 55,
+          "heading": null,
+          "preview": "5.19 Revised 05-2022  Blood Drives may be granted up to two hours paid leave to do so duri"
+        },
+        {
+          "chunk_id": "efb85ec3-04a3-5bec-9286-ab4effeaca74",
+          "score": 0.034,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "5.4 Revised 05-2022  the employee's estate will be paid any amount due under this policy. "
+        },
+        {
+          "chunk_id": "68f867c0-1d73-5485-9aba-76d2b0c8939c",
+          "score": 0.0328,
+          "file": "policy.pdf",
+          "page": 20,
+          "heading": null,
+          "preview": "3.1 Revised 06-2024  Chapter 3: Pay Plan Section 3-1: General This chapter sets forth the "
+        },
+        {
+          "chunk_id": "14b45812-e457-5173-a5a5-1a620faaa205",
+          "score": 0.0199,
+          "file": "policy.pdf",
+          "page": 37,
+          "heading": null,
+          "preview": "children, including foster children, legal wards, and children placed with an employee for"
+        },
+        {
+          "chunk_id": "d925c52a-71a8-5817-aa75-d03cb7cbaf9b",
+          "score": 0.0196,
+          "file": "policy.pdf",
+          "page": 44,
+          "heading": null,
+          "preview": "5.8 Revised 05-2022  employee will not be permitted to withdraw his/her contributed day(s)"
+        },
+        {
+          "chunk_id": "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "score": 0.0195,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "the presence of the employee or to provide care for immediate family members impacted by c"
+        },
+        {
+          "chunk_id": "0088e090-564c-5c1e-ba30-43d7bf7dfaee",
+          "score": 0.0194,
+          "file": "policy.pdf",
+          "page": 47,
+          "heading": null,
+          "preview": "5.11 Revised 05-2022  Bank. b) Second, to those Bank members who have applications pending"
+        },
+        {
+          "chunk_id": "0dd08ac7-bd1a-5e1e-b904-42a6c9112bd6",
+          "score": 0.0192,
+          "file": "policy.pdf",
+          "page": 60,
+          "heading": null,
+          "preview": "employee while on a qualifying leave unless the employee has sufficient funds through payr"
+        }
+      ]
+    }
+  ]
+}

@@ -88,7 +88,7 @@ jobs:
         run: npm run build
 
   build-backend-image:
-    name: Build and push backend image
+    name: Build and push application images
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -126,34 +126,235 @@ jobs:
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v7.3.0
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-frontend:git-${{ github.sha }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
   deploy-vm:
-    name: Deploy backend to Azure VM
+    name: Deploy application to Azure VM
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [build-backend-image]
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Configure SSH
-        env:
-          VM_SSH_PRIVATE_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
-        run: |
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' '98.70.56.23 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIILuqNsnsDJeVMXDPupm++HFeH0G4pco/AnViZ3FhHjg' > "$HOME/.ssh/known_hosts"
+      - name: Log in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Pull and deploy backend services
+      - name: Deploy application stack through VM Run Command
         env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          AZURE_VM_NAME: ${{ secrets.AZURE_VM_NAME }}
           ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
           ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
           REGISTRY: supportai4827-b8c4cwgbb4dwasbg.azurecr.io
-          IMAGE: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-backend:git-${{ github.sha }}
+          BACKEND_IMAGE: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-backend:git-${{ github.sha }}
+          FRONTEND_IMAGE: supportai4827-b8c4cwgbb4dwasbg.azurecr.io/supportai-frontend:git-${{ github.sha }}
         run: |
-          remote_command="sudo docker login $REGISTRY --username '$ACR_USERNAME' --password-stdin && sudo docker pull '$IMAGE' && sudo docker tag '$IMAGE' supportai-backend:local && cd /home/azureuser/Support_AI && sudo docker compose -f docker-compose.vm.yml up -d --no-deps --force-recreate --no-build --pull never backend celery-worker celery-beat; result=\$?; sudo docker logout $REGISTRY >/dev/null 2>&1 || true; exit \$result"
-          printf '%s' "$ACR_PASSWORD" | ssh \
-            -i "$HOME/.ssh/id_ed25519" \
-            -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes \
-            -o ConnectTimeout=15 \
-            azureuser@98.70.56.23 \
-            "$remote_command"
+          set -euo pipefail
+          remote_script="$(cat <<'REMOTE'
+          set -euo pipefail
+          backend_image="$1"
+          frontend_image="$2"
+          registry="$3"
+          acr_username="$4"
+          acr_password="$5"
+          app_dir=/opt/supportai
+
+          install -d -m 0750 "$app_dir"
+          if [[ ! -s "$app_dir/.env" ]]; then
+            echo "Missing $app_dir/.env. Copy the production environment file to the VM before deploying." >&2
+            exit 1
+          fi
+          chmod 0600 "$app_dir/.env"
+          export BACKEND_IMAGE="$backend_image"
+          export FRONTEND_IMAGE="$frontend_image"
+          cat > "$app_dir/prometheus.yml" <<'PROMETHEUS'
+          global:
+            scrape_interval: 15s
+            evaluation_interval: 15s
+          scrape_configs:
+            - job_name: supportai-api
+              metrics_path: /metrics
+              static_configs:
+                - targets: ["backend:8000"]
+          PROMETHEUS
+
+          cat > "$app_dir/grafana-datasources.yml" <<'GRAFANA'
+          apiVersion: 1
+          datasources:
+            - name: Prometheus
+              type: prometheus
+              access: proxy
+              url: http://prometheus:9090
+              isDefault: true
+              editable: false
+          GRAFANA
+
+          cat > "$app_dir/docker-compose.yml" <<'COMPOSE'
+          services:
+            postgres:
+              image: postgres:16
+              restart: unless-stopped
+              environment:
+                POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in /opt/supportai/.env}
+                POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in /opt/supportai/.env}
+                POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in /opt/supportai/.env}
+              volumes:
+                - postgres_data:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+                interval: 5s
+                timeout: 3s
+                retries: 10
+
+            redis:
+              image: redis:7
+              restart: unless-stopped
+              volumes:
+                - redis_data:/data
+              healthcheck:
+                test: ["CMD", "redis-cli", "ping"]
+                interval: 5s
+                timeout: 3s
+                retries: 10
+
+            migrate:
+              image: ${BACKEND_IMAGE:?Backend image is required}
+              env_file: .env
+              environment: &backend-environment
+                ENVIRONMENT: production
+                POSTGRES_HOST: postgres
+                REDIS_URL: redis://redis:6379/0
+                REDIS_CACHE_URL: redis://redis:6379/1
+                RATE_LIMIT_REDIS_URL: redis://redis:6379/2
+                UPLOAD_DIR: /app/storage/uploads
+                MODEL_CACHE_DIR: /app/storage/models
+                GRAFANA_URL: http://grafana:3000
+              command: ["alembic", "upgrade", "head"]
+              depends_on:
+                postgres:
+                  condition: service_healthy
+                redis:
+                  condition: service_healthy
+              restart: "no"
+
+            backend:
+              image: ${BACKEND_IMAGE:?Backend image is required}
+              env_file: .env
+              environment: *backend-environment
+              volumes:
+                - uploads:/app/storage/uploads
+                - model_cache:/app/storage/models
+              depends_on:
+                migrate:
+                  condition: service_completed_successfully
+              healthcheck:
+                test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+                interval: 30s
+                timeout: 5s
+                retries: 3
+                start_period: 30s
+              restart: unless-stopped
+
+            celery-worker:
+              image: ${BACKEND_IMAGE:?Backend image is required}
+              env_file: .env
+              environment: *backend-environment
+              command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO"]
+              volumes:
+                - uploads:/app/storage/uploads
+                - model_cache:/app/storage/models
+              depends_on:
+                migrate:
+                  condition: service_completed_successfully
+              restart: unless-stopped
+
+            celery-beat:
+              image: ${BACKEND_IMAGE:?Backend image is required}
+              env_file: .env
+              environment: *backend-environment
+              command: ["celery", "-A", "app.workers.celery_app:celery_app", "beat", "--loglevel=INFO"]
+              depends_on:
+                migrate:
+                  condition: service_completed_successfully
+              restart: unless-stopped
+
+            frontend:
+              image: ${FRONTEND_IMAGE:?Frontend image is required}
+              environment:
+                BACKEND_URL: http://backend:8000
+              ports:
+                - "80:8080"
+              depends_on:
+                backend:
+                  condition: service_healthy
+              restart: unless-stopped
+
+            prometheus:
+              image: prom/prometheus:v3.16.0
+              command:
+                - --config.file=/etc/prometheus/prometheus.yml
+                - --storage.tsdb.path=/prometheus
+              ports:
+                - "127.0.0.1:9090:9090"
+              volumes:
+                - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+                - prometheus_data:/prometheus
+              depends_on:
+                backend:
+                  condition: service_healthy
+              restart: unless-stopped
+
+            grafana:
+              image: grafana/grafana:13.2.7
+              ports:
+                - "127.0.0.1:3000:3000"
+              environment:
+                GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+                GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in /opt/supportai/.env}
+                GF_USERS_ALLOW_SIGN_UP: "false"
+              volumes:
+                - grafana_data:/var/lib/grafana
+                - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+              restart: unless-stopped
+
+          volumes:
+            postgres_data:
+            redis_data:
+            prometheus_data:
+            grafana_data:
+            uploads:
+            model_cache:
+          COMPOSE
+
+          compose=(docker compose --project-name supportai --project-directory "$app_dir" --env-file "$app_dir/.env" --file "$app_dir/docker-compose.yml")
+          "${compose[@]}" config >/dev/null
+          trap 'docker logout "$registry" >/dev/null 2>&1 || true' EXIT
+          printf '%s\n' "$acr_password" | docker login "$registry" --username "$acr_username" --password-stdin
+          "${compose[@]}" pull
+          "${compose[@]}" up -d --remove-orphans
+          "${compose[@]}" ps
+          REMOTE
+          )"
+
+          az vm run-command invoke \
+            --subscription "$AZURE_SUBSCRIPTION_ID" \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_VM_NAME" \
+            --command-id RunShellScript \
+            --scripts "$remote_script" \
+            --parameters "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$REGISTRY" "$ACR_USERNAME" "$ACR_PASSWORD"

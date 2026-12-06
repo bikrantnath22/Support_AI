@@ -1,0 +1,1 @@
+{"id": "q042", "question": "Where should employees be able to find a current version of the rules?", "category": "paraphrase", "expected_behavior": "answer", "gold": [{"file": "policy.pdf", "page": 15, "quote": "A current information copy of these policies shall be available in each department of the County."}], "reference_answer": "In each County department."}

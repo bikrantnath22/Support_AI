@@ -1,0 +1,353 @@
+{
+  "schema_version": 3,
+  "run_id": "e05087a7-20ce-4e13-be40-4193dfb7ecdb",
+  "started_at": "2026-11-27T06:49:11.115932+00:00",
+  "git_commit": "c49364702b193fa4634ab160f519a9e9173e7a92",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_02.jsonl",
+  "case_file_sha256": "7aa12da310625e2525bdb1deff0445c2a6e1ce0be3c9f86e591a3a5f0ff7a72d",
+  "repeat": 1,
+  "selected_case_ids": [
+    "kb_q047"
+  ],
+  "retrieval_mode": "production",
+  "retrieval_reranking": {
+    "enabled": false
+  },
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent",
+    "evaluation_reranker": null
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. The evaluation cross-encoder adds retrieval latency but has no token usage. Production retrieval calls are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 2,
+    "latency": {
+      "count": 1,
+      "mean_ms": 21230.6,
+      "p50_ms": 21230.6,
+      "p95_ms": 21230.6
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 4178,
+          "output_tokens": 173,
+          "total_tokens": 4351,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00036525
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1002,
+          "output_tokens": 71,
+          "total_tokens": 1073,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010856
+        }
+      },
+      "overall": {
+        "model_calls": 5,
+        "input_tokens": 5180,
+        "output_tokens": 244,
+        "total_tokens": 5424,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q047",
+      "repeat_index": 1,
+      "input": {
+        "question": "What minimum pay premium applies to an acting appointment?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "5904f6af-4323-5d3d-b30e-8b4d9f2364cc",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "The acting pay shall be no less than 5% above the employee’s current salary."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "At least 5% above the employee’s current salary.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking a general question about County employee pay policies, which is covered by the available human-resources policy documents.",
+        "retrieval_question": "What minimum pay premium applies to an acting appointment?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't verify a reliable answer from the support documents. I've sent this to the support team for help.",
+        "citations": [],
+        "model_name": "deterministic-critic-handoff",
+        "abstained": false,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "retrieved_chunk_ids": [
+          "229e5b7a-743d-5fa6-9ef4-b8410bb7af26",
+          "2ceb5997-2aed-5427-91d6-87213e8b1216",
+          "35f5cafd-ec56-53dc-b069-8487449bc70f",
+          "713bb786-1f46-5c10-ba31-c6c00dfd6c2b",
+          "7e37e0bc-eadf-5edb-8018-27b314bf366c",
+          "88db30a3-34c7-5b22-a3b4-7eb00950457a",
+          "95b69c76-aa05-59f5-8d6b-caf8b7024ce7",
+          "95e36fad-30eb-5cc8-8434-b4482299cbf9",
+          "c6797f4b-f41f-550a-b9a1-5f40a1ca53b3",
+          "dc155c1c-90b9-5572-a289-d195a9f6214b"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 2,
+        "critic_supported": false,
+        "needs_handoff": true,
+        "escalation_reason": "critic_rejected",
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer",
+          "prepare_handoff"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": false,
+        "needs_handoff": false,
+        "critic_supported": false,
+        "trajectory_contains": true
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [
+        {
+          "agent": "critic",
+          "model": "openai/gpt-oss-20b",
+          "provider": "groq"
+        },
+        {
+          "agent": "critic",
+          "model": "openai/gpt-oss-20b",
+          "provider": "groq"
+        }
+      ],
+      "latency_ms": 21230.6,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 6.52
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 11618.27
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 1.56
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 4328.51
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 859.62
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1785.02
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 857.68
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1772.65
+        },
+        {
+          "node": "prepare_handoff",
+          "latency_ms": 0.68
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1002,
+          "output_tokens": 71,
+          "total_tokens": 1073,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0010856
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 4178,
+          "output_tokens": 173,
+          "total_tokens": 4351,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.00036525
+        },
+        "critic": {
+          "model_calls": 2,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": false,
+          "pricing_complete": false,
+          "estimated_cost_usd": null
+        }
+      },
+      "token_usage": {
+        "model_calls": 5,
+        "input_tokens": 5180,
+        "output_tokens": 244,
+        "total_tokens": 5424,
+        "usage_complete": false,
+        "pricing_complete": false,
+        "estimated_cost_usd": null,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1002,
+            "output_tokens": 71,
+            "total_tokens": 1073,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0010856,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2078,
+            "output_tokens": 79,
+            "total_tokens": 2157,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00017955,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2100,
+            "output_tokens": 94,
+            "total_tokens": 2194,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001857,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null,
+            "usage_available": false,
+            "call_error": true,
+            "estimated_cost_usd": null,
+            "agent": "critic"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null,
+            "usage_available": false,
+            "call_error": true,
+            "estimated_cost_usd": null,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

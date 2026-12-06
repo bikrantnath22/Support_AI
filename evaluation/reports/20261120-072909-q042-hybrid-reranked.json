@@ -1,0 +1,182 @@
+{
+  "run_id": "8c445d6a-dbe9-472c-a998-be1c2aec3081",
+  "name": "q042-hybrid-reranked",
+  "dataset": {
+    "name": "kb_q042_retrieval_only_v1",
+    "version": "9bc578cb9d0c"
+  },
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "config": {
+    "retriever": "hybrid-bm25-rrf-reranked",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "bm25"
+    },
+    "reranker": {
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "candidate_limit": 10,
+      "batch_size": 16
+    },
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "precision@5": 0.0,
+      "precision@10": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      }
+    },
+    "top1_score_median": {
+      "answer": -5.0377,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q042",
+      "category": "paraphrase",
+      "question": "Where should employees be able to find a current version of the rules?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 15: A current information copy of these policies shall be available in eac"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "de11a19d-b6eb-55f7-b4f3-256d128f7e12",
+          "score": -5.0377,
+          "file": "policy.pdf",
+          "page": 87,
+          "heading": null,
+          "preview": "10.3 Adopted 2016  matters. Employees will often be informed and reminded about accepted s"
+        },
+        {
+          "chunk_id": "85850798-6f21-5bf8-98ad-de42031980f9",
+          "score": -7.2025,
+          "file": "policy.pdf",
+          "page": 16,
+          "heading": null,
+          "preview": "1.6 Adopted 2016  be respon sible for informing employees of the contents of these policie"
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": -8.0536,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "889556a7-f7d2-5863-92dd-9921748a7690",
+          "score": -8.2637,
+          "file": "policy.pdf",
+          "page": 77,
+          "heading": null,
+          "preview": "7.1 Revised 10-2022  Chapter 7: Employee Training and Development Section 7-1: Employee Tr"
+        },
+        {
+          "chunk_id": "1b63f286-2ce8-5ac6-9c16-bcca4d8d5cdf",
+          "score": -8.5754,
+          "file": "policy.pdf",
+          "page": 93,
+          "heading": null,
+          "preview": "11.4 Adopted 2016  to manage the affairs and operations of County government. Accordingly,"
+        },
+        {
+          "chunk_id": "5e8dcab2-74b5-5e63-85d1-189f4f812877",
+          "score": -8.972,
+          "file": "policy.pdf",
+          "page": 122,
+          "heading": null,
+          "preview": "13.16 Revised 08-2021  Commonwealth’s Attorney. The Commonwealth’s Attorney shall provide "
+        },
+        {
+          "chunk_id": "f414d81b-14a8-52f9-b93a-67ba5db0c252",
+          "score": -9.003,
+          "file": "policy.pdf",
+          "page": 15,
+          "heading": null,
+          "preview": "1.5 Adopted 2016  The following information relative to employees and former employees is "
+        },
+        {
+          "chunk_id": "d678f98b-e08c-5f8f-8572-b417433a8f6a",
+          "score": -9.2117,
+          "file": "policy.pdf",
+          "page": 26,
+          "heading": null,
+          "preview": "3.7 Revised 06-2024  Section 3-12: Administrative Increase An administrative increase is a"
+        },
+        {
+          "chunk_id": "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "score": -9.751,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "2. Information provided by a reliable or credible source 3. Statement(s) made by the emplo"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": -10.5294,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        }
+      ]
+    }
+  ]
+}

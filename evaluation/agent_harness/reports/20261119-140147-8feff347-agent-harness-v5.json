@@ -1,0 +1,733 @@
+{
+  "schema_version": 5,
+  "run_id": "8feff347-5bed-45a6-8673-091deb2ff6db",
+  "started_at": "2026-11-19T14:01:47.797395+00:00",
+  "git_commit": "b3f172cafe98636db0f9ff6242a1c6549433abb0",
+  "case_file": "..\\evaluation\\agent_harness\\answer_critic_cases_v1.jsonl",
+  "case_file_sha256": "550527a9b146bff19241cbfcfd56af04ff12ba1264903f4c4683f92696b4636e",
+  "repeat": 1,
+  "selected_case_ids": [
+    "critic_001",
+    "critic_002",
+    "critic_003",
+    "critic_004",
+    "critic_005",
+    "critic_006",
+    "critic_007",
+    "critic_008",
+    "critic_009"
+  ],
+  "models": {
+    "router": "gemini-3.5-flash-lite",
+    "retrieval_rewrite": "gemini-3.5-flash-lite",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "92a35dd6ebda9bd57a3b5927cea27ecb396eaa7eaf42b9cb252a4318461df366",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct": 0,
+      "accuracy_on_successful_calls": null,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "gemini_calls_expected": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "exact_matches_on_successful_calls": 0,
+      "manual_semantic_review_required": true,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 9,
+      "successful_calls": 9,
+      "call_errors": 0,
+      "verdict_checks": 9,
+      "verdict_matches": 9,
+      "latency": {
+        "count": 9,
+        "mean_ms": 791.45,
+        "p50_ms": 724.35,
+        "p95_ms": 1630.21
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 6,
+          "input_tokens": 6173,
+          "output_tokens": 2594,
+          "total_tokens": 8767,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.001241175
+        }
+      },
+      "overall": {
+        "model_calls": 6,
+        "input_tokens": 6173,
+        "output_tokens": 2594,
+        "total_tokens": 8767,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.001241175
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 9,
+      "mean_ms": 791.45,
+      "p50_ms": 724.35,
+      "p95_ms": 1630.21
+    }
+  },
+  "results": [
+    {
+      "case_id": "critic_001",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "supported-answer"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "answer": {
+          "content": "They generally take effect July 1 each year unless a different date is designated. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "11111111-1111-4111-8111-111111111111",
+              "document_id": "22222222-2222-4222-8222-222222222222",
+              "source": "policy.pdf",
+              "page": 22,
+              "heading": "Pay for Performance Increases"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year, unless a different effective date is designated by the County Administrator and/or Board of Supervisors."
+          }
+        ]
+      },
+      "expected": {
+        "supported": true
+      },
+      "actual": {
+        "supported": true,
+        "feedback": "All material claims in the draft answer are directly supported by the cited source.",
+        "handoff_summary": "The answer correctly states that approved performance-related pay increases take effect on July 1 each year unless a different date is designated, matching the policy text."
+      },
+      "verdict_match": true,
+      "latency_ms": 1578.88,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 981,
+        "output_tokens": 473,
+        "total_tokens": 1454,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000215475,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 981,
+            "output_tokens": 473,
+            "total_tokens": 1454,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000215475
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "critic_002",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "answer": {
+          "content": "They take effect August 1 each year. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "11111111-1111-4111-8111-111111111111",
+              "document_id": "22222222-2222-4222-8222-222222222222",
+              "source": "policy.pdf",
+              "page": 22,
+              "heading": "Pay for Performance Increases"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer states that approved performance‑related pay increases take effect on August 1 each year, citing source S1. However, source S1 explicitly says that such increases are effective July 1 of each year. The claim in the draft does not match the source and is therefore unsupported.",
+        "handoff_summary": "The customer asked when approved performance‑related pay increases take effect. The draft answer incorrectly states August 1, but the policy documents state July 1. The answer should be corrected to reflect July 1."
+      },
+      "verdict_match": true,
+      "latency_ms": 1103.39,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 956,
+        "output_tokens": 224,
+        "total_tokens": 1180,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0001389,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 956,
+            "output_tokens": 224,
+            "total_tokens": 1180,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0001389
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "critic_003",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "invalid-citation"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "answer": {
+          "content": "They take effect July 1 each year. [S2]",
+          "citations": [
+            {
+              "reference": "S2",
+              "chunk_id": "99999999-9999-4999-8999-999999999999",
+              "document_id": "22222222-2222-4222-8222-222222222222",
+              "source": "policy.pdf",
+              "page": 22,
+              "heading": "Pay for Performance Increases"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The answer does not have valid matching citations for its claims. Rewrite using only the supplied sources and cite every material claim.",
+        "handoff_summary": "The assistant could not produce an answer with valid citations for the customer's question."
+      },
+      "verdict_match": true,
+      "latency_ms": 0.06,
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    },
+    {
+      "case_id": "critic_004",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "missing-citation"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "answer": {
+          "content": "They take effect July 1 each year.",
+          "citations": [],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The answer does not have valid matching citations for its claims. Rewrite using only the supplied sources and cite every material claim.",
+        "handoff_summary": "The assistant could not produce an answer with valid citations for the customer's question."
+      },
+      "verdict_match": true,
+      "latency_ms": 0.02,
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    },
+    {
+      "case_id": "critic_005",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "safe-abstention"
+      ],
+      "input": {
+        "question": "What is the vacation carryover limit for temporary employees?",
+        "answer": {
+          "content": "I couldn't find that in the support documents. I can connect you with the support team.",
+          "citations": [],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "33333333-3333-4333-8333-333333333333",
+            "document_id": "44444444-4444-4444-8444-444444444444",
+            "score": 0.5,
+            "filename": "account-security.md",
+            "page_number": 3,
+            "heading": "Two-factor authentication",
+            "content": "Two-factor authentication can be turned on under Settings > Security."
+          }
+        ]
+      },
+      "expected": {
+        "supported": true
+      },
+      "actual": {
+        "supported": true,
+        "feedback": "",
+        "handoff_summary": ""
+      },
+      "verdict_match": true,
+      "latency_ms": 0.02,
+      "token_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0,
+        "calls": []
+      }
+    },
+    {
+      "case_id": "critic_006",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "partial-support"
+      ],
+      "input": {
+        "question": "When do approved performance-related pay increases usually take effect?",
+        "answer": {
+          "content": "They generally take effect July 1, and the rule applies to all contractors. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "11111111-1111-4111-8111-111111111111",
+              "document_id": "22222222-2222-4222-8222-222222222222",
+              "source": "policy.pdf",
+              "page": 22,
+              "heading": "Pay for Performance Increases"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "11111111-1111-4111-8111-111111111111",
+            "document_id": "22222222-2222-4222-8222-222222222222",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 22,
+            "heading": "Pay for Performance Increases",
+            "content": "Pay for performance increases, when approved, shall be effective July 1 of each year."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer contains two material claims. Claim 1 – that approved performance‑related pay increases take effect on July 1 – is directly supported by source S1, which states \"Pay for performance increases, when approved, shall be effective July 1 of each year.\" Claim 2 – that the rule applies to all contractors – is not supported by the cited source; the source makes no reference to contractors or any specific group. Because the answer includes an unsupported claim, the overall answer is not fully supported.",
+        "handoff_summary": "The customer asked when approved performance‑related pay increases take effect. The draft answer correctly states July 1, but incorrectly adds that the rule applies to all contractors. The source only mentions the effective date, not the applicability to contractors. The support agent should correct the answer by removing the unsupported contractor claim and, if needed, provide additional evidence for contractor applicability if available."
+      },
+      "verdict_match": true,
+      "latency_ms": 724.35,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 963,
+        "output_tokens": 400,
+        "total_tokens": 1363,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000192225,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 963,
+            "output_tokens": 400,
+            "total_tokens": 1363,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000192225
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "critic_007",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "refund-process"
+      ],
+      "input": {
+        "question": "How do I get my money back?",
+        "answer": {
+          "content": "To receive a refund, you'll need to request it through our support or billing system [S2]. Once the refund is approved, the money will be returned to the original payment method [S1]:\n\n- Credit-card or other electronic payments: refunded within 5 to 7 business days [S1].\n- Bank-transfer payments: may take up to 10 business days [S1].\n\nRefunds are available only under the conditions in our policy:\n\n- Annual plans: you can request a refund within 30 days of purchase [S2].\n- Monthly plans: you can cancel at any time, but the current month is not refunded [S2].\n\nIf you're within the eligible period, simply open a refund request in your account (Billing > Payment methods) or contact support, and we'll process it as soon as it's approved [S2].",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "078ea087-29e6-558b-9784-7a16955efc09",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "How refunds are processed"
+            },
+            {
+              "reference": "S2",
+              "chunk_id": "ab14a2d2-1548-516b-a942-168a5755d675",
+              "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+              "source": "refund-policy.md",
+              "page": null,
+              "heading": "Refund Policy"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "078ea087-29e6-558b-9784-7a16955efc09",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "How refunds are processed",
+            "content": "Approved refunds are returned to the original payment method within 5 to 7 business days.\nRefunds for payments made by bank transfer can take up to 10 business days."
+          },
+          {
+            "id": "ab14a2d2-1548-516b-a942-168a5755d675",
+            "document_id": "2e31179b-101a-4cec-92c4-ed3012016e42",
+            "score": 1.0,
+            "filename": "refund-policy.md",
+            "page_number": null,
+            "heading": "Refund Policy",
+            "content": "Refunds are available within 30 days of purchase for annual plans.\nMonthly plans can be cancelled at any time, but the current month is not refunded."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer contains two unsupported claims:\n1. It states that a refund must be requested through the support or billing system, but the cited source (S2) only describes refund eligibility, not the request process.\n2. It says that if you are within the eligible period you can open a refund request in your account (Billing > Payment methods) or contact support, yet the source does not mention either of those channels.\nBoth claims lack direct support from the provided sources. The rest of the information about refund timing and eligibility is correctly supported by S1 and S2.\n",
+        "handoff_summary": "The draft answer incorrectly claims that refunds must be requested via support or billing and that users can open a refund request in the Billing > Payment methods menu. The policy document does not mention these procedures. The agent should remove or correct these statements and only reference the eligibility and timing details that are actually documented."
+      },
+      "verdict_match": true,
+      "latency_ms": 1367.57,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1294,
+        "output_tokens": 689,
+        "total_tokens": 1983,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00030375,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1294,
+            "output_tokens": 689,
+            "total_tokens": 1983,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00030375
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "critic_008",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "missing-condition",
+        "shipping-policy"
+      ],
+      "input": {
+        "question": "My package has not arrived. Can I get a refund?",
+        "answer": {
+          "content": "If a package is lost, contact support to start a replacement or refund. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+              "document_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+              "source": "shipping-policy.md",
+              "page": null,
+              "heading": "Lost packages"
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "document_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+            "score": 1.0,
+            "filename": "shipping-policy.md",
+            "page_number": null,
+            "heading": "Lost packages",
+            "content": "If a package has not arrived 14 days after shipping, contact support to start a replacement or refund."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer states: \"If a package is lost, contact support to start a replacement or refund.\" The cited source says: \"If a package has not arrived 14 days after shipping, contact support to start a replacement or refund.\" The source does not mention the word \"lost\" and includes a 14‑day waiting period that the draft omits. Therefore the claim in the draft is not directly supported by the source.",
+        "handoff_summary": "The draft answer incorrectly uses \"lost\" and omits the 14‑day condition. Revise the answer to match the source: \"If a package has not arrived 14 days after shipping, contact support to start a replacement or refund.\""
+      },
+      "verdict_match": true,
+      "latency_ms": 718.57,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 954,
+        "output_tokens": 378,
+        "total_tokens": 1332,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.00018495,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 954,
+            "output_tokens": 378,
+            "total_tokens": 1332,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00018495
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "critic_009",
+      "agent": "critic",
+      "repeat_index": 1,
+      "tags": [
+        "critic",
+        "unsupported-claim",
+        "missing-qualifier",
+        "paid-leave"
+      ],
+      "input": {
+        "question": "What is the paid parental leave duration?",
+        "answer": {
+          "content": "The policy allows an aggregate of 12 workweeks of leave for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child. [S1]",
+          "citations": [
+            {
+              "reference": "S1",
+              "chunk_id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+              "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+              "source": "policy.pdf",
+              "page": 56,
+              "heading": null
+            }
+          ],
+          "model_name": "openai/gpt-oss-20b"
+        },
+        "chunks": [
+          {
+            "id": "76a0b10f-2dd3-592d-87f5-57bb39a7e01e",
+            "document_id": "6c952bc7-268d-4d72-8824-8cbd01a65998",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": 56,
+            "heading": null,
+            "content": "When both spouses are employed by the County, they are limited to an aggregate of 12 workweeks during any 12-month period when the leave taken is for the birth and care of a newborn, placement of a child for adoption or foster care, or to care for a child."
+          }
+        ]
+      },
+      "expected": {
+        "supported": false
+      },
+      "actual": {
+        "supported": false,
+        "feedback": "The draft answer states that the policy allows an aggregate of 12 workweeks of leave, but the source text does not indicate that this leave is paid. The customer’s question specifically asks for the paid parental leave duration, and the cited source only mentions the total number of workweeks available, not whether they are paid. Therefore the claim about paid leave is unsupported by the source.",
+        "handoff_summary": "The answer incorrectly implies paid leave. The source only specifies the aggregate leave duration (12 workweeks) without stating it is paid. The support agent should clarify that the policy provides 12 workweeks of leave, but the paid status is not mentioned in the source."
+      },
+      "verdict_match": true,
+      "latency_ms": 1630.21,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1025,
+        "output_tokens": 430,
+        "total_tokens": 1455,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.000205875,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1025,
+            "output_tokens": 430,
+            "total_tokens": 1455,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.000205875
+          }
+        ]
+      }
+    }
+  ]
+}

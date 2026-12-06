@@ -1,0 +1,178 @@
+{
+  "run_id": "15775740-5eb6-47ed-8404-57663aead69b",
+  "name": "q042-hybrid-rrf",
+  "dataset": {
+    "name": "kb_q042_retrieval_only_v1",
+    "version": "9bc578cb9d0c"
+  },
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "config": {
+    "retriever": "hybrid-rrf",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "kb_bge_small_en_v1",
+    "fusion": {
+      "method": "reciprocal_rank_fusion",
+      "rank_constant": 60,
+      "lexical_retriever": "postgres-keyword"
+    },
+    "reranker": null,
+    "depth": 10,
+    "git_dirty": true,
+    "indexing": [
+      {
+        "chunk_size": 1000,
+        "collection": "kb_bge_small_en_v1",
+        "chunk_overlap": 150,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "min_chunk_chars": 30
+      }
+    ]
+  },
+  "summary": {
+    "questions_scored": 1,
+    "questions_skipped": 0,
+    "evidences_unreachable": 0,
+    "overall": {
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "hit@10": 0.0,
+      "precision@5": 0.0,
+      "precision@10": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "by_category": {
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      }
+    },
+    "top1_score_median": {
+      "answer": 0.0164,
+      "abstain": null,
+      "escalate": null
+    }
+  },
+  "unreachable": [],
+  "skipped": [],
+  "questions": [
+    {
+      "id": "q042",
+      "category": "paraphrase",
+      "question": "Where should employees be able to find a current version of the rules?",
+      "n_evidence": 1,
+      "expected": [
+        "policy.pdf page 15: A current information copy of these policies shall be available in eac"
+      ],
+      "metrics": {
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "first_ranks": [
+        null
+      ],
+      "top": [
+        {
+          "chunk_id": "85850798-6f21-5bf8-98ad-de42031980f9",
+          "score": 0.0164,
+          "file": "policy.pdf",
+          "page": 16,
+          "heading": null,
+          "preview": "1.6 Adopted 2016  be respon sible for informing employees of the contents of these policie"
+        },
+        {
+          "chunk_id": "98a04875-725d-5c00-9722-59911de43b17",
+          "score": 0.0164,
+          "file": "policy.pdf",
+          "page": 32,
+          "heading": null,
+          "preview": "4.1 Adopted 2016  Chapter 4: Benefits Section 4-1: General Benefits are a privilege of emp"
+        },
+        {
+          "chunk_id": "1b4b7d3f-122d-5dd5-95dd-339eb4d95e39",
+          "score": 0.0161,
+          "file": "policy.pdf",
+          "page": 40,
+          "heading": null,
+          "preview": "the presence of the employee or to provide care for immediate family members impacted by c"
+        },
+        {
+          "chunk_id": "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "score": 0.0161,
+          "file": "policy.pdf",
+          "page": 68,
+          "heading": null,
+          "preview": "the applicant from further consideration for the position. The application forms shall sol"
+        },
+        {
+          "chunk_id": "6f9603a8-6fa4-59c5-afe9-fe789897ca67",
+          "score": 0.0159,
+          "file": "policy.pdf",
+          "page": 71,
+          "heading": null,
+          "preview": "6.5 Adopted 2016  assigned position, and to reject any employee not meeting expectations. "
+        },
+        {
+          "chunk_id": "f414d81b-14a8-52f9-b93a-67ba5db0c252",
+          "score": 0.0159,
+          "file": "policy.pdf",
+          "page": 15,
+          "heading": null,
+          "preview": "1.5 Adopted 2016  The following information relative to employees and former employees is "
+        },
+        {
+          "chunk_id": "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "score": 0.0156,
+          "file": "policy.pdf",
+          "page": 129,
+          "heading": null,
+          "preview": "toll the time periods within which a grievance must be filed. Normally, both the employee "
+        },
+        {
+          "chunk_id": "88d68c7e-c984-55ff-abba-386d2bc07578",
+          "score": 0.0156,
+          "file": "policy.pdf",
+          "page": 117,
+          "heading": null,
+          "preview": "13.11 Revised 08-2021  covered employee's return to duty. j. Employee Assistance The Count"
+        },
+        {
+          "chunk_id": "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "score": 0.0154,
+          "file": "policy.pdf",
+          "page": 115,
+          "heading": null,
+          "preview": "2. Information provided by a reliable or credible source 3. Statement(s) made by the emplo"
+        },
+        {
+          "chunk_id": "c60cfc2a-8477-531c-845c-7d8115056ddc",
+          "score": 0.0154,
+          "file": "policy.pdf",
+          "page": 30,
+          "heading": null,
+          "preview": "1. The employee is promoted or transferred to an exempt position classification. Accrued c"
+        }
+      ]
+    }
+  ]
+}

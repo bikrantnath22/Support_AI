@@ -1,0 +1,322 @@
+{
+  "schema_version": 2,
+  "run_id": "228ae3ec-5be2-4a2f-85a3-62451ecd854d",
+  "started_at": "2026-11-20T06:50:00.795545+00:00",
+  "git_commit": "3df6904624d214ff00f9d84f41ef6734238d3c47",
+  "case_file": "..\\evaluation\\agent_harness\\end_to_end_cases_v2_batch_01.jsonl",
+  "case_file_sha256": "03b1d69116f45c108afe14963f611981ce6170e371969e2598f7c64424006f89",
+  "repeat": 1,
+  "selected_case_ids": [
+    "kb_q042"
+  ],
+  "retrieval_mode": "production",
+  "citation_validation_mode": "retrieved_chunk_consistency",
+  "trajectory_validation_mode": "production_abstention_path_compatible",
+  "models": {
+    "router": "app.ai.agents.router",
+    "retrieval_rewrite": "app.ai.agents.retrieval_agent",
+    "answer": "app.ai.answering",
+    "critic": "app.ai.agents.critic_agent"
+  },
+  "test_stubs": [
+    "customer memory returns empty context",
+    "ticket tool returns a case-provided mock answer"
+  ],
+  "token_usage_scope": "Router, retrieval rewrite, grounded answer, and critic calls are captured. Calls made internally by the production retrieval function are not instrumented by this harness.",
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "input_usd_per_million_tokens": 0.3,
+        "output_usd_per_million_tokens": 2.5
+      },
+      "openai/gpt-oss-20b": {
+        "input_usd_per_million_tokens": 0.075,
+        "output_usd_per_million_tokens": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input_usd_per_million_tokens": 0.8,
+        "output_usd_per_million_tokens": 4.0
+      }
+    }
+  },
+  "summary": {
+    "tasks": {
+      "attempted": 1,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "routing": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "provider_call_errors": 0,
+    "latency": {
+      "count": 1,
+      "mean_ms": 5372.29,
+      "p50_ms": 5372.29,
+      "p95_ms": 5372.29
+    },
+    "token_usage": {
+      "by_agent": {
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2116,
+          "output_tokens": 863,
+          "total_tokens": 2979,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004176
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 3964,
+          "output_tokens": 606,
+          "total_tokens": 4570,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004791
+        },
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1006,
+          "output_tokens": 74,
+          "total_tokens": 1080,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011008
+        }
+      },
+      "overall": {
+        "model_calls": 4,
+        "input_tokens": 7086,
+        "output_tokens": 1543,
+        "total_tokens": 8629,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0019975
+      }
+    }
+  },
+  "results": [
+    {
+      "case_id": "kb_q042",
+      "repeat_index": 1,
+      "input": {
+        "question": "Where should employees be able to find a current version of the rules?",
+        "customer_id": "00000000-0000-4000-8000-000000000001",
+        "conversation_history": [],
+        "chunks": [
+          {
+            "id": "ac380fa1-f258-5ae3-b2ad-924c95bf7a3e",
+            "document_id": "4ebed30d-3b0c-5ecc-8f04-1e26b4d45f96",
+            "score": 1.0,
+            "filename": "policy.pdf",
+            "page_number": null,
+            "heading": null,
+            "content": "A current information copy of these policies shall be available in each department of the County."
+          }
+        ]
+      },
+      "expected": {
+        "route": "knowledge_base",
+        "citation_refs": [
+          "S1"
+        ],
+        "needs_handoff": false,
+        "critic_supported": true,
+        "trajectory_contains": [
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "reference_answer": "In each County department.",
+        "manual_quality_review_required": true
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "route_reason": "The user is asking for the location of current employee rules, which is a general question answerable from County employee and human-resources policies.",
+        "retrieval_question": "Where should employees be able to find a current version of the rules?",
+        "retrieved_chunk_count": 10,
+        "answer": "I couldn't find that in the support documents. I can connect you with the support team.",
+        "citations": [],
+        "model_name": "openai/gpt-oss-20b",
+        "abstained": true,
+        "text_citation_refs": [],
+        "metadata_citation_refs": [],
+        "retrieved_chunk_ids": [
+          "1b63f286-2ce8-5ac6-9c16-bcca4d8d5cdf",
+          "5e8dcab2-74b5-5e63-85d1-189f4f812877",
+          "6e2e983e-222b-51fb-9f2d-7c08e2cdc84b",
+          "85850798-6f21-5bf8-98ad-de42031980f9",
+          "889556a7-f7d2-5863-92dd-9921748a7690",
+          "abb40f2d-dbfa-5be6-91dc-c44dae8217d2",
+          "d678f98b-e08c-5f8f-8572-b417433a8f6a",
+          "d6e2b94b-c0c4-51b7-a708-d99fdba13b0d",
+          "de11a19d-b6eb-55f7-b4f3-256d128f7e12",
+          "f414d81b-14a8-52f9-b93a-67ba5db0c252"
+        ],
+        "citation_validation_mode": "retrieved_chunk_consistency",
+        "answer_attempts": 2,
+        "critic_supported": true,
+        "needs_handoff": false,
+        "escalation_reason": null,
+        "mock_tool_called": false,
+        "trajectory": [
+          "load_customer_memory",
+          "route_message",
+          "rewrite_question",
+          "retrieve_evidence",
+          "generate_answer",
+          "critique_answer",
+          "generate_answer",
+          "critique_answer"
+        ],
+        "trajectory_validation_mode": "abstention_path_compatible"
+      },
+      "checks": {
+        "route": true,
+        "citation_refs": false,
+        "needs_handoff": true,
+        "critic_supported": true,
+        "trajectory_contains": true
+      },
+      "task_success": false,
+      "error": null,
+      "provider_errors": [],
+      "latency_ms": 5372.29,
+      "node_latencies": [
+        {
+          "node": "load_customer_memory",
+          "latency_ms": 9.42
+        },
+        {
+          "node": "route_message",
+          "latency_ms": 1313.9
+        },
+        {
+          "node": "rewrite_question",
+          "latency_ms": 2.09
+        },
+        {
+          "node": "retrieve_evidence",
+          "latency_ms": 963.43
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 804.14
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1406.34
+        },
+        {
+          "node": "generate_answer",
+          "latency_ms": 871.45
+        },
+        {
+          "node": "critique_answer",
+          "latency_ms": 1.45
+        }
+      ],
+      "token_usage_by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1006,
+          "output_tokens": 74,
+          "total_tokens": 1080,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011008
+        },
+        "retrieval_rewrite": {
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0
+        },
+        "grounded_answer": {
+          "model_calls": 2,
+          "input_tokens": 3964,
+          "output_tokens": 606,
+          "total_tokens": 4570,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004791
+        },
+        "critic": {
+          "model_calls": 1,
+          "input_tokens": 2116,
+          "output_tokens": 863,
+          "total_tokens": 2979,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0004176
+        }
+      },
+      "token_usage": {
+        "model_calls": 4,
+        "input_tokens": 7086,
+        "output_tokens": 1543,
+        "total_tokens": 8629,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0019975,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1006,
+            "output_tokens": 74,
+            "total_tokens": 1080,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011008,
+            "agent": "router"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 1944,
+            "output_tokens": 311,
+            "total_tokens": 2255,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0002391,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2020,
+            "output_tokens": 295,
+            "total_tokens": 2315,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.00024,
+            "agent": "grounded_answer"
+          },
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "input_tokens": 2116,
+            "output_tokens": 863,
+            "total_tokens": 2979,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0004176,
+            "agent": "critic"
+          }
+        ]
+      }
+    }
+  ]
+}

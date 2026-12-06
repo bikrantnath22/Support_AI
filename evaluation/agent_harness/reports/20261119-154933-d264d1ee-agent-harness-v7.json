@@ -1,0 +1,203 @@
+{
+  "schema_version": 7,
+  "run_id": "d264d1ee-6c87-4a5f-9b81-f5758ee1009b",
+  "started_at": "2026-11-19T15:49:33.295503+00:00",
+  "git_commit": "a3f71a74fec58ed9ba44c85d951466e39aad31a9",
+  "case_file": "..\\evaluation\\agent_harness\\router_retrieval_cases_v1.jsonl",
+  "case_file_sha256": "981e2df91fe95133ee946c59ad83a1bdf3c81c1fff4233d6903ac198f371090c",
+  "repeat": 1,
+  "selected_case_ids": [
+    "router_011"
+  ],
+  "models": {
+    "router": "qwen/qwen3.8-27b",
+    "retrieval_rewrite": "qwen/qwen3.8-27b",
+    "ticket_tool_selection": "openai/gpt-oss-20b",
+    "grounded_answer": "openai/gpt-oss-20b",
+    "critic": "openai/gpt-oss-20b"
+  },
+  "pricing": {
+    "file": "..\\evaluation\\agent_harness\\pricing.json",
+    "file_sha256": "cc02d6805ebf795f0668e9c68ad0b14f21c3f833132b02a689747f9d9ab5cde8",
+    "currency": "USD",
+    "rates_per_million_tokens": {
+      "gemini-3.5-flash-lite": {
+        "output_usd_per_million_tokens": 2.5,
+        "input_usd_per_million_tokens": 0.3
+      },
+      "openai/gpt-oss-20b": {
+        "output_usd_per_million_tokens": 0.3,
+        "input_usd_per_million_tokens": 0.075
+      },
+      "qwen/qwen3.8-27b": {
+        "output_usd_per_million_tokens": 4.0,
+        "input_usd_per_million_tokens": 0.8
+      }
+    }
+  },
+  "summary": {
+    "router": {
+      "attempted": 1,
+      "successful_calls": 1,
+      "call_errors": 0,
+      "availability": 1.0,
+      "correct": 1,
+      "accuracy_on_successful_calls": 1.0,
+      "latency": {
+        "count": 1,
+        "mean_ms": 602.7,
+        "p50_ms": 602.7,
+        "p95_ms": 602.7
+      }
+    },
+    "retrieval_rewrite": {
+      "cases": 0,
+      "history_cases": 0,
+      "completed_history_cases": 0,
+      "history_case_errors": 0,
+      "completion_rate_on_history_cases": null,
+      "behavioral_matches_on_history_cases": 0,
+      "behavioral_accuracy_on_history_cases": null,
+      "exact_matches_on_history_cases": 0,
+      "exact_accuracy_on_history_cases": null,
+      "provider_calls": 0,
+      "provider_call_errors": 0,
+      "provider_call_successes": 0,
+      "provider_call_availability": null,
+      "history_cases_without_model_call": 0,
+      "manual_factual_review_required": false,
+      "no_history_cases": 0,
+      "no_history_passthrough_matches": 0,
+      "model_call_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "history_case_latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "ticket_tool_selection": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "availability": null,
+      "correct_tool": 0,
+      "exact_argument_matches": 0,
+      "manual_text_argument_reviews": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "grounded_answer": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "abstention_checks": 0,
+      "abstention_matches": 0,
+      "citation_checks": 0,
+      "citation_matches": 0,
+      "manual_quality_review_required": true,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "critic": {
+      "attempted": 0,
+      "successful_calls": 0,
+      "call_errors": 0,
+      "verdict_checks": 0,
+      "verdict_matches": 0,
+      "latency": {
+        "count": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "token_usage": {
+      "by_agent": {
+        "router": {
+          "model_calls": 1,
+          "input_tokens": 1005,
+          "output_tokens": 74,
+          "total_tokens": 1079,
+          "usage_complete": true,
+          "pricing_complete": true,
+          "estimated_cost_usd": 0.0011
+        }
+      },
+      "overall": {
+        "model_calls": 1,
+        "input_tokens": 1005,
+        "output_tokens": 74,
+        "total_tokens": 1079,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011
+      }
+    },
+    "total_errors": 0,
+    "overall_latency": {
+      "count": 1,
+      "mean_ms": 602.7,
+      "p50_ms": 602.7,
+      "p95_ms": 602.7
+    }
+  },
+  "results": [
+    {
+      "case_id": "router_011",
+      "agent": "router",
+      "repeat_index": 1,
+      "tags": [
+        "router",
+        "county-hr-policy"
+      ],
+      "input": {
+        "question": "What does someone need to do to apply for a County job?",
+        "conversation_history": []
+      },
+      "expected": {
+        "route": "knowledge_base"
+      },
+      "actual": {
+        "route": "knowledge_base",
+        "reason": "The user is asking for general information about the County job application process, which is covered by the available County employee and human-resources policies."
+      },
+      "route_match": true,
+      "latency_ms": 602.7,
+      "token_usage": {
+        "model_calls": 1,
+        "input_tokens": 1005,
+        "output_tokens": 74,
+        "total_tokens": 1079,
+        "usage_complete": true,
+        "pricing_complete": true,
+        "estimated_cost_usd": 0.0011,
+        "calls": [
+          {
+            "provider": "groq",
+            "model": "qwen/qwen3.8-27b",
+            "input_tokens": 1005,
+            "output_tokens": 74,
+            "total_tokens": 1079,
+            "usage_available": true,
+            "call_error": false,
+            "estimated_cost_usd": 0.0011
+          }
+        ]
+      }
+    }
+  ]
+}
