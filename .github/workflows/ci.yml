@@ -205,6 +205,12 @@ jobs:
               editable: false
           GRAFANA
 
+          cat > "$app_dir/Caddyfile" <<'CADDY'
+          {$APP_DOMAIN:supportaai.duckdns.org} {
+              reverse_proxy frontend:8080
+          }
+          CADDY
+
           cat > "$app_dir/docker-compose.yml" <<'COMPOSE'
           services:
             postgres:
@@ -298,11 +304,24 @@ jobs:
               image: ${FRONTEND_IMAGE:?Frontend image is required}
               environment:
                 BACKEND_URL: http://backend:8000
-              ports:
-                - "80:8080"
               depends_on:
                 backend:
                   condition: service_healthy
+              restart: unless-stopped
+
+            caddy:
+              image: caddy:2-alpine
+              ports:
+                - "80:80"
+                - "443:443"
+              environment:
+                APP_DOMAIN: ${APP_DOMAIN:-supportaai.duckdns.org}
+              volumes:
+                - ./Caddyfile:/etc/caddy/Caddyfile:ro
+                - caddy_data:/data
+                - caddy_config:/config
+              depends_on:
+                - frontend
               restart: unless-stopped
 
             prometheus:
@@ -342,6 +361,8 @@ jobs:
             grafana_data:
             uploads:
             model_cache:
+            caddy_data:
+            caddy_config:
           COMPOSE
 
           compose=(docker compose --project-name supportai --project-directory "$app_dir" --env-file "$app_dir/.env" --file "$app_dir/docker-compose.yml")
