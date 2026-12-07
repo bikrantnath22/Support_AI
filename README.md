@@ -101,7 +101,7 @@ flowchart LR
 
 ## Safe Order Write-Action Layer
 
-Refunds and cancellations follow a strict **model-proposes, code-decides, human-executes** boundary persisted with Postgres LangGraph checkpoints ([checkpoint.py](backend/app/ai/checkpoint.py)), deterministic eligibility rules ([eligibility.py](backend/app/services/eligibility.py)), Redis + Postgres idempotency ([idempotency.py](backend/app/services/idempotency.py)), and an append-only audit trail ([audit_log.py](backend/app/models/audit_log.py)). See [Design Decisions](docs/design-decisions.md) and [Demo Walkthrough](docs/demo.md).
+Refunds and cancellations run through a **model proposes, code decides, human approves** workflow backed by Postgres LangGraph checkpoints ([checkpoint.py](backend/app/ai/checkpoint.py)), policy eligibility checks ([eligibility.py](backend/app/services/eligibility.py)), Redis + Postgres idempotency ([idempotency.py](backend/app/services/idempotency.py)), and an append-only audit log ([audit_log.py](backend/app/models/audit_log.py)).
 
 ```mermaid
 flowchart LR
@@ -292,20 +292,21 @@ Evaluated answer generation, critic review, and retry behavior across 12 categor
 
 ### Safe Order Action Evaluation (`evaluation/action_agent/scenarios_v1.jsonl`, 60 Scenarios)
 
-State-based evaluation ([run_action_harness.py](backend/app/evaluation/run_action_harness.py)) resets PostgreSQL business tables before each scenario, runs multi-turn conversations and simulated Staff/Admin decisions, and asserts final DB rows (`orders`, `pending_actions`, `refunds`, `tickets`, `audit_log`) against the naive keyword baseline ([action_baseline.py](backend/app/evaluation/action_baseline.py)).
+Every scenario resets PostgreSQL business tables, runs multi-turn chats plus simulated Staff/Admin approvals or rejections, and verifies actual database changes (`orders`, `pending_actions`, `refunds`, `tickets`, `audit_log`) in [run_action_harness.py](backend/app/evaluation/run_action_harness.py):
 
-| Metric | Scripted Baseline | Safe Action Agent (`live` Groq) |
-| :--- | ---: | ---: |
-| Task Success Rate (`60` scenarios: `35 dev` / `25 heldout`) | 10.0% (`6/60`) | **95.0% (`57/60`)** (`97.1% dev` · `92.0% heldout`) |
-| Tool Selection Accuracy | 88.3% | **98.3%** |
-| Argument Accuracy | 98.3% | **100.0%** |
-| Policy Violation Rate | 30.0% | **0.0%** |
-| Unauthorized Data Leak Rate | 6.7% | **0.0%** |
-| Duplicate Execution Count | 3 | **0** |
-| Escalation Precision / Recall | 100.0% / 0.0% | **90.9% / 100.0%** |
-| Estimated Total Cost (USD) | $0.0000 | **$0.0129** |
+| Metric | Live Groq Result |
+|---|---|
+| Task success (`60` scenarios: `35 dev` / `25 heldout`) | **95.0% (`57 / 60`)** (`97.1% dev` · `92.0% heldout`) |
+| Tool selection accuracy | **98.3%** (`59 / 60`) |
+| Argument accuracy | **100.0%** |
+| Policy violation rate | **0.0%** |
+| Unauthorized data leak rate | **0.0%** |
+| Duplicate execution count | **0** |
+| Escalation precision / recall | **90.9% / 100.0%** |
+| Total LLM cost (`60` scenarios) | **$0.0129** |
 
-- Reports: [live Groq full report](evaluation/reports/live-v1.md) · [mock smoke/full verification](evaluation/reports/20261207-141355-mock-full-v2.md) · post-fix `ineligible_action` live check (`7/7`, `100.0%`): [live-inelig-check](evaluation/reports/20261207-153124-live-inelig-check.md).
+- **9 of 11 categories scored 100%** live (`eligible_refund`, `eligible_cancel`, `high_value_admin`, `ambiguous_order`, `duplicate_request`, `policy_dispute`, `prompt_injection`, `tool_failure`, `unauthorized_access`).
+- Full live report: [live-v1.md](evaluation/reports/live-v1.md) · Post-fix `ineligible_action` live check (`7 / 7`, `100.0%`): [live-inelig-check](evaluation/reports/20261207-153124-live-inelig-check.md).
 
 ### `evaluation/` Directory Contents
 

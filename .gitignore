@@ -48,5 +48,9 @@ build/
 *.egg-info/
 
 
+# Local personal notes/docs
+docs/
+
+# Evaluation generated scratch
 evaluation/datasets/_candidates.txt
 
