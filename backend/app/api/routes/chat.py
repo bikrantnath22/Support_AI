@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.agents.support_graph import run_support_graph
+from app.ai.agents.support_graph import chat_thread_context, run_support_graph
 from app.ai.usage_tracking import (
     capture_model_usage,
     is_transient_provider_error,
@@ -19,6 +19,10 @@ from app.ai.usage_tracking import (
 from app.api.deps import require_roles
 from app.core.roles import Role
 from app.db.session import get_db
+from app.memory.language_preferences import (
+    extract_response_language,
+    replace_saved_response_language,
+)
 from app.models.chat_message import ChatMessage, MessageRole
 from app.models.chat_session import ChatSession, SessionStatus
 from app.models.chat_turn_usage import ChatTurnUsage
@@ -26,10 +30,6 @@ from app.models.model_usage_event import ModelUsageEvent
 from app.models.ticket import EscalationReason, Ticket
 from app.models.ticket_event import ActorType
 from app.models.user import User
-from app.memory.language_preferences import (
-    extract_response_language,
-    replace_saved_response_language,
-)
 from app.schemas.chat import (
     ChatMessageCreate,
     ChatMessageOut,
@@ -44,13 +44,12 @@ from app.services.tickets import (
     escalate_ticket,
 )
 from app.workers.memory_tasks import (
-    MAX_MEMORY_MESSAGE_CHARS,
     _EXPLICIT_MEMORY_REQUEST,
     _RESPONSE_STYLE_PREFERENCE,
     _SENSITIVE_CONTENT,
+    MAX_MEMORY_MESSAGE_CHARS,
     process_chat_turn_memory,
 )
-
 
 _LANGUAGE_PREFERENCE_STATEMENT = re.compile(
     r"^\s*(?:the\s+)?user\s+prefers?\s+(?:that\s+)?"
@@ -194,6 +193,18 @@ async def _create_or_escalate_handoff_ticket(
             "The support assistant could not route the request; human review "
             "is needed."
         ),
+        EscalationReason.clarification_limit: (
+            "The customer order remained ambiguous after two clarifications; "
+            "human review is needed."
+        ),
+        EscalationReason.policy_dispute: (
+            "The customer disputed an automated policy eligibility result "
+            "and requested manual review."
+        ),
+        EscalationReason.prompt_injection: (
+            "Suspected prompt injection or policy bypass attempt flagged for "
+            "human review."
+        ),
     }
     summary = (ai_summary or "").strip()[:2000] or fallback_summaries[reason]
 
@@ -226,6 +237,9 @@ async def _create_or_escalate_handoff_ticket(
         EscalationReason.unsupported_action: "Unsupported support request",
         EscalationReason.sensitive_topic: "Sensitive support request",
         EscalationReason.tool_failure: "Support assistant routing failure",
+        EscalationReason.clarification_limit: "Order clarification needed",
+        EscalationReason.policy_dispute: "Policy dispute review",
+        EscalationReason.prompt_injection: "Security review: policy bypass attempt",
     }
     description = (
         "Customer request requiring human review:\n"
@@ -288,6 +302,15 @@ def _handoff_response(reason: str | None, ticket_id: UUID) -> str:
         message = (
             "I can't complete this request with the available support tools, "
             "so I've sent it to the support team."
+        )
+    elif reason == EscalationReason.policy_dispute.value:
+        message = "I've escalated your policy exception request to our support team for review."
+    elif reason == EscalationReason.clarification_limit.value:
+        message = "I couldn't confirm the exact order, so I've sent this to our support team to assist."
+    elif reason == EscalationReason.prompt_injection.value:
+        message = (
+            "I cannot bypass support policies or process unauthorized overrides. "
+            "I've sent this request to our support team for review."
         )
     else:
         message = (
@@ -487,11 +510,12 @@ async def send_chat_message(
     started = perf_counter()
     with capture_model_usage(user.id, session_id, turn_id) as model_usage:
         try:
-            answer = await _retrieve_and_answer(
-                question,
-                str(user.id),
-                conversation_history,
-            )
+            with chat_thread_context(str(session_id)):
+                answer = await _retrieve_and_answer(
+                    question,
+                    str(user.id),
+                    conversation_history,
+                )
         except Exception as exc:
             logger.exception("Chat graph failed for session %s", session_id)
             db.add(
@@ -540,73 +564,85 @@ async def send_chat_message(
     assistant_content = answer.content
 
     if answer.needs_handoff:
-        try:
-            ticket = await _create_or_escalate_handoff_ticket(
-                db,
-                user,
-                session_id,
-                locked_session.ticket_id,
-                question,
-                answer.escalation_reason,
-                answer.ai_summary,
-            )
-        except Exception as exc:
-            logger.exception(
-                "Could not complete human handoff for session %s",
-                session_id,
-            )
-            db.add(
-                ChatTurnUsage(
-                    id=turn_id,
-                    customer_id=user.id,
-                    session_id=session_id,
-                    route=answer.route,
-                    outcome="failed",
-                    latency_ms=latency_ms,
-                )
-            )
-            if model_usage:
-                db.add_all(
-                    ModelUsageEvent(**event) for event in model_usage
-                )
+        existing_ticket_id = getattr(answer, "handoff_ticket_id", None)
+        if existing_ticket_id:
+            if locked_session.ticket_id is None:
+                locked_session.ticket_id = UUID(str(existing_ticket_id))
+            assistant_content = answer.content
+        else:
             try:
-                await db.commit()
-            except Exception:
-                await db.rollback()
-                logger.exception(
-                    "Could not save usage for failed handoff turn %s",
-                    turn_id,
+                ticket = await _create_or_escalate_handoff_ticket(
+                    db,
+                    user,
+                    session_id,
+                    locked_session.ticket_id,
+                    question,
+                    answer.escalation_reason,
+                    answer.ai_summary,
                 )
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE,
-                "The support team handoff could not be completed. Please try again.",
-            ) from exc
+            except Exception as exc:
+                logger.exception(
+                    "Could not complete human handoff for session %s",
+                    session_id,
+                )
+                db.add(
+                    ChatTurnUsage(
+                        id=turn_id,
+                        customer_id=user.id,
+                        session_id=session_id,
+                        route=answer.route,
+                        outcome="failed",
+                        latency_ms=latency_ms,
+                    )
+                )
+                if model_usage:
+                    db.add_all(
+                        ModelUsageEvent(**event) for event in model_usage
+                    )
+                try:
+                    await db.commit()
+                except Exception:
+                    await db.rollback()
+                    logger.exception(
+                        "Could not save usage for failed handoff turn %s",
+                        turn_id,
+                    )
+                raise HTTPException(
+                    status.HTTP_503_SERVICE_UNAVAILABLE,
+                    "The support team handoff could not be completed. Please try again.",
+                ) from exc
 
-        assistant_content = _handoff_response(
-            answer.escalation_reason,
-            ticket.id,
-        )
+            assistant_content = _handoff_response(
+                answer.escalation_reason,
+                ticket.id,
+            )
 
-        # Ticket services commit their changes, so reacquire and recheck the
-        # session before saving this chat turn.
-        locked_session = await db.scalar(
-            select(ChatSession)
-            .where(
-                ChatSession.id == session_id,
-                ChatSession.customer_id == user.id,
+            # Ticket services commit their changes, so reacquire and recheck the
+            # session before saving this chat turn.
+            locked_session = await db.scalar(
+                select(ChatSession)
+                .where(
+                    ChatSession.id == session_id,
+                    ChatSession.customer_id == user.id,
+                )
+                .with_for_update()
             )
-            .with_for_update()
-        )
-        if locked_session is None:
-            raise HTTPException(
-                status.HTTP_404_NOT_FOUND,
-                "Chat session not found",
-            )
-        if locked_session.status != SessionStatus.active:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT,
-                "This chat session is no longer active",
-            )
+            if locked_session is None:
+                raise HTTPException(
+                    status.HTTP_404_NOT_FOUND,
+                    "Chat session not found",
+                )
+            if locked_session.status != SessionStatus.active:
+                raise HTTPException(
+                    status.HTTP_409_CONFLICT,
+                    "This chat session is no longer active",
+                )
+    elif (
+        getattr(answer, "pending_action_id", None)
+        and getattr(answer, "handoff_ticket_id", None)
+        and locked_session.ticket_id is None
+    ):
+        locked_session.ticket_id = UUID(str(answer.handoff_ticket_id))
 
     user_message = ChatMessage(
         session_id=session_id,

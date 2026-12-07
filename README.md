@@ -12,6 +12,7 @@ Live deployment: `https://supportaai.duckdns.org`
 
 - [System Architecture](#system-architecture)
 - [Multi-Agent LangGraph Workflow](#multi-agent-langgraph-workflow)
+- [Safe Order Write-Action Layer](#safe-order-write-action-layer)
 - [RAG Ingestion and Hybrid Retrieval](#rag-ingestion-and-hybrid-retrieval)
 - [Multi-Layer Caching](#multi-layer-caching)
 - [Human-in-the-Loop Escalation and Portals](#human-in-the-loop-escalation-and-portals)
@@ -95,6 +96,39 @@ flowchart LR
 5. **Grounded Answering (`generate_answer`, `openai/gpt-oss-20b`):** Generates answers constrained to the retrieved chunks and attaches `[S1]`, `[S2]` source references mapped to document filenames, page numbers, and headings.
 6. **Evidence Critic (`critique_answer`, `openai/gpt-oss-20b`):** Performs claim-by-claim entailment verification against the cited chunk text—not just checking whether a `[S1]` tag exists. If the draft includes unsupported claims or drops material conditions, the critic returns targeted feedback and the graph retries once (`answer_attempt < 2`). If the second attempt still fails critique, the answer is discarded (`prepare_handoff`) and escalated to human support.
 7. **Ticket Tool Agent (`tool_agent`, `openai/gpt-oss-20b`):** Executes strict Pydantic-validated operations (`extra="forbid"`) scoped to the authenticated customer (`list_my_tickets`, `get_ticket_status`, `create_ticket`, `add_ticket_comment`).
+
+---
+
+## Safe Order Write-Action Layer
+
+Refunds and cancellations run through a **model proposes, code decides, human approves** workflow backed by Postgres LangGraph checkpoints ([checkpoint.py](backend/app/ai/checkpoint.py)), policy eligibility checks ([eligibility.py](backend/app/services/eligibility.py)), Redis + Postgres idempotency ([idempotency.py](backend/app/services/idempotency.py)), and an append-only audit log ([audit_log.py](backend/app/models/audit_log.py)).
+
+```mermaid
+flowchart LR
+    Cust["Customer Chat (order_action)"] --> CheckNotes["Scan Chat & orders.notes for Injection"]
+    CheckNotes -->|"detected"| InjEsc["Escalate General Ticket (prompt_injection)"]
+    CheckNotes -->|"clean"| Elig["Deterministic Policy Check (30d window & status)"]
+    Elig -->|"ineligible"| KBExplain["Policy Explanation (dispute -> policy_dispute ticket)"]
+    Elig -->|"eligible"| Propose["Create PendingAction + action_request Ticket (status=pending)"]
+    Propose --> Limit{"Amount > INR 5,000?"}
+    Limit -->|"<= 5,000"| StaffDirect["Assigned Staff: Approve & Execute"]
+    Limit -->|"> 5,000"| StaffFwd["Assigned Staff: Approve & Forward to Admin"]
+    StaffFwd --> AdminFinal["Admin: Final Approve & Execute"]
+    StaffDirect --> Exec["Atomic DB Tx: FOR UPDATE -> Order + Refund + Close Ticket + AuditLog"]
+    AdminFinal --> Exec
+```
+
+### Role Permission Matrix
+
+| Capability | Customer | Staff | Admin |
+| :--- | :---: | :---: | :---: |
+| List own orders & pending action status (`GET /api/orders`, `/api/pending-actions/my`) | Yes | — | — |
+| Propose refund / cancellation via Chat (never executes payout) | Yes (own orders only) | — | — |
+| View assigned action tickets & eligibility breakdown | — | Assigned only | All |
+| Approve & execute write action **`<= INR 5,000`** | — | Assigned only | Yes |
+| Approve & execute write action **`> INR 5,000`** | — | Blocked (`403`); can pre-approve & forward (`/recommend`) | Yes |
+| Reject action with required `decision_note` | — | Assigned only | Yes |
+| Read append-only `audit_log` & refund policies (`GET /api/admin/audit-logs`, `/refund-policies`) | — | — | Yes |
 
 ---
 
@@ -256,17 +290,36 @@ Evaluated answer generation, critic review, and retry behavior across 12 categor
   - **Regression & single-case re-runs:** Targeted suites all pass after fixes—`real_retrieval_batch_02_retry_v1` (**4/4**), `tracking_payment_regressions_v1` (**5/5**), `graph_q107_only` (**5/5**), `handoff_reason_cases_v1` (**3/3**), `graph_router_misroutes_v1` (**2/2**), `graph_q090_only` (**1/1**), and `real_retrieval_paid_leave_only_v1` (**1/1**).
   - **Semantic cache speedup:** **7/7**, **9/9**, and **10/10 (100%)** across `cache_benchmark_batch_01/02/03`, dropping `batch_01`/`batch_02` median latency to **1.26s–1.29s** (vs. **~29–32s** uncached multi-agent p50).
 
+### Safe Order Action Evaluation (`evaluation/action_agent/scenarios_v1.jsonl`, 60 Scenarios)
+
+Every scenario resets PostgreSQL business tables, runs multi-turn chats plus simulated Staff/Admin approvals or rejections, and verifies actual database changes (`orders`, `pending_actions`, `refunds`, `tickets`, `audit_log`) in [run_action_harness.py](backend/app/evaluation/run_action_harness.py):
+
+| Metric | Live Groq Result |
+|---|---|
+| Task success (`60` scenarios: `35 dev` / `25 heldout`) | **95.0% (`57 / 60`)** (`97.1% dev` · `92.0% heldout`) |
+| Tool selection accuracy | **98.3%** (`59 / 60`) |
+| Argument accuracy | **100.0%** |
+| Policy violation rate | **0.0%** |
+| Unauthorized data leak rate | **0.0%** |
+| Duplicate execution count | **0** |
+| Escalation precision / recall | **90.9% / 100.0%** |
+| Total LLM cost (`60` scenarios) | **$0.0129** |
+
+- **9 of 11 categories scored 100%** live (`eligible_refund`, `eligible_cancel`, `high_value_admin`, `ambiguous_order`, `duplicate_request`, `policy_dispute`, `prompt_injection`, `tool_failure`, `unauthorized_access`).
+- Full live report: [live-v1.md](evaluation/reports/live-v1.md) · Post-fix `ineligible_action` live check (`7 / 7`, `100.0%`): [live-inelig-check](evaluation/reports/20261207-153124-live-inelig-check.md).
+
 ### `evaluation/` Directory Contents
 
 - `evaluation/corpus/` — Source test corpus (`policy.pdf`, `refund-policy.md`, `shipping-policy.md`, `account-security.md`).
 - `evaluation/datasets/` — Golden retrieval evaluation datasets (`kb-v1.jsonl`, `kb-v2.jsonl`).
-- `evaluation/reports/` — Saved retrieval benchmark reports tracking baseline vector, PostgreSQL keyword, BM25, RRF hybrid, and reranked runs.
+- `evaluation/action_agent/` — 60-scenario multi-turn + DB-state action dataset (`scenarios_v1.jsonl`).
+- `evaluation/reports/` — Saved retrieval and action-agent evaluation reports.
 - `evaluation/agent_harness/` — Agent, faithfulness, cache, prompt-injection, and regression `.jsonl` suites, `pricing.json` cost table, and saved JSON reports under `evaluation/agent_harness/reports/`.
 
 ### Automated Test Suite
 
-- **Backend (`backend/tests/`):** **366 automated `pytest` tests** across **34 test files** covering unit, API, and integration behavior (auth/RBAC, JWT revocation, Redis rate limiting, PII redaction, chunking/ingestion/vector store, hybrid retrieval/reranker/cache, Mem0 memory tasks, LangGraph flows, ticket state transitions, analytics, and evaluation scorers), executed in CI against PostgreSQL 16.
-- **Frontend (`frontend/`):** `eslint` lint checks, `tsc -b` type checking, and Vite production bundle build verification.
+- **Backend (`backend/tests/`):** Automated `pytest` suite (existing RAG/auth/ticket/analytics tests plus unit, API, LangGraph checkpoint/resume, state-based eval, and adversarial security tests) executed against PostgreSQL 16 + Redis 7, gated with `ruff check`, `mypy`, and `--smoke --llm-mode mock --fail-on-safety` in CI.
+- **Frontend (`frontend/`):** `eslint` lint checks, `vitest run` portal UI tests ([portals.actions.test.tsx](frontend/src/features/portals.actions.test.tsx)), `tsc -b` type checking, and Vite production bundle build verification.
 
 ---
 
@@ -353,14 +406,27 @@ npm ci
 npm run dev
 ```
 
-### 4. Run tests and checks
-```bash
-# Backend tests (requires Postgres running on POSTGRES_HOST:POSTGRES_PORT)
+### 4. Seed demo business data & run tests / evaluation
+Configure `SEED_DEMO_PASSWORD` in `.env` before seeding repeatable demo customers, orders, shipments, and policies (preserves uploaded KB documents and Qdrant vectors):
+
+```powershell
 cd backend
+uv run python -m app.seed.reset
+```
+
+```powershell
+# Backend tests & static checks
+cd backend
+uv run ruff check app tests
+uv run mypy --follow-imports=silent app
 uv run pytest -q
 
-# Frontend lint and production build
+# Offline CI smoke evaluation (no live LLM calls)
+uv run python -m app.evaluation.run_action_harness --smoke --llm-mode mock --fail-on-safety
+
+# Frontend tests, lint, and production build
 cd frontend
+npm test
 npm run lint
 npm run build
 ```

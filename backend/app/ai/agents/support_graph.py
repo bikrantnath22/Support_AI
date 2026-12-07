@@ -3,32 +3,45 @@
 import asyncio
 import logging
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
+from app.ai.agents.critic_agent import (
+    CriticVerdict,
+    critique_action_reply,
+    critique_grounded_answer,
+)
+from app.ai.agents.order_tool_agent import run_order_action_agent
+from app.ai.agents.retrieval_agent import rewrite_retrieval_question
+from app.ai.agents.router import (
+    ActionIntent,
+    HandoffReason,
+    Route,
+    classify_message,
+    is_general_policy_or_tracking_question,
+)
+from app.ai.agents.tool_agent import run_ticket_tool_agent
 from app.ai.answering import (
     ABSTENTION_MESSAGE,
     DEFAULT_CHAT_MODEL,
     GroundedAnswer,
     generate_grounded_answer,
 )
-from app.ai.agents.critic_agent import (
-    CriticVerdict,
-    critique_grounded_answer,
-)
-from app.ai.agents.retrieval_agent import rewrite_retrieval_question
-from app.ai.agents.router import HandoffReason, Route, classify_message
-from app.ai.agents.tool_agent import run_ticket_tool_agent
+from app.ai.checkpoint import SqlAlchemyCheckpointSaver
 from app.ai.ingestion.vector_store import get_client
 from app.ai.langfuse_tracing import get_langfuse_callback_handler
 from app.ai.retrieval.answer_cache import (
     get_cached_answer,
     store_approved_answer,
 )
-from app.ai.usage_tracking import is_transient_provider_error
 from app.ai.retrieval.hybrid import (
     RetrievedChunk,
     _knowledge_base_version,
@@ -41,7 +54,7 @@ from app.ai.retrieval.reranker import (
     DEFAULT_RERANKER_OUTPUT_LIMIT,
     rerank_chunks,
 )
-from app.ai.usage_tracking import model_usage_capture_active
+from app.ai.usage_tracking import is_transient_provider_error, model_usage_capture_active
 from app.core.config import settings
 from app.db.sync_session import SyncSessionLocal
 from app.memory.language_preferences import (
@@ -50,7 +63,6 @@ from app.memory.language_preferences import (
     preference_acknowledgement,
     resolve_response_language,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +115,22 @@ def _memory_recall_answer(question: str, memories: list[str]) -> str:
     return "Here's what I remember: " + memories[0]
 
 
+_chat_thread_id: ContextVar[str | None] = ContextVar(
+    "supportai_chat_thread_id",
+    default=None,
+)
+
+
+@contextmanager
+def chat_thread_context(thread_id: str | None) -> Iterator[None]:
+    """Bind the active chat session ID as LangGraph's checkpoint thread_id."""
+    token = _chat_thread_id.set(thread_id)
+    try:
+        yield
+    finally:
+        _chat_thread_id.reset(token)
+
+
 @dataclass(frozen=True)
 class SupportAnswer(GroundedAnswer):
     """Answer plus handoff details for the chat API."""
@@ -111,6 +139,10 @@ class SupportAnswer(GroundedAnswer):
     needs_handoff: bool = False
     escalation_reason: str | None = None
     ai_summary: str | None = None
+    handoff_ticket_id: str | None = None
+    pending_action_id: str | None = None
+    pending_action_status: str | None = None
+    action_outcome: str | None = None
 
 
 class SupportState(TypedDict, total=False):
@@ -123,15 +155,28 @@ class SupportState(TypedDict, total=False):
     route_reason: str
     route_handoff_reason: HandoffReason
     route_handoff_summary: str
+    action_intent: ActionIntent
+    disputes_policy: bool
+    injection_detected: bool
+    order_candidates: list[dict[str, str]]
+    selected_order_id: str | None
+    pending_action_id: str | None
+    pending_action_status: str | None
+    clarification_status: Literal["none", "awaiting_order", "resolved", "escalated"]
+    clarification_count: int
+    action_outcome: str
+    previous_action_outcome: str
+    action_reason_code: str
     retrieval_question: str
     chunks: list[RetrievedChunk]
     knowledge_base_version: str
-    answer: GroundedAnswer
+    answer: GroundedAnswer | None
     answer_cache_hit: bool
     answer_attempt: int
     critic_feedback: str
     critic_verdict: CriticVerdict
     handoff_summary: str
+    handoff_ticket_id: str | None
     needs_handoff: bool
     escalation_reason: str
 
@@ -213,23 +258,53 @@ async def route_message(state: SupportState) -> dict:
         question,
         conversation_history=conversation_history,
     )
+    route = decision.route
+    action_intent = decision.action_intent
+    if (
+        state.get("clarification_status") == "awaiting_order"
+        and not decision.injection_detected
+        and (
+            route in {"human", "off_topic", "order_action"}
+            or (
+                route == "knowledge_base"
+                and not is_general_policy_or_tracking_question(question)
+            )
+        )
+    ):
+        route = "order_action"
+        prev_intent = state.get("action_intent")
+        if prev_intent in {"refund", "cancel"} and action_intent in {"none", "order_status"}:
+            action_intent = prev_intent
+        elif action_intent == "none" and prev_intent:
+            action_intent = prev_intent
+    elif (
+        state.get("previous_action_outcome") == "ineligible"
+        and decision.disputes_policy
+    ):
+        route = "order_action"
+
     return {
-        "route": decision.route,
+        "route": route,
         "route_reason": decision.reason,
         "route_handoff_reason": decision.handoff_reason,
         "route_handoff_summary": decision.handoff_summary,
+        "action_intent": action_intent,
+        "disputes_policy": decision.disputes_policy,
+        "injection_detected": decision.injection_detected,
         "response_language": response_language,
     }
 
 
 def route_after_router(
     state: SupportState,
-) -> Literal["rewrite_question", "tool_agent", "handle_non_kb"]:
+) -> Literal["rewrite_question", "tool_agent", "order_action", "handle_non_kb"]:
     """Choose the workflow branch from the Router classification."""
     if state.get("route") == "knowledge_base":
         return "rewrite_question"
     if state.get("route") == "account_tool":
         return "tool_agent"
+    if state.get("route") == "order_action":
+        return "order_action"
     return "handle_non_kb"
 
 
@@ -310,9 +385,11 @@ async def retrieve_evidence(state: SupportState) -> dict:
 
 def route_after_retrieval(
     state: SupportState,
-) -> Literal["lookup_answer_cache", "abstain"]:
+) -> Literal["lookup_answer_cache", "critique_answer", "abstain"]:
     if state.get("chunks"):
         return "lookup_answer_cache"
+    if state.get("action_outcome") == "ineligible" and state.get("answer") is not None:
+        return "critique_answer"
     return "abstain"
 
 
@@ -354,13 +431,23 @@ def route_after_answer_cache(
 async def generate_answer(state: SupportState) -> dict:
     """Generate or revise an answer using the same retrieved evidence."""
     attempt = state.get("answer_attempt", 0) + 1
+    feedback = state.get("critic_feedback")
+    if state.get("action_outcome") == "ineligible":
+        prior_answer = state.get("answer")
+        reason_detail = prior_answer.content if prior_answer is not None else state.get("action_reason_code", "")
+        policy_note = (
+            f"Policy check outcome: REJECTED ({reason_detail}). "
+            "Explain the policy clearly using citations and NEVER claim the refund or cancellation was processed."
+        )
+        feedback = f"{feedback}\n{policy_note}" if feedback else policy_note
+
     answer = await asyncio.to_thread(
         generate_grounded_answer,
         state["question"],
         state.get("chunks", []),
         customer_context=state.get("customer_context", []),
         conversation_history=state.get("conversation_history", []),
-        critic_feedback=state.get("critic_feedback"),
+        critic_feedback=feedback,
         response_language=state.get("response_language"),
     )
     return {
@@ -370,13 +457,34 @@ async def generate_answer(state: SupportState) -> dict:
 
 
 async def critique_answer(state: SupportState) -> dict:
-    """Check the draft against its evidence; fail closed if Critic is unavailable."""
+    """Check the draft against its evidence and action outcome rules."""
     answer = state.get("answer")
     if answer is None:
         raise RuntimeError("Critic received no draft answer.")
 
     attempt = state.get("answer_attempt", 0)
+    action_outcome = state.get("action_outcome")
     logger.warning("CRITIC_REVIEW_STARTED attempt=%d", attempt)
+
+    if action_outcome:
+        action_verdict = critique_action_reply(
+            answer.content,
+            action_outcome=action_outcome,
+            pending_action_status=state.get("pending_action_status"),
+        )
+        if not action_verdict.supported:
+            logger.warning("CRITIC_ACTION_GUARD_REJECTED outcome=%s", action_outcome)
+            return {
+                "critic_verdict": action_verdict,
+                "critic_feedback": action_verdict.feedback,
+                "handoff_summary": action_verdict.handoff_summary,
+            }
+        if not state.get("chunks"):
+            return {
+                "critic_verdict": action_verdict,
+                "critic_feedback": "",
+                "handoff_summary": "",
+            }
 
     try:
         verdict = await asyncio.to_thread(
@@ -451,8 +559,52 @@ async def store_answer_cache(state: SupportState) -> dict:
     return {}
 
 
+def _ineligible_fallback_message(state: SupportState) -> str:
+    order_ref = state.get("selected_order_id") or "This order"
+    reason_code = state.get("action_reason_code") or ""
+    if reason_code == "outside_refund_window":
+        return (
+            f"Order {order_ref} is outside the eligible refund window and is not eligible "
+            "for a refund under our policy."
+        )
+    if reason_code in {"already_refunded", "refund_already_exists"}:
+        return f"Order {order_ref} has already been refunded and is not eligible for another refund."
+    if reason_code == "pending_action_exists":
+        return f"Order {order_ref} already has a pending request awaiting support review."
+    return (
+        f"Order {order_ref} is not eligible for this action based on its current status "
+        f"and store policy ({reason_code or 'ineligible'})."
+    )
+
+
 def prepare_handoff(state: SupportState) -> dict:
-    """Discard an unsupported draft and return a deterministic handoff result."""
+    """Discard an unsupported draft and return a deterministic safe fallback."""
+    if state.get("action_outcome") == "pending_staff_approval":
+        ticket_ref = state.get("handoff_ticket_id") or ""
+        order_ref = state.get("selected_order_id") or "your order"
+        suffix = f" under ticket `{ticket_ref}`" if ticket_ref else ""
+        return {
+            "answer": GroundedAnswer(
+                content=(
+                    f"Your request for {order_ref} has been submitted and is **pending approval**{suffix}. "
+                    "It has not been executed or refunded yet."
+                ),
+                citations=[],
+                model_name="deterministic-action-guard",
+            ),
+            "needs_handoff": False,
+        }
+
+    if state.get("action_outcome") == "ineligible":
+        return {
+            "answer": GroundedAnswer(
+                content=_ineligible_fallback_message(state),
+                citations=[],
+                model_name="deterministic-action-guard",
+            ),
+            "needs_handoff": False,
+        }
+
     summary = state.get("handoff_summary", "").strip()
     if not summary:
         summary = (
@@ -472,6 +624,51 @@ def prepare_handoff(state: SupportState) -> dict:
     }
 
 
+async def run_order_action(state: SupportState) -> dict:
+    """Run stateful allowlisted order/refund/cancel tools."""
+    outcome = await run_order_action_agent(
+        question=state["question"],
+        customer_id=state["customer_id"],
+        conversation_history=state.get("conversation_history", []),
+        action_intent=state.get("action_intent", "none"),
+        disputes_policy=bool(state.get("disputes_policy", False)),
+        order_candidates=state.get("order_candidates"),
+        selected_order_id=state.get("selected_order_id"),
+        clarification_count=int(state.get("clarification_count", 0)),
+        previous_action_outcome=state.get("previous_action_outcome"),
+    )
+    return {
+        "answer": GroundedAnswer(
+            content=outcome.content,
+            citations=[],
+            model_name=outcome.model_name,
+        ),
+        "action_outcome": outcome.action_outcome,
+        "action_reason_code": outcome.action_reason_code,
+        "retrieval_question": outcome.retrieval_question,
+        "order_candidates": outcome.order_candidates,
+        "selected_order_id": outcome.selected_order_id,
+        "pending_action_id": outcome.pending_action_id,
+        "pending_action_status": outcome.pending_action_status,
+        "clarification_status": outcome.clarification_status,
+        "clarification_count": outcome.clarification_count,
+        "needs_handoff": outcome.needs_handoff,
+        "escalation_reason": outcome.escalation_reason or "",
+        "handoff_summary": outcome.handoff_summary or "",
+        "handoff_ticket_id": outcome.handoff_ticket_id,
+    }
+
+
+def route_after_order_action(
+    state: SupportState,
+) -> Literal["retrieve_evidence", "critique_answer", "done"]:
+    if state.get("action_outcome") == "ineligible" and state.get("retrieval_question"):
+        return "retrieve_evidence"
+    if state.get("needs_handoff"):
+        return "done"
+    return "critique_answer"
+
+
 async def run_tool_agent(state: SupportState) -> dict:
     """Run ticket tools using the authenticated customer ID from chat."""
     answer = await run_ticket_tool_agent(
@@ -483,6 +680,15 @@ async def run_tool_agent(state: SupportState) -> dict:
 
 
 def abstain(state: SupportState) -> dict:
+    if state.get("action_outcome") == "ineligible":
+        return {
+            "answer": GroundedAnswer(
+                content=_ineligible_fallback_message(state),
+                citations=[],
+                model_name="deterministic-action-guard",
+            ),
+            "needs_handoff": False,
+        }
     return {
         "answer": GroundedAnswer(
             content=ABSTENTION_MESSAGE,
@@ -509,7 +715,16 @@ def handle_non_kb_route(state: SupportState) -> dict:
         }
 
     if route in {"human", "sensitive"}:
-        if route == "sensitive":
+        if state.get("route_handoff_reason") == "prompt_injection" or state.get("injection_detected"):
+            escalation_reason = "prompt_injection"
+            content = (
+                "I cannot bypass support policies or access unauthorized data. "
+                "I've sent this request to the support team for review."
+            )
+            fallback_summary = (
+                "Customer message attempted to bypass policy or inject instructions."
+            )
+        elif route == "sensitive":
             escalation_reason = "sensitive_topic"
             content = (
                 "I've sent this sensitive request to the support team "
@@ -586,9 +801,7 @@ def handle_non_kb_route(state: SupportState) -> dict:
     }
 
 
-@lru_cache(maxsize=1)
-def _compiled_graph():
-    """Compile the workflow once per application process."""
+def _build_state_graph() -> StateGraph:
     builder = StateGraph(SupportState)
 
     builder.add_node("load_customer_memory", load_customer_memory)
@@ -601,6 +814,7 @@ def _compiled_graph():
     builder.add_node("store_answer_cache", store_answer_cache)
     builder.add_node("prepare_handoff", prepare_handoff)
     builder.add_node("tool_agent", run_tool_agent)
+    builder.add_node("order_action", run_order_action)
     builder.add_node("abstain", abstain)
     builder.add_node("handle_non_kb_route", handle_non_kb_route)
 
@@ -613,6 +827,7 @@ def _compiled_graph():
         {
             "rewrite_question": "rewrite_question",
             "tool_agent": "tool_agent",
+            "order_action": "order_action",
             "handle_non_kb": "handle_non_kb_route",
         },
     )
@@ -624,6 +839,7 @@ def _compiled_graph():
         route_after_retrieval,
         {
             "lookup_answer_cache": "lookup_answer_cache",
+            "critique_answer": "critique_answer",
             "abstain": "abstain",
         },
     )
@@ -649,38 +865,94 @@ def _compiled_graph():
         },
     )
 
+    builder.add_conditional_edges(
+        "order_action",
+        route_after_order_action,
+        {
+            "retrieve_evidence": "retrieve_evidence",
+            "critique_answer": "critique_answer",
+            "done": END,
+        },
+    )
+
     builder.add_edge("store_answer_cache", END)
     builder.add_edge("prepare_handoff", END)
     builder.add_edge("tool_agent", END)
     builder.add_edge("abstain", END)
     builder.add_edge("handle_non_kb_route", END)
+    return builder
 
-    return builder.compile()
+
+@lru_cache(maxsize=1)
+def _compiled_graph():
+    """Compile the stateless workflow once per process (used when no thread_id is given)."""
+    return _build_state_graph().compile()
+
+
+@lru_cache(maxsize=1)
+def _compiled_checkpointed_graph():
+    """Compile the Postgres-checkpointed workflow once per process."""
+    return _build_state_graph().compile(checkpointer=SqlAlchemyCheckpointSaver())
 
 
 async def run_support_graph(
     question: str,
     customer_id: str,
     conversation_history: list[dict[str, str]] | None = None,
+    *,
+    thread_id: str | None = None,
+    checkpointer: Any = None,
 ) -> SupportAnswer:
-    """Run the support workflow asynchronously."""
-    graph_input = {
+    """Run the support workflow asynchronously with optional Postgres checkpointing."""
+    resolved_thread = thread_id or _chat_thread_id.get()
+    graph = (
+        _build_state_graph().compile(checkpointer=checkpointer)
+        if checkpointer is not None
+        else _compiled_checkpointed_graph()
+        if resolved_thread
+        else _compiled_graph()
+    )
+
+    previous_action_outcome = ""
+    checkpointer_obj = getattr(graph, "checkpointer", None)
+    if resolved_thread and isinstance(checkpointer_obj, BaseCheckpointSaver):
+        prior = await checkpointer_obj.aget_tuple(
+            {"configurable": {"thread_id": str(resolved_thread)}}
+        )
+        if prior is not None:
+            previous_action_outcome = str(
+                prior.checkpoint.get("channel_values", {}).get("action_outcome") or ""
+            )
+
+    graph_input: dict[str, Any] = {
         "question": question,
         "customer_id": customer_id,
         "conversation_history": conversation_history or [],
+        "chunks": [],
+        "answer": None,
+        "answer_attempt": 0,
+        "answer_cache_hit": False,
+        "critic_feedback": "",
+        "needs_handoff": False,
+        "escalation_reason": "",
+        "handoff_summary": "",
+        "handoff_ticket_id": None,
+        "retrieval_question": "",
+        "action_outcome": "",
+        "previous_action_outcome": previous_action_outcome,
     }
     callback = (
         get_langfuse_callback_handler()
         if model_usage_capture_active()
         else None
     )
-    if callback is None:
-        result = await _compiled_graph().ainvoke(graph_input)
-    else:
-        result = await _compiled_graph().ainvoke(
-            graph_input,
-            config={"callbacks": [callback], "run_name": "support-chat-turn"},
-        )
+    config: RunnableConfig = {"run_name": "support-chat-turn"}
+    if resolved_thread:
+        config["configurable"] = {"thread_id": str(resolved_thread)}
+    if callback is not None:
+        config["callbacks"] = [callback]
+
+    result = await graph.ainvoke(graph_input, config=config)
 
     answer = result.get("answer")
     if not isinstance(answer, GroundedAnswer):
@@ -692,6 +964,10 @@ async def run_support_graph(
         model_name=answer.model_name,
         route=result.get("route"),
         needs_handoff=bool(result.get("needs_handoff", False)),
-        escalation_reason=result.get("escalation_reason"),
-        ai_summary=result.get("handoff_summary"),
+        escalation_reason=result.get("escalation_reason") or None,
+        ai_summary=result.get("handoff_summary") or None,
+        handoff_ticket_id=result.get("handoff_ticket_id"),
+        pending_action_id=result.get("pending_action_id"),
+        pending_action_status=result.get("pending_action_status"),
+        action_outcome=result.get("action_outcome") or None,
     )

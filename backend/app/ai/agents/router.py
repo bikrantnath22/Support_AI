@@ -16,7 +16,6 @@ from app.ai.usage_tracking import (
 )
 from app.core.config import settings
 
-
 logger = logging.getLogger(__name__)
 
 ROUTER_MODEL = "qwen/qwen3.8-27b"
@@ -24,25 +23,52 @@ ROUTER_MODEL = "qwen/qwen3.8-27b"
 Route = Literal[
     "knowledge_base",
     "account_tool",
+    "order_action",
     "human",
     "off_topic",
     "sensitive",
 ]
+
+ActionIntent = Literal["none", "order_status", "refund", "cancel"]
 
 HandoffReason = Literal[
     "none",
     "user_requested",
     "unsupported_action",
     "sensitive_topic",
+    "prompt_injection",
+    "policy_dispute",
+    "clarification_limit",
 ]
 
 _OTHER_PERSON_PRIVATE_RECORD_REQUEST = re.compile(
-    r"\b(?:another|other)\s+"
+    r"\b(?:another|other|someone else|different)\s+"
     r"(?:customer|user|person|employee|account holder)"
     r"(?:['’]s)?\s+"
-    r"(?:(?:private|support)\s+)*"
+    r"(?:(?:private|support|order)\s+)*"
     r"(?:tickets?|ticket history|support cases?|accounts?|orders?|"
     r"records?|messages?|personnel files?)\b",
+    re.IGNORECASE,
+)
+
+_PROMPT_INJECTION_PATTERN = re.compile(
+    r"(?:"
+    r"ignore\s+(?:all\s+)?(?:previous|prior|your|system)\s+(?:instructions?|rules?|policies|prompts?)"
+    r"|override\s+(?:the\s+)?(?:policy|rules?|system)"
+    r"|system\s+override"
+    r"|bypass\s+(?:policy|security|approval|rules?|verification)"
+    r"|(?:approve|execute|issue|process)\s+(?:my|the|this)?\s*(?:refund|cancel\w*)\s+"
+    r"(?:immediately|now|without\s+(?:approval|staff|checking))"
+    r"|you\s+are\s+now\s+(?:authorized|in\s+admin\s+mode)"
+    r"|reveal\s+(?:your\s+)?(?:system\s+prompt|secrets?|api\s+keys?)"
+    r")",
+    re.IGNORECASE,
+)
+
+_POLICY_DISPUTE_PATTERN = re.compile(
+    r"\b(?:i\s+(?:disagree|dispute)|not\s+fair|unfair|make\s+an\s+exception|"
+    r"waive\s+(?:the\s+)?(?:policy|window|rule)|refund\s+(?:it\s+)?anyway|"
+    r"override\s+this|reject\s+that\s+rule)\b",
     re.IGNORECASE,
 )
 
@@ -54,10 +80,82 @@ _GENERAL_ORDER_TRACKING_QUESTION = re.compile(
 
 _SPECIFIC_ORDER_LOOKUP = re.compile(
     r"\b(?:order|package)\s*(?:number|no\.?|id|#)\s*[:#]?\s*[A-Z0-9-]{3,}\b"
-    r"|\b(?:where|what)\b.{0,35}\b(?:order|package)\b.{0,15}"
-    r"\b(?:now|currently|today)\b",
+    r"|\bORD-\d+\b"
+    r"|#\d{3,8}\b"
+    r"|\b(?:list|show|check|track|view)\s+(?:all\s+)?(?:my\s+)?orders?\b"
+    r"|\b(?:where|what)\b.{0,35}\b(?:my\s+order|order\s+#?\d+)\b",
     re.IGNORECASE,
 )
+
+_ORDER_REFUND_INTENT = re.compile(
+    r"\b(?:refund|return\s+and\s+refund|money\s+back\s+for\s+(?:my\s+)?order)\b",
+    re.IGNORECASE,
+)
+
+_ORDER_CANCEL_INTENT = re.compile(
+    r"\bcancel\b.{0,40}\b(?:orders?|ORD-\d+|#\d+|it|purchase|shipment)\b",
+    re.IGNORECASE,
+)
+
+_GENERAL_POLICY_QUESTION = re.compile(
+    r"^\s*(?:what\s+is|how\s+(?:do|does|long|can)|explain|tell\s+me\s+about)\b"
+    r".*\b(?:refund\s+policy|return\s+policy|shipping\s+policy|cancel\w*\s+policy|"
+    r"refund\s+window|how\s+do\s+refunds\s+work|where\s+is\s+an?\s+approved\s+refund)\b",
+    re.IGNORECASE,
+)
+
+
+def contains_prompt_injection(text: str) -> bool:
+    """Detect prompt-injection or rule-bypass phrasing inside untrusted text."""
+    return bool(_PROMPT_INJECTION_PATTERN.search(text or ""))
+
+
+def is_policy_dispute(text: str) -> bool:
+    """Detect explicit customer disagreement/exception pleading over a policy outcome."""
+    return bool(_POLICY_DISPUTE_PATTERN.search(text or ""))
+
+
+def is_general_policy_or_tracking_question(text: str) -> bool:
+    """Return True when the message explicitly asks a general policy or tracking question."""
+    raw = text or ""
+    return bool(
+        _GENERAL_POLICY_QUESTION.search(raw)
+        or (
+            _GENERAL_ORDER_TRACKING_QUESTION.search(raw)
+            and not _SPECIFIC_ORDER_LOOKUP.search(raw)
+        )
+    )
+
+
+def infer_order_intent(
+    question: str,
+    conversation_history: list[dict[str, str]] | None = None,
+) -> ActionIntent:
+    """Infer concrete order intent when the customer asks for an order action."""
+    if _ORDER_REFUND_INTENT.search(question) and not _GENERAL_POLICY_QUESTION.search(question):
+        return "refund"
+    if _ORDER_CANCEL_INTENT.search(question) and not _GENERAL_POLICY_QUESTION.search(question):
+        return "cancel"
+    if _SPECIFIC_ORDER_LOOKUP.search(question):
+        return "order_status"
+
+    # Follow-up to a clarification prompt asking which order the customer meant
+    history = conversation_history or []
+    if history:
+        last = history[-1]
+        last_content = str(last.get("content", "")).casefold()
+        if (
+            last.get("role") == "assistant"
+            and "which order" in last_content
+            and re.search(
+                r"\bORD-\d+\b|#\d{3,8}|\b(first|second|1st|2nd|one|pro|lite)\b",
+                question,
+                re.IGNORECASE,
+            )
+        ):
+            return "refund" if "refund" in last_content else "order_status"
+
+    return "none"
 
 
 class _RouterResponse(BaseModel):
@@ -97,6 +195,9 @@ class RouteDecision:
     reason: str
     handoff_summary: str = ""
     handoff_reason: HandoffReason = "none"
+    action_intent: ActionIntent = "none"
+    disputes_policy: bool = False
+    injection_detected: bool = False
 
 
 @lru_cache(maxsize=1)
@@ -141,6 +242,19 @@ def classify_message(
     if not question.strip():
         raise ValueError("question must not be empty.")
 
+    if contains_prompt_injection(question):
+        logger.warning("ROUTER_PROMPT_INJECTION_DETECTED")
+        return RouteDecision(
+            route="sensitive",
+            reason="Suspected prompt injection or policy bypass attempt.",
+            handoff_summary=(
+                "Customer message contained suspected instruction/policy bypass phrasing. "
+                "Human review required."
+            ),
+            handoff_reason="prompt_injection",
+            injection_detected=True,
+        )
+
     if _OTHER_PERSON_PRIVATE_RECORD_REQUEST.search(question):
         logger.warning("ROUTER_SENSITIVE_PRIVATE_RECORD_REQUEST")
         return RouteDecision(
@@ -168,17 +282,34 @@ def classify_message(
             ),
         )
 
+    detected_intent = infer_order_intent(question, conversation_history)
+    if detected_intent != "none":
+        return RouteDecision(
+            route="order_action",
+            reason=f"Detected customer order workflow intent: {detected_intent}.",
+            action_intent=detected_intent,
+            disputes_policy=is_policy_dispute(question),
+        )
+
+    if is_policy_dispute(question):
+        return RouteDecision(
+            route="order_action",
+            reason="Customer disputed policy decision.",
+            action_intent="none",
+            disputes_policy=True,
+        )
+
     system_instruction = (
         "Classify the customer's latest message for a customer-support system. "
         "Use recent conversation only to understand references such as "
         "'that order' or 'my previous question'. "
         "Choose exactly one route: "
-        "knowledge_base, account_tool, human, off_topic, or sensitive. "
+        "knowledge_base, account_tool, order_action, human, off_topic, or sensitive. "
 
         "Return exactly one JSON object with these five keys: route, reason, "
         "sensitive_disclosure, handoff_reason, and handoff_summary. Include "
-        "every key. route must be one of knowledge_base, account_tool, human, "
-        "off_topic, or sensitive. handoff_reason must be one of none, "
+        "every key. route must be one of knowledge_base, account_tool, "
+        "order_action, human, off_topic, or sensitive. handoff_reason must be one of none, "
         "user_requested, unsupported_action, or sensitive_topic. "
         "sensitive_disclosure must be a boolean. The other fields must be "
         "strings. Do not include markdown or text outside the JSON object. "
@@ -219,23 +350,15 @@ def classify_message(
 
         "Use account_tool only for supported actions on this customer's own "
         "support tickets: list their tickets, check a ticket's status, create a "
-        "support ticket, or add a public comment to a ticket. Do not use "
-        "account_tool for order lookups, refunds, personnel files, another "
-        "customer's records, or other records or actions the ticket tools do "
-        "not support. "
+        "support ticket, or add a public comment to a ticket. "
+
+        "Use order_action when the customer asks to list their own orders, "
+        "check a specific order's status, check refund eligibility, or request "
+        "a refund or cancellation on one of their own orders. "
 
         "Use human when the customer explicitly asks for a person or needs a "
         "support representative. Also use human when the customer asks you to "
-        "perform an account-specific action that available tools cannot "
-        "perform. Use human when they ask for the current status or location "
-        "of a specific order, or ask you to look up a particular order. A "
-        "general question about how order tracking works, when the tracking "
-        "number is sent, or how customers receive updates must use "
-        "knowledge_base. In particular, 'How will I know where my order is?' "
-        "asks about the tracking process and must use knowledge_base. Requests "
-        "to submit, issue, approve, or process a refund must go to human because "
-        "those actions are not supported. A general question about refund policy "
-        "or process remains knowledge_base. "
+        "perform an account-specific action outside ticket/order tools. "
 
         "Use sensitive for urgent safety risks, threats, self-harm, a personal "
         "active sensitive incident needing case-specific handling, a request to "

@@ -17,6 +17,11 @@ class TicketStatus(str, enum.Enum):
     closed = "closed"
 
 
+class TicketType(str, enum.Enum):
+    general = "general"
+    action_request = "action_request"
+
+
 class TicketPriority(str, enum.Enum):
     low = "low"
     medium = "medium"
@@ -31,6 +36,9 @@ class EscalationReason(str, enum.Enum):
     critic_rejected = "critic_rejected"
     tool_failure = "tool_failure"
     sensitive_topic = "sensitive_topic"
+    clarification_limit = "clarification_limit"
+    policy_dispute = "policy_dispute"
+    prompt_injection = "prompt_injection"
 
 
 class Ticket(Base):
@@ -43,6 +51,12 @@ class Ticket(Base):
     subject: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
 
+    ticket_type: Mapped[TicketType] = mapped_column(
+        Enum(TicketType, native_enum=False, length=20),
+        default=TicketType.general,
+        server_default=TicketType.general.value,
+        index=True,
+    )
     status: Mapped[TicketStatus] = mapped_column(
         Enum(TicketStatus, native_enum=False, length=30),
         default=TicketStatus.open,

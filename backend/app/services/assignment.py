@@ -10,6 +10,7 @@ from app.models.user import User
 from app.schemas.ticket import QueueItem
 from app.services.tickets import InvalidTransition
 
+
 class InvalidAssignee(Exception):
     """The chosen user is not an active staff member."""
 
@@ -35,6 +36,7 @@ async def list_escalation_queue(
             id=t.id,
             subject=t.subject,
             description=t.description,
+            ticket_type=t.ticket_type,
             priority=t.priority,
             customer_id=t.customer_id,
             customer_email=email,

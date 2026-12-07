@@ -35,7 +35,11 @@ Thumbs.db
 
 # Testing
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vitest/
 .coverage
+coverage/
 htmlcov/
 
 # Build
@@ -44,4 +48,9 @@ build/
 *.egg-info/
 
 
+# Local personal notes/docs
+docs/
+
+# Evaluation generated scratch
 evaluation/datasets/_candidates.txt
+

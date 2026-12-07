@@ -5,9 +5,14 @@ import type { AppDispatch, RootState } from '../../app/store'
 import {
   supportApi,
   useAddTicketCommentMutation,
+  useApprovePendingActionMutation,
   useGetAssignedTicketsQuery,
+  useGetStaffPendingActionsQuery,
   useGetStaffTicketQuery,
+  useRecommendPendingActionMutation,
+  useRejectPendingActionMutation,
   useResolveStaffTicketMutation,
+  type PendingAction,
   type SupportTicket,
   type TicketStatus,
 } from '../../app/services/supportApi'
@@ -75,18 +80,85 @@ function AssignedTicket({
 
 function TicketDetails({
   ticketId,
+  pendingAction,
   onResolved,
 }: {
   ticketId: string
+  pendingAction?: PendingAction
   onResolved: () => void
 }) {
   const [draft, setDraft] = useState('')
   const [isInternal, setIsInternal] = useState(false)
+  const [decisionNote, setDecisionNote] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [actionNotice, setActionNotice] = useState('')
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const { data: ticket, isLoading, error } = useGetStaffTicketQuery(ticketId)
   const [addComment, commentState] = useAddTicketCommentMutation()
   const [resolveTicket, resolveState] = useResolveStaffTicketMutation()
+  const [approveAction, approveState] = useApprovePendingActionMutation()
+  const [recommendAction, recommendState] = useRecommendPendingActionMutation()
+  const [rejectAction, rejectState] = useRejectPendingActionMutation()
+
+  async function handleRecommendAction() {
+    if (!pendingAction) return
+    setActionError('')
+    setActionNotice('')
+    try {
+      const updated = await recommendAction({
+        actionId: pendingAction.id,
+        decision_note: decisionNote.trim() || undefined,
+      }).unwrap()
+      setDecisionNote('')
+      setActionNotice(
+        `Pre-approved ${updated.action_type} on ${updated.order_number} and forwarded for Admin final approval.`,
+      )
+    } catch (requestError) {
+      setActionError(errorText(requestError, 'Could not pre-approve this action.'))
+    }
+  }
+
+  async function handleApproveAction() {
+    if (!pendingAction) return
+    setActionError('')
+    setActionNotice('')
+    try {
+      const updated = await approveAction({
+        actionId: pendingAction.id,
+        decision_note: decisionNote.trim() || undefined,
+      }).unwrap()
+      setDecisionNote('')
+      setActionNotice(
+        `Action ${updated.action_type} on ${updated.order_number} executed (${updated.status}).`,
+      )
+    } catch (requestError) {
+      setActionError(errorText(requestError, 'Could not approve this action.'))
+    }
+  }
+
+  async function handleRejectAction() {
+    if (!pendingAction) return
+    const trimmed = decisionNote.trim()
+    if (!trimmed) {
+      setActionError('A decision note is required when rejecting an action.')
+      return
+    }
+    setActionError('')
+    setActionNotice('')
+    try {
+      const updated = await rejectAction({
+        actionId: pendingAction.id,
+        decision_note: trimmed,
+      }).unwrap()
+      setDecisionNote('')
+      setActionNotice(
+        `Action ${updated.action_type} on ${updated.order_number} was rejected.`,
+      )
+    } catch (requestError) {
+      setActionError(errorText(requestError, 'Could not reject this action.'))
+    }
+  }
 
   async function submitComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -131,7 +203,9 @@ function TicketDetails({
     )
   }
 
-  const canResolve = ticket.status === 'in_progress' || ticket.status === 'waiting_customer'
+  const canResolve =
+    (ticket.status === 'in_progress' || ticket.status === 'waiting_customer') &&
+    pendingAction?.status !== 'pending'
 
   return (
     <div className="staff-detail-scroll">
@@ -174,6 +248,120 @@ function TicketDetails({
         <section className="staff-detail-section ai-summary">
           <p className="staff-eyebrow">AI handoff summary</p>
           <p>{ticket.ai_summary}</p>
+        </section>
+      )}
+
+      {pendingAction && (
+        <section className="staff-detail-section staff-action-box" aria-label="Order action approval">
+          <div className="staff-action-header">
+            <div>
+              <p className="staff-eyebrow">
+                Order action · {pendingAction.action_type.toUpperCase()}
+              </p>
+              <h3>
+                {pendingAction.order_number} · {pendingAction.order_currency}{' '}
+                {pendingAction.amount ?? '—'}
+              </h3>
+            </div>
+            <span className={`staff-action-pill action-${pendingAction.status}`}>
+              {pendingAction.status}
+            </span>
+          </div>
+
+          <div className="staff-action-meta">
+            <p><strong>Items:</strong> {pendingAction.order_items_summary}</p>
+            <p><strong>Current order status:</strong> {pendingAction.order_status}</p>
+            <p>
+              <strong>Eligibility check:</strong>{' '}
+              {pendingAction.eligibility_eligible ? 'Eligible' : 'Ineligible'} (
+              {pendingAction.eligibility_reason_code}) —{' '}
+              {pendingAction.eligibility_reason_message}
+            </p>
+            <p>
+              <strong>Required approval level:</strong>{' '}
+              {pendingAction.requires_approval_level}
+            </p>
+          </div>
+
+          {pendingAction.status === 'pending' ? (
+            <div className="staff-action-controls">
+              <label htmlFor="staff-action-note">
+                Decision note (required to reject)
+              </label>
+              <textarea
+                id="staff-action-note"
+                maxLength={2000}
+                onChange={(event) => setDecisionNote(event.target.value)}
+                placeholder="Reason for approval or rejection…"
+                rows={2}
+                value={decisionNote}
+              />
+              {pendingAction.requires_approval_level === 'admin' && (
+                <p
+                  className={
+                    pendingAction.staff_recommended
+                      ? 'staff-action-forwarded-notice'
+                      : 'staff-action-admin-warning'
+                  }
+                  role="status"
+                >
+                  {pendingAction.staff_recommended
+                    ? `✓ Pre-approved by ${pendingAction.staff_recommended_by || 'Staff'} — waiting for Admin final execution.${
+                        pendingAction.staff_recommendation_note
+                          ? ` Note: "${pendingAction.staff_recommendation_note}"`
+                          : ''
+                      }`
+                    : 'Over INR 5,000 limit: click "Approve & Forward to Admin" to record your staff sign-off before Admin executes final payout.'}
+                </p>
+              )}
+              <div className="staff-action-buttons">
+                {pendingAction.requires_approval_level === 'admin' ? (
+                  <button
+                    className="staff-resolve-button"
+                    disabled={
+                      recommendState.isLoading ||
+                      rejectState.isLoading ||
+                      Boolean(pendingAction.staff_recommended)
+                    }
+                    onClick={() => void handleRecommendAction()}
+                    type="button"
+                  >
+                    {recommendState.isLoading
+                      ? 'Forwarding…'
+                      : pendingAction.staff_recommended
+                        ? 'Forwarded to Admin ✓'
+                        : 'Approve & Forward to Admin'}
+                  </button>
+                ) : (
+                  <button
+                    className="staff-resolve-button"
+                    disabled={approveState.isLoading || rejectState.isLoading}
+                    onClick={() => void handleApproveAction()}
+                    type="button"
+                  >
+                    {approveState.isLoading ? 'Executing…' : 'Approve & Execute'}
+                  </button>
+                )}
+                <button
+                  className="staff-reject-button"
+                  disabled={approveState.isLoading || recommendState.isLoading || rejectState.isLoading}
+                  onClick={() => void handleRejectAction()}
+                  type="button"
+                >
+                  {rejectState.isLoading ? 'Rejecting…' : 'Reject'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            pendingAction.decision_note && (
+              <p className="staff-action-decision-note">
+                Decision note: {pendingAction.decision_note}
+              </p>
+            )
+          )}
+
+          {actionError && <p className="staff-error" role="alert">{actionError}</p>}
+          {actionNotice && <p className="staff-notice" role="status">{actionNotice}</p>}
         </section>
       )}
 
@@ -268,6 +456,10 @@ export default function StaffPortal() {
   const [filter, setFilter] = useState<WorkFilter>('active')
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const { data: tickets = [], isLoading, error, refetch } = useGetAssignedTicketsQuery()
+  const { data: pendingActions = [] } = useGetStaffPendingActionsQuery()
+  const actionsByTicket = new Map<string, PendingAction>(
+    pendingActions.map((act) => [act.ticket_id, act]),
+  )
 
   const activeTickets = tickets.filter((ticket) => !isResolved(ticket.status))
   const resolvedTickets = tickets.filter((ticket) => isResolved(ticket.status))
@@ -387,6 +579,7 @@ export default function StaffPortal() {
               <TicketDetails
                 key={selectedId}
                 onResolved={() => setFilter('resolved')}
+                pendingAction={actionsByTicket.get(selectedId)}
                 ticketId={selectedId}
               />
             ) : (

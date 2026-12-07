@@ -3,28 +3,31 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# from app.api.routes import admin_documents, admin_tickets, admin_users, auth, staff_tickets, tickets
-from app.core.config import settings
 from app.ai.langfuse_tracing import get_langfuse_client
-from app.db.session import get_db
-from app.middleware.rate_limit import RateLimitMiddleware
 from app.api.routes import (
     admin_analytics,
+    admin_audit,
     admin_documents,
     admin_tickets,
     admin_users,
     auth,
     chat,
     customer_memories,
+    orders,
+    pending_actions,
     staff_tickets,
     tickets,
 )
-from prometheus_fastapi_instrumentator import Instrumentator
 
+# from app.api.routes import admin_documents, admin_tickets, admin_users, auth, staff_tickets, tickets
+from app.core.config import settings
+from app.db.session import get_db
+from app.middleware.rate_limit import RateLimitMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +62,10 @@ app.add_middleware(RateLimitMiddleware)
 app.include_router(auth.router)
 app.include_router(admin_users.router)
 app.include_router(admin_analytics.router)
+app.include_router(admin_audit.router)
 app.include_router(tickets.router)
+app.include_router(orders.router)
+app.include_router(pending_actions.router)
 app.include_router(admin_tickets.router)
 app.include_router(staff_tickets.router)
 app.include_router(admin_documents.router)

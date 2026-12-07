@@ -1,8 +1,10 @@
+from decimal import Decimal
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
-from pydantic import SecretStr
+
 BACKEND_DIR = Path(__file__).resolve().parents[2]   # E:\SupportAI\backend
 ROOT_DIR = Path(__file__).resolve().parents[3]      # E:\SupportAI
 
@@ -73,6 +75,13 @@ class Settings(BaseSettings):
     GRAFANA_URL: str = "http://localhost:3000"
     GRAFANA_PUBLIC_URL: str | None = None
     GRAFANA_API_TOKEN: SecretStr | None = None
+
+    SHOP_CURRENCY: str = "INR"
+    STAFF_APPROVAL_LIMIT: Decimal = Decimal("5000.00")
+    DEFAULT_REFUND_WINDOW_DAYS: int = 30
+    SEED_DEMO_PASSWORD: SecretStr | None = None
+    BUSINESS_TOOL_TIMEOUT_SECONDS: float = 10.0
+    BUSINESS_TOOL_MAX_RETRIES: int = 2
 
     @property
     def database_url(self) -> URL:
