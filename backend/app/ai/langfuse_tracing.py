@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 from functools import lru_cache
 from typing import Any
 
@@ -17,7 +18,6 @@ from langfuse.types import (
 from app.ai.pii_redaction import redact_pii
 from app.core.config import settings
 
-
 logger = logging.getLogger(__name__)
 
 _UUID_PATTERN = re.compile(
@@ -27,6 +27,8 @@ _UUID_PATTERN = re.compile(
 
 
 def _redact_trace_text(value: str) -> str:
+    if sys.is_finalizing():
+        return "[REDACTED]"
     try:
         return _UUID_PATTERN.sub("[ID]", redact_pii(value))
     except Exception:
@@ -98,3 +100,59 @@ def get_langfuse_callback_handler():
             exc_info=True,
         )
         return None
+
+
+def record_tool_span(
+    tool_name: str,
+    *,
+    latency_ms: int,
+    action_type: str | None = None,
+    outcome: str | None = None,
+    escalation_reason: str | None = None,
+    input_tokens: int | None = None,
+    output_tokens: int | None = None,
+    cost_usd: float | None = None,
+) -> None:
+    """Record a Langfuse/OTel span per business tool call when tracing is active."""
+    client = get_langfuse_client()
+    if client is None:
+        return
+
+    metadata: dict[str, Any] = {
+        "latency_ms": latency_ms,
+        "tool_name": tool_name,
+    }
+    if action_type is not None:
+        metadata["action_type"] = action_type
+    if outcome is not None:
+        metadata["outcome"] = outcome
+    if escalation_reason is not None:
+        metadata["escalation_reason"] = escalation_reason
+    if cost_usd is not None:
+        metadata["cost_usd"] = cost_usd
+
+    usage = {
+        k: v
+        for k, v in (("input", input_tokens), ("output", output_tokens))
+        if v is not None
+    }
+    try:
+        span = client.start_observation(
+            name=f"tool.{tool_name}",
+            as_type="span",
+            metadata=_redact_value_dict(metadata),
+        )
+        update_kwargs: dict[str, Any] = {"metadata": _redact_value_dict(metadata)}
+        if usage:
+            update_kwargs["usage_details"] = usage
+        span.update(**update_kwargs)
+        span.end()
+    except Exception:
+        logger.debug("Could not record Langfuse tool span.", exc_info=True)
+
+
+def _redact_value_dict(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        k: _redact_trace_text(v) if isinstance(v, str) else v
+        for k, v in data.items()
+    }

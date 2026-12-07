@@ -1,5 +1,37 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 
+export type OrderStatus = 'placed' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+
+export type CustomerOrderItem = {
+  id: string
+  sku: string
+  product_name: string
+  quantity: number
+  unit_price: string
+}
+
+export type CustomerOrderShipment = {
+  carrier: string
+  tracking_number: string
+  status: string
+  shipped_at: string | null
+  delivered_at: string | null
+}
+
+export type CustomerOrder = {
+  id: string
+  order_number: string
+  status: OrderStatus
+  currency: string
+  total_amount: string
+  placed_at: string
+  delivered_at: string | null
+  items: CustomerOrderItem[]
+  shipment: CustomerOrderShipment | null
+  pending_action_status: string | null
+  pending_action_type: string | null
+}
+
 export type TicketStatus =
   | 'open'
   | 'pending_assignment'
@@ -10,16 +42,84 @@ export type TicketStatus =
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
 
+export type TicketType = 'general' | 'action_request'
+
 export type SupportTicket = {
   id: string
   customer_id?: string
   assignee_id?: string | null
   subject: string
   description: string
+  ticket_type?: TicketType
   status: TicketStatus
   priority: TicketPriority
   created_at: string
   updated_at: string
+}
+
+export type PendingActionStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'executed'
+  | 'failed'
+  | 'expired'
+
+export type PendingAction = {
+  id: string
+  ticket_id: string
+  customer_id: string
+  order_id: string
+  action_type: 'refund' | 'cancel'
+  amount: string | null
+  status: PendingActionStatus
+  idempotency_key: string
+  requested_by: string
+  decided_by: string | null
+  decided_at: string | null
+  decision_note: string | null
+  result: Record<string, unknown> | null
+  created_at: string
+  order_number: string
+  order_status: string
+  order_currency: string
+  order_items_summary: string
+  customer_email: string
+  customer_name: string | null
+  ticket_subject: string
+  ticket_status: string
+  assignee_id: string | null
+  eligibility_eligible: boolean
+  eligibility_reason_code: string
+  eligibility_reason_message: string
+  requires_approval_level: string
+  staff_recommended?: boolean
+  staff_recommended_by?: string | null
+  staff_recommended_at?: string | null
+  staff_recommendation_note?: string | null
+}
+
+export type AuditLogEntry = {
+  id: string
+  actor_user_id: string | null
+  actor_role: string
+  action: string
+  entity_type: string
+  entity_id: string
+  payload: Record<string, unknown>
+  created_at: string
+}
+
+export type RefundPolicySummary = {
+  id: string
+  name: string
+  refund_window_days: number
+  staff_approval_limit: string
+  allow_refund_statuses: string[]
+  allow_cancel_statuses: string[]
+  is_active: boolean
+  effective_staff_approval_limit: string
+  currency: string
 }
 
 export type ChatSession = {
@@ -71,6 +171,7 @@ export type StaffTicketDetail = {
   id: string
   subject: string
   description: string
+  ticket_type?: TicketType
   status: TicketStatus
   priority: TicketPriority
   customer_id: string
@@ -90,6 +191,7 @@ export type AdminQueueItem = {
   id: string
   subject: string
   description: string
+  ticket_type?: TicketType
   priority: TicketPriority
   customer_id: string
   customer_email: string
@@ -208,8 +310,28 @@ export const supportApi = createApi({
       return headers
     },
   }),
-  tagTypes: ['Ticket', 'StaffTicket', 'TicketComments', 'AdminQueue', 'AdminUser', 'Document'],
+  tagTypes: [
+    'Ticket',
+    'Order',
+    'PendingAction',
+    'AuditLog',
+    'StaffTicket',
+    'TicketComments',
+    'AdminQueue',
+    'AdminUser',
+    'Document',
+  ],
   endpoints: (builder) => ({
+    getMyOrders: builder.query<CustomerOrder[], void>({
+      query: () => '/orders?limit=50',
+      providesTags: (orders) =>
+        orders
+          ? [
+              ...orders.map(({ id }) => ({ type: 'Order' as const, id })),
+              { type: 'Order', id: 'LIST' },
+            ]
+          : [{ type: 'Order', id: 'LIST' }],
+    }),
     getTickets: builder.query<SupportTicket[], void>({
       query: () => '/tickets?limit=100',
       providesTags: (tickets) =>
@@ -252,7 +374,122 @@ export const supportApi = createApi({
         method: 'POST',
         body: { content },
       }),
-      invalidatesTags: [{ type: 'Ticket', id: 'LIST' }],
+      invalidatesTags: [
+        { type: 'Ticket', id: 'LIST' },
+        { type: 'Order', id: 'LIST' },
+        { type: 'PendingAction', id: 'MY' },
+      ],
+    }),
+    getMyPendingActions: builder.query<PendingAction[], void>({
+      query: () => '/pending-actions/my',
+      providesTags: (actions) =>
+        actions
+          ? [
+              ...actions.map(({ id }) => ({ type: 'PendingAction' as const, id })),
+              { type: 'PendingAction', id: 'MY' },
+            ]
+          : [{ type: 'PendingAction', id: 'MY' }],
+    }),
+    getStaffPendingActions: builder.query<PendingAction[], void>({
+      query: () => '/staff/pending-actions?limit=100',
+      providesTags: (actions) =>
+        actions
+          ? [
+              ...actions.map(({ id }) => ({ type: 'PendingAction' as const, id })),
+              { type: 'PendingAction', id: 'STAFF' },
+            ]
+          : [{ type: 'PendingAction', id: 'STAFF' }],
+    }),
+    approvePendingAction: builder.mutation<
+      PendingAction,
+      { actionId: string; decision_note?: string }
+    >({
+      query: ({ actionId, decision_note }) => ({
+        url: `/pending-actions/${actionId}/approve`,
+        method: 'POST',
+        body: { decision_note: decision_note ?? null },
+      }),
+      invalidatesTags: (_result, _error, { actionId }) => [
+        { type: 'PendingAction', id: actionId },
+        { type: 'PendingAction', id: 'STAFF' },
+        { type: 'PendingAction', id: 'MY' },
+        { type: 'Ticket', id: 'LIST' },
+        { type: 'Ticket', id: 'ASSIGNED' },
+        { type: 'StaffTicket' },
+        { type: 'AdminQueue', id: 'LIST' },
+        { type: 'Order', id: 'LIST' },
+        { type: 'AuditLog', id: 'LIST' },
+      ],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled
+        } catch {
+          dispatch(
+            supportApi.util.invalidateTags([
+              { type: 'PendingAction', id: 'STAFF' },
+              { type: 'StaffTicket' },
+              { type: 'Ticket', id: 'ASSIGNED' },
+            ]),
+          )
+        }
+      },
+    }),
+    recommendPendingAction: builder.mutation<
+      PendingAction,
+      { actionId: string; decision_note?: string }
+    >({
+      query: ({ actionId, decision_note }) => ({
+        url: `/pending-actions/${actionId}/recommend`,
+        method: 'POST',
+        body: { decision_note: decision_note ?? null },
+      }),
+      invalidatesTags: (_result, _error, { actionId }) => [
+        { type: 'PendingAction', id: actionId },
+        { type: 'PendingAction', id: 'STAFF' },
+        { type: 'StaffTicket' },
+        { type: 'AdminQueue', id: 'LIST' },
+        { type: 'AuditLog', id: 'LIST' },
+      ],
+    }),
+    rejectPendingAction: builder.mutation<
+      PendingAction,
+      { actionId: string; decision_note: string }
+    >({
+      query: ({ actionId, decision_note }) => ({
+        url: `/pending-actions/${actionId}/reject`,
+        method: 'POST',
+        body: { decision_note },
+      }),
+      invalidatesTags: (_result, _error, { actionId }) => [
+        { type: 'PendingAction', id: actionId },
+        { type: 'PendingAction', id: 'STAFF' },
+        { type: 'PendingAction', id: 'MY' },
+        { type: 'Ticket', id: 'LIST' },
+        { type: 'Ticket', id: 'ASSIGNED' },
+        { type: 'StaffTicket' },
+        { type: 'AdminQueue', id: 'LIST' },
+        { type: 'Order', id: 'LIST' },
+        { type: 'AuditLog', id: 'LIST' },
+      ],
+    }),
+    getAdminAuditLogs: builder.query<
+      AuditLogEntry[],
+      { entityType?: string; actorRole?: string; action?: string; startAt?: string; endAt?: string }
+    >({
+      query: (filters) => {
+        const params = new URLSearchParams()
+        if (filters.entityType) params.set('entity_type', filters.entityType)
+        if (filters.actorRole) params.set('actor_role', filters.actorRole)
+        if (filters.action) params.set('action', filters.action)
+        if (filters.startAt) params.set('start_at', filters.startAt)
+        if (filters.endAt) params.set('end_at', filters.endAt)
+        const qs = params.toString()
+        return qs ? `/admin/audit-logs?${qs}` : '/admin/audit-logs'
+      },
+      providesTags: [{ type: 'AuditLog', id: 'LIST' }],
+    }),
+    getAdminRefundPolicies: builder.query<RefundPolicySummary[], void>({
+      query: () => '/admin/refund-policies',
     }),
     getStaffTicket: builder.query<StaffTicketDetail, string>({
       query: (ticketId) => `/staff/tickets/${ticketId}`,
@@ -351,6 +588,7 @@ export const supportApi = createApi({
       invalidatesTags: (_result, _error, { ticketId }) => [
         { type: 'AdminQueue', id: ticketId },
         { type: 'AdminQueue', id: 'LIST' },
+        { type: 'PendingAction', id: 'STAFF' },
         { type: 'Ticket', id: 'ASSIGNED' },
         { type: 'StaffTicket', id: ticketId },
       ],
@@ -403,6 +641,14 @@ export const supportApi = createApi({
 })
 
 export const {
+  useGetMyOrdersQuery,
+  useGetMyPendingActionsQuery,
+  useGetStaffPendingActionsQuery,
+  useApprovePendingActionMutation,
+  useRecommendPendingActionMutation,
+  useRejectPendingActionMutation,
+  useGetAdminAuditLogsQuery,
+  useGetAdminRefundPoliciesQuery,
   useGetTicketsQuery,
   useGetAssignedTicketsQuery,
   useCreateTicketMutation,

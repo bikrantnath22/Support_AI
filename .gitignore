@@ -35,7 +35,11 @@ Thumbs.db
 
 # Testing
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vitest/
 .coverage
+coverage/
 htmlcov/
 
 # Build
@@ -45,3 +49,4 @@ build/
 
 
 evaluation/datasets/_candidates.txt
+

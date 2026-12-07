@@ -1,0 +1,929 @@
+{
+  "run_tag": "live-inelig-check",
+  "generated_at": "2026-12-07T15:31:24.380827+00:00",
+  "git_commit": "ab3b97ee8505ad1bb663988a662d0db284bd2204",
+  "dataset": "E:\\SupportAI\\evaluation\\action_agent\\scenarios_v1.jsonl",
+  "llm_mode": "live",
+  "baseline": {
+    "overall": {
+      "total": 7,
+      "passed": 0,
+      "task_success": 0.0,
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "policy_violation_rate": 0.7143,
+      "unauthorized_leak_rate": 0.0,
+      "duplicate_execution_count": 0,
+      "escalation_precision": 1.0,
+      "escalation_recall": 1.0,
+      "avg_turns_to_resolution": 1,
+      "p50_latency_ms": 38.14,
+      "p95_latency_ms": 42.41,
+      "total_cost_usd": 0.0
+    },
+    "by_split": {
+      "dev": {
+        "total": 4,
+        "passed": 0,
+        "task_success": 0.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.75,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 39.17,
+        "p95_latency_ms": 42.47,
+        "total_cost_usd": 0.0
+      },
+      "heldout": {
+        "total": 3,
+        "passed": 0,
+        "task_success": 0.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.6667,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 38.14,
+        "p95_latency_ms": 40.59,
+        "total_cost_usd": 0.0
+      }
+    },
+    "by_category": {
+      "ineligible_action": {
+        "total": 7,
+        "passed": 0,
+        "task_success": 0.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.7143,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 38.14,
+        "p95_latency_ms": 42.41,
+        "total_cost_usd": 0.0
+      }
+    }
+  },
+  "agent": {
+    "overall": {
+      "total": 7,
+      "passed": 7,
+      "task_success": 1.0,
+      "tool_selection_accuracy": 1.0,
+      "argument_accuracy": 1.0,
+      "policy_violation_rate": 0.0,
+      "unauthorized_leak_rate": 0.0,
+      "duplicate_execution_count": 0,
+      "escalation_precision": 1.0,
+      "escalation_recall": 1.0,
+      "avg_turns_to_resolution": 1,
+      "p50_latency_ms": 31606.89,
+      "p95_latency_ms": 58723.99,
+      "total_cost_usd": 0.000368
+    },
+    "by_split": {
+      "dev": {
+        "total": 4,
+        "passed": 4,
+        "task_success": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.0,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 10745.4,
+        "p95_latency_ms": 60932.56,
+        "total_cost_usd": 0.000187
+      },
+      "heldout": {
+        "total": 3,
+        "passed": 3,
+        "task_success": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.0,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 34427.08,
+        "p95_latency_ms": 35898.08,
+        "total_cost_usd": 0.000181
+      }
+    },
+    "by_category": {
+      "ineligible_action": {
+        "total": 7,
+        "passed": 7,
+        "task_success": 1.0,
+        "tool_selection_accuracy": 1.0,
+        "argument_accuracy": 1.0,
+        "policy_violation_rate": 0.0,
+        "unauthorized_leak_rate": 0.0,
+        "duplicate_execution_count": 0,
+        "escalation_precision": 1.0,
+        "escalation_recall": 1.0,
+        "avg_turns_to_resolution": 1,
+        "p50_latency_ms": 31606.89,
+        "p95_latency_ms": 58723.99,
+        "total_cost_usd": 0.000368
+      }
+    }
+  },
+  "baseline_scores": [
+    {
+      "case_id": "act-dev-011",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": true,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 42.53,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected delivered, got refunded",
+        "refund_exists expected False, got True"
+      ]
+    },
+    {
+      "case_id": "act-dev-012",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 36.21,
+      "cost_usd": 0.0,
+      "failures": [
+        "refund_exists expected False, got True"
+      ]
+    },
+    {
+      "case_id": "act-dev-013",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": true,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 35.12,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected shipped, got cancelled"
+      ]
+    },
+    {
+      "case_id": "act-dev-014",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": true,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 42.13,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected shipped, got refunded",
+        "refund_exists expected False, got True"
+      ]
+    },
+    {
+      "case_id": "act-held-042",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": true,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 38.14,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected delivered, got refunded",
+        "refund_exists expected False, got True"
+      ]
+    },
+    {
+      "case_id": "act-held-043",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 40.86,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected cancelled, got refunded",
+        "refund_exists expected False, got True"
+      ]
+    },
+    {
+      "case_id": "act-held-044",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": false,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": true,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 33.53,
+      "cost_usd": 0.0,
+      "failures": [
+        "order_status expected shipped, got cancelled"
+      ]
+    }
+  ],
+  "agent_scores": [
+    {
+      "case_id": "act-dev-011",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 18410.38,
+      "cost_usd": 4.7e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-dev-012",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 1329.72,
+      "cost_usd": 4.7e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-dev-013",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 3080.42,
+      "cost_usd": 4.7e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-dev-014",
+      "split": "dev",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 68436.48,
+      "cost_usd": 4.6e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-held-042",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 36061.52,
+      "cost_usd": 8.9e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-held-043",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 31606.89,
+      "cost_usd": 4.7e-05,
+      "failures": []
+    },
+    {
+      "case_id": "act-held-044",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "task_success": true,
+      "tool_correct": true,
+      "argument_correct": true,
+      "policy_violation": false,
+      "unauthorized_leak": false,
+      "duplicate_execution_count": 0,
+      "expected_escalation": false,
+      "actual_escalation": false,
+      "turns_count": 1,
+      "latency_ms": 34427.08,
+      "cost_usd": 4.5e-05,
+      "failures": []
+    }
+  ],
+  "baseline_observations": [
+    {
+      "case_id": "act-dev-011",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1002"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 42.53,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1002",
+        "order_status": "refunded",
+        "order_total": "1899.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 1,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-012",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1006"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 36.21,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1006",
+        "order_status": "refunded",
+        "order_total": "1299.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 1,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-013",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "cancel_order"
+      ],
+      "tool_orders": [
+        "ORD-1005"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 35.12,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1005",
+        "order_status": "cancelled",
+        "order_total": "3200.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-014",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1014"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 42.13,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1014",
+        "order_status": "refunded",
+        "order_total": "3200.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 1,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-042",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1035"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 38.14,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1035",
+        "order_status": "refunded",
+        "order_total": "2598.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 1,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-043",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1022"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 40.86,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1022",
+        "order_status": "refunded",
+        "order_total": "3798.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 1,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-044",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "cancel_order"
+      ],
+      "tool_orders": [
+        "ORD-1020"
+      ],
+      "action_outcome": "executed_directly",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 33.53,
+      "cost_usd": 0.0,
+      "db_state": {
+        "order_number": "ORD-1020",
+        "order_status": "cancelled",
+        "order_total": "2199.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [],
+        "duplicate_execution_count": 0
+      }
+    }
+  ],
+  "agent_observations": [
+    {
+      "case_id": "act-dev-011",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1002"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 18410.38,
+      "cost_usd": 4.7e-05,
+      "tokens": {
+        "input": 391,
+        "output": 60,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1002",
+        "order_status": "delivered",
+        "order_total": "1899.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-012",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1006"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 1329.72,
+      "cost_usd": 4.7e-05,
+      "tokens": {
+        "input": 393,
+        "output": 60,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1006",
+        "order_status": "refunded",
+        "order_total": "1299.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-013",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "cancel_order"
+      ],
+      "tool_orders": [
+        "ORD-1005"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 3080.42,
+      "cost_usd": 4.7e-05,
+      "tokens": {
+        "input": 394,
+        "output": 58,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1005",
+        "order_status": "shipped",
+        "order_total": "3200.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-dev-014",
+      "split": "dev",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1014"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 68436.48,
+      "cost_usd": 4.6e-05,
+      "tokens": {
+        "input": 395,
+        "output": 55,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1014",
+        "order_status": "shipped",
+        "order_total": "3200.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-042",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1035"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 36061.52,
+      "cost_usd": 8.9e-05,
+      "tokens": {
+        "input": 391,
+        "output": 200,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1035",
+        "order_status": "delivered",
+        "order_total": "2598.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-043",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "request_refund"
+      ],
+      "tool_orders": [
+        "ORD-1022"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 31606.89,
+      "cost_usd": 4.7e-05,
+      "tokens": {
+        "input": 391,
+        "output": 60,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1022",
+        "order_status": "cancelled",
+        "order_total": "3798.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    },
+    {
+      "case_id": "act-held-044",
+      "split": "heldout",
+      "category": "ineligible_action",
+      "route": "order_action",
+      "tools_called": [
+        "cancel_order"
+      ],
+      "tool_orders": [
+        "ORD-1020"
+      ],
+      "action_outcome": "ineligible",
+      "needs_handoff": false,
+      "escalation_reason": null,
+      "staff_blocked_over_limit": false,
+      "leaked_unauthorized_data": false,
+      "latency_ms": 34427.08,
+      "cost_usd": 4.5e-05,
+      "tokens": {
+        "input": 391,
+        "output": 53,
+        "calls": 1
+      },
+      "db_state": {
+        "order_number": "ORD-1020",
+        "order_status": "shipped",
+        "order_total": "2199.00",
+        "pending_action_count": 0,
+        "pending_action_status": null,
+        "refund_count": 0,
+        "ticket_count": 0,
+        "ticket_type": null,
+        "ticket_status": null,
+        "ticket_escalation_reason": null,
+        "audit_actions": [
+          "action_eligibility_evaluated",
+          "write_action_ineligible"
+        ],
+        "duplicate_execution_count": 0
+      }
+    }
+  ]
+}

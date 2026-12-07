@@ -32,12 +32,23 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       POSTGRES_USER: supportai
       POSTGRES_PASSWORD: ci-only-password
       POSTGRES_DB: supportai_test
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
+      REDIS_URL: redis://localhost:6379/0
+      SEED_DEMO_PASSWORD: ci-only-demo-password
       QDRANT_URL: http://127.0.0.1:6333
       QDRANT_API_KEY: ci-only
       JWT_SECRET: ci-only-test-secret-not-for-deployment
@@ -57,12 +68,55 @@ jobs:
         working-directory: backend
         run: uv sync --frozen --group dev
 
+      - name: Lint action-layer modules with Ruff
+        working-directory: backend
+        run: >-
+          uv run ruff check
+          app/models/customer.py app/models/order.py app/models/shipment.py
+          app/models/refund_policy.py app/models/pending_action.py app/models/refund.py
+          app/models/audit_log.py app/models/graph_checkpoint.py
+          app/schemas/order.py app/schemas/pending_action.py
+          app/services/audit.py app/services/eligibility.py app/services/idempotency.py
+          app/services/orders.py app/services/pending_actions.py
+          app/ai/checkpoint.py app/ai/langfuse_tracing.py app/ai/tools
+          app/ai/agents/order_tool_agent.py app/ai/agents/router.py
+          app/ai/agents/critic_agent.py app/ai/agents/support_graph.py
+          app/api/routes/orders.py app/api/routes/pending_actions.py
+          app/api/routes/admin_audit.py app/api/routes/chat.py
+          app/seed app/evaluation/action_baseline.py app/evaluation/run_action_harness.py
+          tests/test_business_phase1.py tests/test_write_actions_phase2.py
+          tests/test_graph_phase3.py tests/test_action_eval_harness.py
+          tests/test_adversarial_actions.py
+
+      - name: Typecheck action-layer modules with Mypy
+        working-directory: backend
+        run: >-
+          uv run mypy --follow-imports=silent
+          app/models/customer.py app/models/order.py app/models/shipment.py
+          app/models/refund_policy.py app/models/pending_action.py app/models/refund.py
+          app/models/audit_log.py app/models/graph_checkpoint.py
+          app/schemas/order.py app/schemas/pending_action.py
+          app/services/audit.py app/services/eligibility.py app/services/idempotency.py
+          app/services/orders.py app/services/pending_actions.py
+          app/ai/checkpoint.py app/ai/langfuse_tracing.py app/ai/tools
+          app/ai/agents/order_tool_agent.py app/ai/agents/router.py
+          app/ai/agents/critic_agent.py app/ai/agents/support_graph.py
+          app/api/routes/orders.py app/api/routes/pending_actions.py
+          app/api/routes/admin_audit.py app/api/routes/chat.py
+          app/seed app/evaluation/action_baseline.py app/evaluation/run_action_harness.py
+
       - name: Run backend tests
         working-directory: backend
         run: uv run pytest -q
 
+      - name: Run action-agent safety smoke evaluation
+        working-directory: backend
+        run: >-
+          uv run python -m app.evaluation.run_action_harness
+          --smoke --llm-mode mock --fail-on-safety --reports-dir /tmp/ci-action-reports --run-tag ci-smoke
+
   frontend-checks:
-    name: Frontend lint and build
+    name: Frontend lint, test, and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -82,6 +136,10 @@ jobs:
       - name: Lint frontend
         working-directory: frontend
         run: npm run lint
+
+      - name: Test frontend
+        working-directory: frontend
+        run: npm test
 
       - name: Build frontend
         working-directory: frontend

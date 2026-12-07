@@ -8,17 +8,21 @@ import {
   useAddCustomerTicketCommentMutation,
   useCreateTicketMutation,
   useGetChatMessagesQuery,
+  useGetMyOrdersQuery,
+  useGetMyPendingActionsQuery,
   useGetTicketCommentsQuery,
   useGetTicketsQuery,
   useSendChatMessageMutation,
   type ChatMessage,
+  type CustomerOrder,
+  type PendingAction,
   type SupportTicket,
 } from '../../app/services/supportApi'
 import { logout } from '../../api'
 import { loggedOut } from '../auth/authSlice'
 import './CustomerPortal.css'
 
-type PortalSection = 'overview' | 'chat' | 'tickets'
+type PortalSection = 'overview' | 'chat' | 'orders' | 'tickets'
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'data' in error) {
@@ -37,9 +41,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 function TicketList({
   tickets,
+  actionsByTicket,
   onOpenTicket,
 }: {
   tickets: SupportTicket[]
+  actionsByTicket?: Map<string, PendingAction>
   onOpenTicket?: (ticketId: string) => void
 }) {
   if (tickets.length === 0) {
@@ -54,42 +60,55 @@ function TicketList({
 
   return (
     <div className="ticket-list">
-      {tickets.map((ticket) => (
-        <article className="ticket-row" key={ticket.id}>
-          <div className="ticket-main">
-            <span className="ticket-number">Ticket {ticket.id.slice(0, 8)}</span>
-            <h3>{ticket.subject}</h3>
-            <p>{new Date(ticket.created_at).toLocaleDateString()}</p>
-          </div>
-          <div className="ticket-meta">
-            <span className={`status-pill status-${ticket.status}`}>
-              {ticket.status.replaceAll('_', ' ')}
-            </span>
-            <span className={`priority-label priority-${ticket.priority}`}>
-              {ticket.priority} priority
-            </span>
-            {onOpenTicket && (
-              <button
-                className="ticket-open-button"
-                onClick={() => onOpenTicket(ticket.id)}
-                type="button"
-              >
-                View conversation →
-              </button>
-            )}
-          </div>
-        </article>
-      ))}
+      {tickets.map((ticket) => {
+        const linkedAction = actionsByTicket?.get(ticket.id)
+        return (
+          <article className="ticket-row" key={ticket.id}>
+            <div className="ticket-main">
+              <span className="ticket-number">
+                Ticket {ticket.id.slice(0, 8)}
+                {ticket.ticket_type === 'action_request' ? ' · Action request' : ''}
+              </span>
+              <h3>{ticket.subject}</h3>
+              <p>{new Date(ticket.created_at).toLocaleDateString()}</p>
+            </div>
+            <div className="ticket-meta">
+              {linkedAction && (
+                <span className={`action-pill action-${linkedAction.status}`}>
+                  {linkedAction.action_type}: {linkedAction.status}
+                </span>
+              )}
+              <span className={`status-pill status-${ticket.status}`}>
+                {ticket.status.replaceAll('_', ' ')}
+              </span>
+              <span className={`priority-label priority-${ticket.priority}`}>
+                {ticket.priority} priority
+              </span>
+              {onOpenTicket && (
+                <button
+                  className="ticket-open-button"
+                  onClick={() => onOpenTicket(ticket.id)}
+                  type="button"
+                >
+                  View conversation →
+                </button>
+              )}
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }
 
 function TicketsSection({
   tickets,
+  actionsByTicket,
   initialTicketId,
   onBackToList,
 }: {
   tickets: SupportTicket[]
+  actionsByTicket: Map<string, PendingAction>
   initialTicketId: string | null
   onBackToList: () => void
 }) {
@@ -104,6 +123,7 @@ function TicketsSection({
   const [replyDraft, setReplyDraft] = useState('')
   const [replyError, setReplyError] = useState('')
   const selectedTicket = tickets.find((ticket) => ticket.id === selectedTicketId)
+  const selectedAction = selectedTicket ? actionsByTicket.get(selectedTicket.id) : undefined
   const {
     data: comments = [],
     isLoading: commentsLoading,
@@ -174,6 +194,24 @@ function TicketsSection({
             <p className="eyebrow">Your request</p>
             <p>{selectedTicket.description}</p>
           </div>
+
+          {selectedAction && (
+            <div className="ticket-action-card" aria-label="Requested action status">
+              <div>
+                <p className="eyebrow">Order action · {selectedAction.order_number}</p>
+                <strong>
+                  {selectedAction.action_type.toUpperCase()} · {selectedAction.order_currency}{' '}
+                  {selectedAction.amount ?? '—'}
+                </strong>
+                {selectedAction.decision_note && (
+                  <small>Decision note: {selectedAction.decision_note}</small>
+                )}
+              </div>
+              <span className={`action-pill action-${selectedAction.status}`}>
+                {selectedAction.status}
+              </span>
+            </div>
+          )}
 
           <section className="customer-conversation">
             <div className="conversation-heading">
@@ -308,14 +346,18 @@ function TicketsSection({
       )}
 
       {success && <p className="success-message" role="status">{success}</p>}
-      <TicketList tickets={tickets} onOpenTicket={setSelectedTicketId} />
+      <TicketList
+        tickets={tickets}
+        actionsByTicket={actionsByTicket}
+        onOpenTicket={setSelectedTicketId}
+      />
       </>
       )}
     </section>
   )
 }
 
-function ChatSection() {
+function ChatSection({ pendingActions }: { pendingActions: PendingAction[] }) {
   const dispatch = useDispatch<AppDispatch>()
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -430,6 +472,24 @@ function ChatSection() {
       )}
 
       {error && <p className="form-error" role="alert">{error}</p>}
+
+      {pendingActions.length > 0 && (
+        <div className="chat-action-strip" aria-label="Order action updates">
+          <p className="eyebrow">Order action status</p>
+          <div className="chat-action-pills">
+            {pendingActions.slice(0, 4).map((act) => (
+              <div className="chat-action-item" key={act.id}>
+                <span>
+                  <strong>{act.order_number}</strong> · {act.action_type}
+                </span>
+                <span className={`action-pill action-${act.status}`}>
+                  {act.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   )
 }
@@ -453,6 +513,96 @@ function ChatBubble({ message }: { message: ChatMessage }) {
   )
 }
 
+function formatMoney(currency: string, amount: string): string {
+  const numeric = Number(amount)
+  if (!Number.isFinite(numeric)) return `${currency} ${amount}`
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 2,
+    }).format(numeric)
+  } catch {
+    return `${currency} ${numeric.toFixed(2)}`
+  }
+}
+
+function OrdersSection({
+  orders,
+  isLoading,
+  error,
+}: {
+  orders: CustomerOrder[]
+  isLoading: boolean
+  error: unknown
+}) {
+  return (
+    <section className="content-card">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Order history</p>
+          <h2>My orders</h2>
+          <p className="section-description">
+            Check delivery status, tracking numbers, and refund or cancellation state.
+          </p>
+        </div>
+        <span className="nav-count">{orders.length}</span>
+      </div>
+
+      {error ? (
+        <p className="form-error" role="alert">
+          {getErrorMessage(error, 'Could not load your orders.')}
+        </p>
+      ) : isLoading ? (
+        <p className="loading-message">Loading your orders…</p>
+      ) : orders.length === 0 ? (
+        <div className="empty-state">
+          <span className="empty-state-icon" aria-hidden="true">◎</span>
+          <h3>No orders yet</h3>
+          <p>Orders associated with your customer profile will appear here.</p>
+        </div>
+      ) : (
+        <div className="ticket-list">
+          {orders.map((order) => (
+            <article className="ticket-row order-row" key={order.id}>
+              <div className="ticket-main">
+                <span className="ticket-number">{order.order_number}</span>
+                <h3>
+                  {order.items.length > 0
+                    ? order.items.map((item) => `${item.product_name} × ${item.quantity}`).join(', ')
+                    : 'Order items'}
+                </h3>
+                <p className="order-subline">
+                  Placed {new Date(order.placed_at).toLocaleDateString()}
+                  {order.delivered_at
+                    ? ` · Delivered ${new Date(order.delivered_at).toLocaleDateString()}`
+                    : ''}
+                  {order.shipment?.tracking_number
+                    ? ` · ${order.shipment.carrier} (${order.shipment.tracking_number})`
+                    : ''}
+                </p>
+              </div>
+              <div className="ticket-meta">
+                <strong className="order-total">
+                  {formatMoney(order.currency, order.total_amount)}
+                </strong>
+                <span className={`status-pill status-${order.status}`}>
+                  {order.status.replaceAll('_', ' ')}
+                </span>
+                {order.pending_action_status && order.pending_action_type && (
+                  <span className="order-action-note">
+                    {order.pending_action_type}: {order.pending_action_status}
+                  </span>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function CustomerPortal() {
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
@@ -460,6 +610,15 @@ export default function CustomerPortal() {
   const [section, setSection] = useState<PortalSection>('overview')
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const { data: tickets = [], isLoading, error } = useGetTicketsQuery()
+  const {
+    data: orders = [],
+    isLoading: ordersLoading,
+    error: ordersError,
+  } = useGetMyOrdersQuery()
+  const { data: myActions = [] } = useGetMyPendingActionsQuery()
+  const actionsByTicket = new Map<string, PendingAction>(
+    myActions.map((act) => [act.ticket_id, act]),
+  )
   const activeCount = tickets.filter(
     (ticket) => ticket.status !== 'resolved' && ticket.status !== 'closed',
   ).length
@@ -499,6 +658,13 @@ export default function CustomerPortal() {
             <span aria-hidden="true">◌</span> Ask support
           </button>
           <button
+            className={section === 'orders' ? 'nav-item nav-item-active' : 'nav-item'}
+            onClick={() => setSection('orders')}
+          >
+            <span aria-hidden="true">◫</span> My orders
+            {orders.length > 0 && <span className="nav-count">{orders.length}</span>}
+          </button>
+          <button
             className={section === 'tickets' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => setSection('tickets')}
           >
@@ -530,7 +696,11 @@ export default function CustomerPortal() {
             <h1>
               {section === 'overview'
                 ? `Welcome back, ${greeting}`
-                : section === 'chat' ? 'Ask support' : 'My tickets'}
+                : section === 'chat'
+                  ? 'Ask support'
+                  : section === 'orders'
+                    ? 'My orders'
+                    : 'My tickets'}
             </h1>
           </div>
           <span className="secure-label"><span aria-hidden="true">●</span> Secure support</span>
@@ -599,6 +769,7 @@ export default function CustomerPortal() {
                   <p className="loading-message">Loading your tickets…</p>
                 ) : (
                     <TicketList
+                      actionsByTicket={actionsByTicket}
                       onOpenTicket={(ticketId) => {
                         setSelectedTicketId(ticketId)
                         setSection('tickets')
@@ -610,10 +781,18 @@ export default function CustomerPortal() {
             </>
           )}
 
-          {section === 'chat' && <ChatSection />}
+          {section === 'chat' && <ChatSection pendingActions={myActions} />}
+          {section === 'orders' && (
+            <OrdersSection
+              orders={orders}
+              isLoading={ordersLoading}
+              error={ordersError}
+            />
+          )}
           {section === 'tickets' && (
             <TicketsSection
               key={selectedTicketId ?? 'ticket-list'}
+              actionsByTicket={actionsByTicket}
               initialTicketId={selectedTicketId}
               onBackToList={() => setSelectedTicketId(null)}
               tickets={tickets}

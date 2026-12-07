@@ -4,22 +4,30 @@ import { useNavigate } from 'react-router'
 import type { AppDispatch, RootState } from '../../app/store'
 import {
   supportApi,
+  useApprovePendingActionMutation,
   useAssignAdminTicketMutation,
+  useGetAdminAuditLogsQuery,
   useGetAdminDocumentsQuery,
   useGetAdminGrafanaAlertsQuery,
   useGetAdminModelUsageQuery,
   useGetAdminQueueQuery,
+  useGetAdminRefundPoliciesQuery,
   useGetAdminStaffResolutionsQuery,
   useGetAdminTurnUsageQuery,
   useGetAdminUsersQuery,
+  useGetStaffPendingActionsQuery,
   useReindexAdminDocumentMutation,
+  useRejectPendingActionMutation,
   useUpdateAdminUserMutation,
   useUploadAdminDocumentMutation,
   type AdminQueueItem,
   type AdminUser,
+  type AuditLogEntry,
   type GrafanaAlert,
   type KnowledgeDocument,
   type ModelUsageSummary,
+  type PendingAction,
+  type RefundPolicySummary,
   type StaffResolutionSummary,
   type TurnUsageGroup,
   type TurnUsageReport,
@@ -28,7 +36,7 @@ import { logout } from '../../api'
 import { loggedOut } from '../auth/authSlice'
 import './AdminPortal.css'
 
-type AdminSection = 'overview' | 'escalations' | 'users' | 'knowledge' | 'reports'
+type AdminSection = 'overview' | 'escalations' | 'users' | 'knowledge' | 'reports' | 'audit'
 
 function errorText(error: unknown, fallback: string): string {
   if (error && typeof error === 'object' && 'data' in error) {
@@ -135,24 +143,37 @@ function QueueRow({
 function EscalationsSection({
   queue,
   users,
+  pendingActions,
   selectedId,
   onSelect,
   onAssigned,
 }: {
   queue: AdminQueueItem[]
   users: AdminUser[]
+  pendingActions: PendingAction[]
   selectedId: string | null
   onSelect: (ticketId: string) => void
   onAssigned: () => void
 }) {
   const [assignTicket, assignState] = useAssignAdminTicketMutation()
+  const [approveAction, approveState] = useApprovePendingActionMutation()
+  const [rejectAction, rejectState] = useRejectPendingActionMutation()
   const [assigneeId, setAssigneeId] = useState('')
+  const [adminNote, setAdminNote] = useState('')
+  const [actionNotes, setActionNotes] = useState<Record<string, string>>({})
+  const [busyActionId, setBusyActionId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
+  const openPendingActions = pendingActions
+    .filter((act) => act.status === 'pending')
+    .sort((a, b) => Number(Boolean(b.staff_recommended)) - Number(Boolean(a.staff_recommended)))
   const activeStaff = users.filter(
     (user) => user.role === 'staff' && user.is_active,
   )
   const selected = queue.find((item) => item.id === selectedId) ?? null
+  const selectedAction = selected
+    ? pendingActions.find((act) => act.ticket_id === selected.id)
+    : undefined
 
   async function assignSelected() {
     if (!selected || !assigneeId) return
@@ -166,6 +187,83 @@ function EscalationsSection({
       onAssigned()
     } catch (requestError) {
       setError(errorText(requestError, 'Could not assign this ticket.'))
+    }
+  }
+
+  async function adminApproveSelected() {
+    if (!selectedAction) return
+    setError('')
+    setFeedback('')
+    try {
+      const updated = await approveAction({
+        actionId: selectedAction.id,
+        decision_note: adminNote.trim() || undefined,
+      }).unwrap()
+      setAdminNote('')
+      setFeedback(`Admin approved ${updated.action_type} on ${updated.order_number}.`)
+      onAssigned()
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not approve this action.'))
+    }
+  }
+
+  async function adminRejectSelected() {
+    if (!selectedAction) return
+    const trimmed = adminNote.trim()
+    if (!trimmed) {
+      setError('A decision note is required to reject an action.')
+      return
+    }
+    setError('')
+    setFeedback('')
+    try {
+      const updated = await rejectAction({
+        actionId: selectedAction.id,
+        decision_note: trimmed,
+      }).unwrap()
+      setAdminNote('')
+      setFeedback(`Rejected ${updated.action_type} on ${updated.order_number}.`)
+      onAssigned()
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not reject this action.'))
+    }
+  }
+
+  async function decidePendingCard(action: PendingAction, kind: 'approve' | 'reject') {
+    const note = (actionNotes[action.id] ?? '').trim()
+    if (kind === 'reject' && !note) {
+      setError('A decision note is required to reject an action.')
+      return
+    }
+    setError('')
+    setFeedback('')
+    setBusyActionId(action.id)
+    try {
+      const updated =
+        kind === 'approve'
+          ? await approveAction({
+              actionId: action.id,
+              decision_note: note || undefined,
+            }).unwrap()
+          : await rejectAction({
+              actionId: action.id,
+              decision_note: note,
+            }).unwrap()
+      setActionNotes((prev) => {
+        const next = { ...prev }
+        delete next[action.id]
+        return next
+      })
+      setFeedback(
+        kind === 'approve'
+          ? `Admin approved ${updated.action_type} on ${updated.order_number}.`
+          : `Rejected ${updated.action_type} on ${updated.order_number}.`,
+      )
+      onAssigned()
+    } catch (requestError) {
+      setError(errorText(requestError, `Could not ${kind} this action.`))
+    } finally {
+      setBusyActionId(null)
     }
   }
 
@@ -239,6 +337,50 @@ function EscalationsSection({
                 </div>
               )}
 
+              {selectedAction && (
+                <div className="admin-action-card">
+                  <span>
+                    Pending write action · {selectedAction.action_type.toUpperCase()} ·{' '}
+                    {selectedAction.order_number} ({selectedAction.order_currency}{' '}
+                    {selectedAction.amount ?? '—'})
+                  </span>
+                  <p>
+                    {selectedAction.order_items_summary} · Required approval:{' '}
+                    <strong>{selectedAction.requires_approval_level}</strong> ·{' '}
+                    {selectedAction.eligibility_reason_code}
+                  </p>
+                  {selectedAction.status === 'pending' && (
+                    <div className="admin-direct-approval">
+                      <textarea
+                        maxLength={2000}
+                        onChange={(event) => setAdminNote(event.target.value)}
+                        placeholder="Decision note (optional for approve, required for reject)…"
+                        rows={2}
+                        value={adminNote}
+                      />
+                      <div className="admin-direct-buttons">
+                        <button
+                          className="admin-primary-button"
+                          disabled={approveState.isLoading || rejectState.isLoading}
+                          onClick={() => void adminApproveSelected()}
+                          type="button"
+                        >
+                          {approveState.isLoading ? 'Executing…' : 'Approve directly (Admin)'}
+                        </button>
+                        <button
+                          className="admin-reject-button"
+                          disabled={approveState.isLoading || rejectState.isLoading}
+                          onClick={() => void adminRejectSelected()}
+                          type="button"
+                        >
+                          {rejectState.isLoading ? 'Rejecting…' : 'Reject'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="admin-assignment">
                 <label htmlFor="ticket-assignee">Assign to active staff</label>
                 <div className="admin-assignment-controls">
@@ -266,6 +408,11 @@ function EscalationsSection({
                 {activeStaff.length === 0 && (
                   <small>No active staff accounts are available. Activate or add one in Users.</small>
                 )}
+                {selectedAction?.requires_approval_level === 'admin' && (
+                  <small>
+                    This action exceeds the staff approval limit. Even if assigned to staff, you can approve it below under Pending order actions.
+                  </small>
+                )}
               </div>
             </>
           ) : (
@@ -277,6 +424,100 @@ function EscalationsSection({
           )}
         </div>
       </div>
+
+      <section className="admin-pending-actions-section" aria-label="Pending order actions">
+        <div className="admin-pending-actions-heading">
+          <div>
+            <p className="admin-eyebrow">Write-action queue</p>
+            <h3>Pending order actions ({openPendingActions.length})</h3>
+            <p>Includes high-value actions requiring Admin approval even when the ticket is already assigned to staff.</p>
+          </div>
+        </div>
+
+        {openPendingActions.length === 0 ? (
+          <div className="admin-empty-state">
+            <strong>No pending order actions</strong>
+            <p>Customer refund and cancellation requests awaiting approval will appear here.</p>
+          </div>
+        ) : (
+          <div className="admin-pending-actions-grid">
+            {openPendingActions.map((act) => {
+              const isBusy = busyActionId === act.id
+              return (
+                <article className="admin-action-card" key={act.id}>
+                  <div className="admin-pending-action-top">
+                    <span>
+                      {act.action_type.toUpperCase()} · {act.order_number} ({act.order_currency}{' '}
+                      {act.amount ?? '—'})
+                    </span>
+                    <div className="admin-pending-badges">
+                      {act.staff_recommended && (
+                        <span className="admin-approval-badge admin-staff-vetted">
+                          Staff approved
+                        </span>
+                      )}
+                      <span
+                        className={
+                          act.requires_approval_level === 'admin'
+                            ? 'admin-approval-badge admin-approval-required'
+                            : 'admin-approval-badge'
+                        }
+                      >
+                        {act.requires_approval_level === 'admin'
+                          ? 'Admin approval required'
+                          : 'Staff or Admin'}
+                      </span>
+                    </div>
+                  </div>
+                  <p>
+                    <strong>{act.customer_name || act.customer_email}</strong> ({act.customer_email}) ·{' '}
+                    {act.order_items_summary}
+                  </p>
+                  <p>
+                    Ticket status: <code>{act.ticket_status}</code> · Eligibility:{' '}
+                    <code>{act.eligibility_reason_code}</code>
+                  </p>
+                  {act.staff_recommended && (
+                    <p className="admin-staff-vetted-note">
+                      ✓ Pre-approved by <strong>{act.staff_recommended_by || 'Staff'}</strong>
+                      {act.staff_recommendation_note ? ` — "${act.staff_recommendation_note}"` : ''}
+                    </p>
+                  )}
+                  <div className="admin-direct-approval">
+                    <textarea
+                      maxLength={2000}
+                      onChange={(event) =>
+                        setActionNotes((prev) => ({ ...prev, [act.id]: event.target.value }))
+                      }
+                      placeholder="Decision note (optional for approve, required for reject)…"
+                      rows={2}
+                      value={actionNotes[act.id] ?? ''}
+                    />
+                    <div className="admin-direct-buttons">
+                      <button
+                        className="admin-primary-button"
+                        disabled={isBusy || approveState.isLoading || rejectState.isLoading}
+                        onClick={() => void decidePendingCard(act, 'approve')}
+                        type="button"
+                      >
+                        {isBusy && approveState.isLoading ? 'Executing…' : 'Approve & Execute'}
+                      </button>
+                      <button
+                        className="admin-reject-button"
+                        disabled={isBusy || approveState.isLoading || rejectState.isLoading}
+                        onClick={() => void decidePendingCard(act, 'reject')}
+                        type="button"
+                      >
+                        {isBusy && rejectState.isLoading ? 'Rejecting…' : 'Reject'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
     </section>
   )
 }
@@ -836,6 +1077,185 @@ function DocumentsSection({ documents }: { documents: KnowledgeDocument[] }) {
   )
 }
 
+function AuditAndPolicySection({
+  auditLogs,
+  policies,
+  isLoading,
+  error,
+  entityType,
+  actorRole,
+  actionFilter,
+  startDate,
+  endDate,
+  onFilterChange,
+  onClear,
+  onRefresh,
+}: {
+  auditLogs: AuditLogEntry[]
+  policies: RefundPolicySummary[]
+  isLoading: boolean
+  error: unknown
+  entityType: string
+  actorRole: string
+  actionFilter: string
+  startDate: string
+  endDate: string
+  onFilterChange: (
+    field: 'entityType' | 'actorRole' | 'actionFilter' | 'startDate' | 'endDate',
+    value: string,
+  ) => void
+  onClear: () => void
+  onRefresh: () => void
+}) {
+  return (
+    <div className="admin-reports">
+      <section className="admin-workspace-card">
+        <div className="admin-section-heading">
+          <div>
+            <p className="admin-eyebrow">Deterministic policy & limits</p>
+            <h2>Active refund & cancellation rules</h2>
+            <p>Enforced by backend code on every tool request and execution.</p>
+          </div>
+          <span className="admin-count-pill">{policies.length} policies</span>
+        </div>
+
+        <div className="admin-policy-grid">
+          {policies.map((policy) => (
+            <article className="admin-policy-card" key={policy.id}>
+              <div className="admin-policy-top">
+                <strong>{policy.name}</strong>
+                <span className={policy.is_active ? 'admin-user-status is-active' : 'admin-user-status is-inactive'}>
+                  <span /> {policy.is_active ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+              <p>Refund window: <strong>{policy.refund_window_days} days</strong></p>
+              <p>
+                Staff approval limit:{' '}
+                <strong>{policy.currency} {policy.effective_staff_approval_limit}</strong>
+                {' '} (above requires Admin)
+              </p>
+              <p>Refundable statuses: <code>{policy.allow_refund_statuses.join(', ')}</code></p>
+              <p>Cancellable statuses: <code>{policy.allow_cancel_statuses.join(', ')}</code></p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="admin-workspace-card">
+        <div className="admin-section-heading">
+          <div>
+            <p className="admin-eyebrow">Append-only security trail</p>
+            <h2>Audit log</h2>
+            <p>Every order access check, eligibility result, approval, rejection, execution, and denial.</p>
+          </div>
+          <div className="admin-alert-actions">
+            <button className="admin-inline-link" onClick={onRefresh} type="button">
+              Refresh
+            </button>
+            {(entityType || actorRole || actionFilter || startDate || endDate) && (
+              <button className="admin-inline-link" onClick={onClear} type="button">
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="admin-audit-filters">
+          <label>
+            <span>Entity type</span>
+            <select
+              onChange={(event) => onFilterChange('entityType', event.target.value)}
+              value={entityType}
+            >
+              <option value="">All entities</option>
+              <option value="order">Order</option>
+              <option value="pending_action">Pending action</option>
+              <option value="customer">Customer</option>
+              <option value="tool">Tool</option>
+            </select>
+          </label>
+          <label>
+            <span>Actor role</span>
+            <select
+              onChange={(event) => onFilterChange('actorRole', event.target.value)}
+              value={actorRole}
+            >
+              <option value="">All roles</option>
+              <option value="customer">Customer</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <label>
+            <span>Action</span>
+            <input
+              onChange={(event) => onFilterChange('actionFilter', event.target.value)}
+              placeholder="e.g. approval_limit_exceeded"
+              type="text"
+              value={actionFilter}
+            />
+          </label>
+          <label>
+            <span>From</span>
+            <input
+              max={endDate || undefined}
+              onChange={(event) => onFilterChange('startDate', event.target.value)}
+              type="date"
+              value={startDate}
+            />
+          </label>
+          <label>
+            <span>To</span>
+            <input
+              min={startDate || undefined}
+              onChange={(event) => onFilterChange('endDate', event.target.value)}
+              type="date"
+              value={endDate}
+            />
+          </label>
+        </div>
+
+        {error !== undefined && error !== null && (
+          <p className="admin-error" role="alert">
+            {errorText(error, 'Could not load audit logs.')}
+          </p>
+        )}
+
+        <div className="admin-table-wrap">
+          <table className="admin-table admin-report-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor role</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {auditLogs.map((row) => (
+                <tr key={row.id}>
+                  <td>{formatDate(row.created_at)}</td>
+                  <td><strong>{row.actor_role}</strong></td>
+                  <td><code>{row.action}</code></td>
+                  <td>{row.entity_type} · <code>{row.entity_id.slice(0, 18)}</code></td>
+                  <td className="admin-audit-payload">{JSON.stringify(row.payload)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!isLoading && auditLogs.length === 0 && (
+            <div className="admin-empty-state">
+              <strong>No matching audit entries</strong>
+              <p>Try clearing filters or triggering an order/action workflow.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function AdminPortal() {
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
@@ -844,16 +1264,40 @@ export default function AdminPortal() {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const [reportStartDate, setReportStartDate] = useState('')
   const [reportEndDate, setReportEndDate] = useState('')
+  const [auditEntityType, setAuditEntityType] = useState('')
+  const [auditActorRole, setAuditActorRole] = useState('')
+  const [auditActionFilter, setAuditActionFilter] = useState('')
+  const [auditStartDate, setAuditStartDate] = useState('')
+  const [auditEndDate, setAuditEndDate] = useState('')
   const rangeInvalid = Boolean(
     reportStartDate && reportEndDate && reportStartDate > reportEndDate,
+  )
+  const auditRangeInvalid = Boolean(
+    auditStartDate && auditEndDate && auditStartDate > auditEndDate,
   )
   const reportRange = {
     startAt: localDateBoundary(reportStartDate, false),
     endAt: localDateBoundary(reportEndDate, true),
   }
   const queueQuery = useGetAdminQueueQuery()
+  const pendingActionsQuery = useGetStaffPendingActionsQuery(undefined, {
+    skip: section !== 'escalations' && section !== 'overview',
+  })
   const usersQuery = useGetAdminUsersQuery()
   const documentsQuery = useGetAdminDocumentsQuery()
+  const auditLogsQuery = useGetAdminAuditLogsQuery(
+    {
+      entityType: auditEntityType || undefined,
+      actorRole: auditActorRole || undefined,
+      action: auditActionFilter.trim() || undefined,
+      startAt: localDateBoundary(auditStartDate, false) || undefined,
+      endAt: localDateBoundary(auditEndDate, true) || undefined,
+    },
+    { skip: section !== 'audit' || auditRangeInvalid },
+  )
+  const refundPoliciesQuery = useGetAdminRefundPoliciesQuery(undefined, {
+    skip: section !== 'audit',
+  })
   const staffResolutionsQuery = useGetAdminStaffResolutionsQuery(reportRange, {
     skip: section !== 'reports' || rangeInvalid,
   })
@@ -897,6 +1341,7 @@ export default function AdminPortal() {
     users: 'User management',
     knowledge: 'Knowledge documents',
     reports: 'Support reports',
+    audit: 'Audit log & policies',
   }
 
   return (
@@ -935,6 +1380,11 @@ export default function AdminPortal() {
             onClick={() => goTo('reports')}
             type="button"
           ><span aria-hidden="true">▥</span> Reports</button>
+          <button
+            className={section === 'audit' ? 'admin-nav-item admin-nav-active' : 'admin-nav-item'}
+            onClick={() => goTo('audit')}
+            type="button"
+          ><span aria-hidden="true">⛨</span> Audit & Policy</button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -1115,6 +1565,7 @@ export default function AdminPortal() {
               key="escalations"
               onAssigned={() => setSelectedTicketId(null)}
               onSelect={setSelectedTicketId}
+              pendingActions={pendingActionsQuery.data ?? []}
               queue={queue}
               selectedId={queue.some((item) => item.id === selectedTicketId)
                 ? selectedTicketId
@@ -1151,6 +1602,38 @@ export default function AdminPortal() {
               rangeInvalid={rangeInvalid}
               startDate={reportStartDate}
               staffRows={staffResolutionsQuery.currentData ?? []}
+            />
+          )}
+
+          {section === 'audit' && (
+            <AuditAndPolicySection
+              actionFilter={auditActionFilter}
+              actorRole={auditActorRole}
+              auditLogs={auditLogsQuery.currentData ?? []}
+              endDate={auditEndDate}
+              entityType={auditEntityType}
+              error={auditLogsQuery.error || refundPoliciesQuery.error}
+              isLoading={auditLogsQuery.isFetching || refundPoliciesQuery.isFetching}
+              onClear={() => {
+                setAuditEntityType('')
+                setAuditActorRole('')
+                setAuditActionFilter('')
+                setAuditStartDate('')
+                setAuditEndDate('')
+              }}
+              onFilterChange={(field, value) => {
+                if (field === 'entityType') setAuditEntityType(value)
+                else if (field === 'actorRole') setAuditActorRole(value)
+                else if (field === 'actionFilter') setAuditActionFilter(value)
+                else if (field === 'startDate') setAuditStartDate(value)
+                else setAuditEndDate(value)
+              }}
+              onRefresh={() => {
+                void auditLogsQuery.refetch()
+                void refundPoliciesQuery.refetch()
+              }}
+              policies={refundPoliciesQuery.currentData ?? []}
+              startDate={auditStartDate}
             />
           )}
 

@@ -978,6 +978,119 @@ body {
   min-width: 75px;
 }
 
+.order-total {
+  color: #315b49;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-subline {
+  font-size: 11px;
+  color: #6b7b72;
+}
+
+.order-action-note {
+  font-size: 10px;
+  font-weight: 600;
+  color: #47735a;
+  text-transform: capitalize;
+}
+
+.status-delivered {
+  color: #2f6b47;
+  background: #e3f4ea;
+}
+
+.status-placed,
+.status-shipped {
+  color: #8a6110;
+  background: #fff6dc;
+}
+
+.status-cancelled,
+.status-refunded {
+  color: #5b6673;
+  background: #eef1f4;
+}
+
+.action-pill {
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: capitalize;
+  background: #edf2e9;
+  color: #3a644f;
+}
+
+.action-pending {
+  background: #fff6dc;
+  color: #8a6110;
+}
+
+.action-approved,
+.action-executed {
+  background: #e3f4ea;
+  color: #2f6b47;
+}
+
+.action-rejected,
+.action-failed,
+.action-expired {
+  background: #fdecec;
+  color: #ad4141;
+}
+
+.ticket-action-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 13px 15px;
+  border: 1px solid #dfe8dc;
+  border-radius: 9px;
+  background: #f6faf4;
+}
+
+.ticket-action-card strong {
+  display: block;
+  margin-top: 4px;
+  color: #315b49;
+  font-size: 12px;
+}
+
+.ticket-action-card small {
+  display: block;
+  margin-top: 4px;
+  color: #5f7167;
+  font-size: 10px;
+}
+
+.chat-action-strip {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf2e9;
+}
+
+.chat-action-pills {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid #edf2e9;
+  border-radius: 8px;
+  background: #f9fbf7;
+  font-size: 11px;
+  color: #315b49;
+}
+
 @media (max-width: 800px) {
   .customer-layout {
     grid-template-columns: 1fr;
@@ -998,7 +1111,7 @@ body {
   }
 
   .customer-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .nav-item {

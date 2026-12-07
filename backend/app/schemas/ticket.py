@@ -3,8 +3,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.models.ticket import EscalationReason, TicketPriority, TicketStatus
+from app.models.ticket import EscalationReason, TicketPriority, TicketStatus, TicketType
 from app.models.ticket_event import ActorType, EventType
+
 
 class TicketCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -21,6 +22,7 @@ class TicketOut(BaseModel):
     assignee_id: UUID | None
     subject: str
     description: str
+    ticket_type: TicketType = TicketType.general
     status: TicketStatus
     priority: TicketPriority
     created_at: datetime
@@ -62,6 +64,7 @@ class StaffTicketDetail(BaseModel):
     id: UUID
     subject: str
     description: str
+    ticket_type: TicketType = TicketType.general
     status: TicketStatus
     priority: TicketPriority
     customer_id: UUID
@@ -82,6 +85,7 @@ class QueueItem(BaseModel):
     id: UUID
     subject: str
     description: str
+    ticket_type: TicketType = TicketType.general
     priority: TicketPriority
     customer_id: UUID
     customer_email: EmailStr

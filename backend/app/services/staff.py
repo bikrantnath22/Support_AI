@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.roles import Role
+from app.models.pending_action import PendingAction, PendingActionStatus
 from app.models.ticket import Ticket, TicketStatus
 from app.models.ticket_comment import TicketComment
 from app.models.ticket_event import ActorType, EventType, TicketEvent
@@ -44,6 +45,7 @@ async def get_staff_ticket_detail(db: AsyncSession, ticket_id: UUID) -> StaffTic
         id=ticket.id,
         subject=ticket.subject,
         description=ticket.description,
+        ticket_type=ticket.ticket_type,
         status=ticket.status,
         priority=ticket.priority,
         customer_id=ticket.customer_id,
@@ -77,6 +79,20 @@ async def resolve_ticket(db: AsyncSession, user: User, ticket_id: UUID) -> Ticke
     if ticket.status not in (TicketStatus.in_progress, TicketStatus.waiting_customer):
         await db.rollback()
         raise InvalidTransition("Ticket is not being worked on")
+
+    open_action = (
+        await db.execute(
+            select(PendingAction).where(
+                PendingAction.ticket_id == ticket.id,
+                PendingAction.status == PendingActionStatus.pending,
+            )
+        )
+    ).scalar_one_or_none()
+    if open_action is not None:
+        await db.rollback()
+        raise InvalidTransition(
+            "Approve or reject the pending order action before resolving this ticket."
+        )
 
     previous = ticket.status
     ticket.status = TicketStatus.resolved

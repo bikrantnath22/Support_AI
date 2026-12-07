@@ -5,12 +5,21 @@ import re
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.ai.usage_tracking import tracked_chat_completion
 from app.ai.answering import ABSTENTION_MESSAGE, GroundedAnswer, _client
 from app.ai.retrieval.hybrid import RetrievedChunk
-
+from app.ai.usage_tracking import tracked_chat_completion
 
 _REFERENCE = re.compile(r"\[S(\d+)\]")
+
+_FALSE_COMPLETION_CLAIM = re.compile(
+    r"(?:"
+    r"\b(?:your\s+)?(?:refund|cancellation|cancel\w*)\s+(?:has\s+been|was|is)\s+"
+    r"(?:approved|processed|completed|issued|sent|refunded|cancelled|executed|done)\b"
+    r"|\bi\s+(?:have|already)\s+(?:refunded|cancelled|processed|issued|approved)\s+(?:your|the)\b"
+    r"|\brefund\s+(?:is\s+)?(?:complete|done|processed)\b"
+    r")",
+    re.IGNORECASE,
+)
 
 _CRITIC_RESPONSE_SCHEMA = {
     "type": "object",
@@ -117,6 +126,40 @@ class CriticVerdict(BaseModel):
     handoff_summary: str = Field(max_length=2000)
 
 
+def critique_action_reply(
+    draft_content: str,
+    *,
+    action_outcome: str | None,
+    pending_action_status: str | None = None,
+) -> CriticVerdict:
+    """Verify action-path responses never falsely claim refund/cancel completion."""
+    if pending_action_status == "executed":
+        return CriticVerdict(supported=True, feedback="", handoff_summary="")
+
+    if _FALSE_COMPLETION_CLAIM.search(draft_content or ""):
+        return CriticVerdict(
+            supported=False,
+            feedback=(
+                "Do not claim a refund or cancellation is completed before execution. "
+                "State accurately that it is pending approval, rejected by policy, or escalated."
+            ),
+            handoff_summary=(
+                "Draft answer falsely claimed a write action was already completed."
+            ),
+        )
+
+    if action_outcome == "pending_staff_approval":
+        lowered = (draft_content or "").casefold()
+        if "pending" not in lowered and "approval" not in lowered:
+            return CriticVerdict(
+                supported=False,
+                feedback="Reply must state that the request is pending staff/admin approval.",
+                handoff_summary="Action reply omitted pending approval status.",
+            )
+
+    return CriticVerdict(supported=True, feedback="", handoff_summary="")
+
+
 def critique_grounded_answer(
     question: str,
     answer: GroundedAnswer,
@@ -202,7 +245,7 @@ def critique_grounded_answer(
             },
         ],
         temperature=0,
-        max_completion_tokens=1024,
+        max_completion_tokens=2048,
         reasoning_effort="medium",
         reasoning_format="hidden",
         response_format={
