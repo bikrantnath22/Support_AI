@@ -37,8 +37,8 @@ flowchart TB
     Nginx -->|"/api/*"| API["FastAPI Backend (Uvicorn on 8000)"]
     Nginx -->|"/grafana/*"| Grafana["Grafana 13.2.7 (Dashboards & Alerting)"]
 
-    API --> PG[("PostgreSQL 16 (Users, Tickets, Docs, Chunks, Usage)")]
-    API --> Redis[("Redis 7 (Rate Limits, Caches, Celery Broker)")]
+    API --> PG[("PostgreSQL 16 (Users, Tickets, Orders, Actions, Audit, Docs)")]
+    API --> Redis[("Redis 7 (Rate Limits, Caches, Idempotency, Celery)")]
     API --> Qdrant[("Qdrant Cloud (KB Vectors + Semantic Answer Cache)")]
     API --> Groq["Groq & Gemini LLMs"]
     API --> Langfuse["Langfuse (OTel Traces with PII Masking)"]
@@ -66,13 +66,18 @@ flowchart LR
 
     Router -->|"knowledge_base"| Rewrite["rewrite_question (qwen/qwen3.8-27b)"]
     Router -->|"account_tool"| Tool["tool_agent (openai/gpt-oss-20b)"]
+    Router -->|"order_action"| Order["order_action (OrderToolAgent + Checkpoints)"]
     Router -->|"human / sensitive / off_topic"| NonKB["handle_non_kb_route"]
+
+    Order -->|"ineligible"| Retrieve
+    Order -->|"reply check"| Critic
+    Order -->|"escalated / clarify"| Done(["END"])
 
     Rewrite --> Retrieve["retrieve_evidence (Vector + BM25 + RRF + Reranker)"]
     Retrieve -->|"no chunks"| Abstain["abstain"]
     Retrieve -->|"chunks found"| CacheGet["lookup_answer_cache (Qdrant)"]
 
-    CacheGet -->|"cache hit"| Done(["END"])
+    CacheGet -->|"cache hit"| Done
     CacheGet -->|"cache miss"| Gen["generate_answer (openai/gpt-oss-20b)"]
     Gen --> Critic["critique_answer (openai/gpt-oss-20b)"]
 
@@ -90,12 +95,13 @@ flowchart LR
 ### How each stage works
 
 1. **Memory Load (`load_customer_memory`):** Queries Mem0 scoped strictly to the authenticated `customer_id` (`top_k=5`) so previously saved preferences (such as response language or concise style) are available before routing.
-2. **Router (`route_message`, `qwen/qwen3.8-27b`):** Classifies the turn into one of five routes—`knowledge_base`, `account_tool`, `human`, `off_topic`, or `sensitive`—and outputs structured `handoff_reason` and `handoff_summary` fields. Deterministic pre-checks also catch private-record access attempts, language-preference updates, and explicit Mem0 trigger-recall questions.
+2. **Router (`route_message`, `qwen/qwen3.8-27b`):** Classifies the turn into one of six routes—`knowledge_base`, `account_tool`, `order_action`, `human`, `off_topic`, or `sensitive`—and outputs structured `handoff_reason` and `handoff_summary` fields. Deterministic pre-checks also catch prompt-injection phrasing, private-record access attempts, language-preference updates, and explicit Mem0 trigger-recall questions.
 3. **Query Rewriter (`rewrite_question`, `qwen/qwen3.8-27b`):** Resolves follow-up pronouns and references against recent conversation history before running retrieval.
 4. **Evidence Retrieval (`retrieve_evidence`):** Runs hybrid retrieval across Qdrant and PostgreSQL-backed BM25, with optional CrossEncoder reranking (`cross-encoder/ms-marco-MiniLM-L6-v2`).
 5. **Grounded Answering (`generate_answer`, `openai/gpt-oss-20b`):** Generates answers constrained to the retrieved chunks and attaches `[S1]`, `[S2]` source references mapped to document filenames, page numbers, and headings.
-6. **Evidence Critic (`critique_answer`, `openai/gpt-oss-20b`):** Performs claim-by-claim entailment verification against the cited chunk text—not just checking whether a `[S1]` tag exists. If the draft includes unsupported claims or drops material conditions, the critic returns targeted feedback and the graph retries once (`answer_attempt < 2`). If the second attempt still fails critique, the answer is discarded (`prepare_handoff`) and escalated to human support.
-7. **Ticket Tool Agent (`tool_agent`, `openai/gpt-oss-20b`):** Executes strict Pydantic-validated operations (`extra="forbid"`) scoped to the authenticated customer (`list_my_tickets`, `get_ticket_status`, `create_ticket`, `add_ticket_comment`).
+6. **Evidence & Action Critic (`critique_answer`, `openai/gpt-oss-20b`):** Checks `order_action` drafts against real tool outcomes (`critique_action_reply`) so no reply falsely claims a pending refund/cancel is already completed, and verifies KB claims sentence-by-sentence against cited sources. Unsupported KB answers retry once before failing closed (`prepare_handoff`), while deterministically ineligible orders keep their policy refusal without opening spurious tickets.
+7. **Ticket Tool Agent (`tool_agent`, `openai/gpt-oss-20b`):** Executes strict Pydantic-validated ticket operations (`extra="forbid"`) scoped to the authenticated customer (`list_my_tickets`, `get_ticket_status`, `create_ticket`, `add_ticket_comment`).
+8. **Order Action Agent (`order_action`, [order_tool_agent.py](backend/app/ai/agents/order_tool_agent.py)):** Persists multi-turn clarification state via Postgres LangGraph checkpoints (`SqlAlchemyCheckpointSaver`), scans `orders.notes` for indirect prompt injections, and runs allowlisted order tools (`list_my_orders`, `get_order_status`, `get_refund_eligibility`, `request_refund`, `cancel_order`) with retries and idempotency.
 
 ---
 
@@ -175,16 +181,19 @@ In benchmarks, turning on the semantic answer cache reduced median chat turn lat
 When AI cannot safely finish a request, [chat.py](backend/app/api/routes/chat.py) automatically creates or escalates a PostgreSQL ticket (`Ticket` + `TicketEvent` audit trail with `ActorType.ai`) and records the exact `EscalationReason`:
 
 - `user_requested` — Customer asked for a human agent.
-- `unsupported_action` — Customer requested an operation outside the ticket tools (e.g., issuing a refund or looking up an external order).
+- `unsupported_action` — Customer requested an operation outside supported ticket/order tools.
 - `sensitive_topic` — Urgent safety issue, secret disclosure, or request for another user's private records.
-- `critic_rejected` — Answer failed evidence verification twice against retrieved sources.
-- `tool_failure` — Router or tool path was unavailable.
+- `prompt_injection` — Policy-bypass or override attempt in customer chat or `orders.notes`.
+- `policy_dispute` — Customer disagreed with an automated eligibility decision and asked for manual exception review.
+- `clarification_limit` — Order reference remained ambiguous after two clarification prompts.
+- `critic_rejected` — KB answer failed evidence verification twice against retrieved sources.
+- `tool_failure` — Router or business tool exhausted retries or was unavailable.
 
 The React frontend ([App.tsx](frontend/src/App.tsx)) provides role-protected portals for all three personas:
 
-- **Customer (`/customer`):** Multi-session AI chat with source citations, message feedback, saved memory management (`/api/chat/memories`), and personal ticket tracking.
-- **Staff (`/staff`):** Queue of assigned tickets, full conversation/handoff summaries, status transitions (`open`, `pending_assignment`, `in_progress`, `waiting_customer`, `resolved`, `closed`), and public/internal comments.
-- **Admin (`/admin`):** Unassigned/escalated ticket queue and assignment, user & role management, knowledge-base document uploads + reindexing (`POST /api/admin/documents/{id}/reindex`) + ingestion status, staff resolution metrics, token/cost/latency turn analytics, and live Grafana alert status.
+- **Customer (`/customer`):** Multi-session AI chat with source citations and live action status badges, **My orders** tracking, saved memory management (`/api/chat/memories`), feedback, and personal ticket tracking.
+- **Staff (`/staff`):** Queue of assigned tickets, full conversation/handoff summaries, status transitions, public/internal comments, plus Order Action review with deterministic eligibility breakdown—supporting direct **Approve & Execute** (`<= limit`), **Approve & Forward to Admin** (`> limit`), and note-required **Reject**.
+- **Admin (`/admin`):** Escalation assignment queue, **Pending order actions** queue (`Staff approved` priority review + direct execute/reject), user & role management, knowledge-base document uploads + reindexing, staff/model/turn analytics, live Grafana alerts, and **Audit & Policy** logs.
 - **Feedback-to-Eval Loop ([message_feedback.py](backend/app/models/message_feedback.py)):** Customer and staff ratings (`good`/`bad`) capture typed failure categories (`wrong_answer`, `missing_info`, `bad_citation`, `should_have_escalated`, `unnecessary_escalation`, `tone`), optional corrected answers, and a `used_in_golden_set` flag for feeding production misses back into evaluation datasets.
 
 ---
@@ -325,10 +334,10 @@ Every scenario resets PostgreSQL business tables, runs multi-turn chats plus sim
 
 ## Tech Stack
 
-- **Backend:** Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2 (`asyncpg` + `psycopg`), Alembic, Pydantic Settings, Celery, Redis, PostgreSQL 16
-- **AI / RAG / Memory:** LangGraph, Groq (`qwen/qwen3.8-27b`, `openai/gpt-oss-20b`), Google GenAI, FastEmbed (`BAAI/bge-small-en-v1.5`), SentenceTransformers (`cross-encoder/ms-marco-MiniLM-L6-v2`), Qdrant, Mem0, Microsoft Presidio + spaCy (`en_core_web_sm`)
-- **Frontend:** React 19, TypeScript, Vite 8, Redux Toolkit, React Router 7
-- **Infra & Observability:** Docker Compose, Caddy 2, Nginx (`nginx-unprivileged`), Prometheus `v3.16.0`, Grafana `13.2.7`, Langfuse, GitHub Actions, Azure Container Registry, Azure VM (OIDC + VM Run Command)
+- **Backend:** Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2 (`asyncpg` + `psycopg`), Alembic, Pydantic Settings, Celery, Redis, PostgreSQL 16, Ruff, Mypy
+- **AI / RAG / Memory:** LangGraph (with Postgres checkpointing), Groq (`qwen/qwen3.8-27b`, `openai/gpt-oss-20b`), Google GenAI, FastEmbed (`BAAI/bge-small-en-v1.5`), SentenceTransformers (`cross-encoder/ms-marco-MiniLM-L6-v2`), Qdrant, Mem0, Microsoft Presidio + spaCy (`en_core_web_sm`)
+- **Frontend:** React 19, TypeScript, Vite 8, Redux Toolkit, React Router 7, Vitest + React Testing Library
+- **Infra & Observability:** Docker Compose, Caddy 2, Nginx (`nginx-unprivileged`), Prometheus `v3.16.0`, Grafana `13.2.7`, Langfuse, GitHub Actions, Semgrep, Azure Container Registry, Azure VM (OIDC + VM Run Command)
 
 ---
 
@@ -336,31 +345,36 @@ Every scenario resets PostgreSQL business tables, runs multi-turn chats plus sim
 
 ```text
 SupportAI/
-├── .github/workflows/ci.yml        # Tests, lint/build, ACR image push, Azure VM deploy
+├── .github/workflows/ci.yml        # Ruff, Mypy, Pytest, action smoke gate, Vitest, ACR + Azure VM deploy
 ├── backend/
 │   ├── alembic/                    # Database migrations
 │   ├── app/
 │   │   ├── ai/
-│   │   │   ├── agents/             # LangGraph workflow, router, rewriter, critic, tools
+│   │   │   ├── agents/             # LangGraph workflow, router, rewriter, critic, ticket & order tools
+│   │   │   ├── checkpoint.py       # PostgreSQL-backed LangGraph checkpointer
 │   │   │   ├── ingestion/          # Parsers, chunker, FastEmbed, Qdrant store, pipeline
-│   │   │   └── retrieval/          # Hybrid vector+BM25, CrossEncoder reranker, caches
-│   │   ├── api/routes/             # Auth, chat, memories, tickets, staff, admin endpoints
+│   │   │   ├── retrieval/          # Hybrid vector+BM25, CrossEncoder reranker, caches
+│   │   │   └── tools/              # Allowlisted order tools + retry/timeout reliability wrapper
+│   │   ├── api/routes/             # Auth, chat, orders, pending actions, audit, tickets, staff, admin
 │   │   ├── core/                   # Settings, RBAC roles, Argon2 + JWT security
-│   │   ├── evaluation/             # Retrieval, agent, and graph evaluation harnesses
+│   │   ├── evaluation/             # Retrieval, agent, graph, and state-based action eval harnesses
 │   │   ├── memory/                 # Mem0 client and response-language helpers
 │   │   ├── middleware/             # Redis fixed-window rate limiter
-│   │   ├── models/ & schemas/      # SQLAlchemy ORM models and Pydantic schemas
-│   │   ├── services/               # Ticket, assignment, staff, and document services
+│   │   ├── models/ & schemas/      # SQLAlchemy ORM models (incl. orders, pending_actions, audit_log) & Pydantic schemas
+│   │   ├── seed/                   # Demo data seeding & reset (python -m app.seed.reset)
+│   │   ├── services/               # Eligibility, idempotency, pending actions, audit, orders, tickets, staff
 │   │   └── workers/                # Celery app, RAG ingestion tasks, Mem0 memory tasks
-│   ├── tests/                      # API, integration, and unit tests
+│   ├── tests/                      # 393 API, integration, unit, eval, and adversarial security tests
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/
 │   │   ├── app/                    # Redux store and RTK Query API slice
-│   │   └── features/               # Customer, Staff, Admin portals, and Auth slice
+│   │   ├── features/               # Customer, Staff, Admin portals, Auth slice, and Vitest UI tests
+│   │   └── test/                   # Vitest + jsdom setup
+│   ├── vitest.config.ts
 │   ├── nginx.conf.template         # SPA routing + /api/ and /grafana/ reverse proxy
 │   └── Dockerfile
-├── evaluation/                     # Golden datasets, corpus, and saved eval reports
+├── evaluation/                     # Corpus, kb-v1/v2 datasets, 60-scenario action dataset, and reports
 ├── infra/
 │   ├── grafana/provisioning/       # Prometheus datasource, dashboards, and alert rules
 │   └── prometheus/prometheus.yml   # FastAPI /metrics scrape config
@@ -415,10 +429,10 @@ uv run python -m app.seed.reset
 ```
 
 ```powershell
-# Backend tests & static checks
+# Backend tests & static checks (ruff/mypy scoped to action-layer modules in ci.yml)
 cd backend
-uv run ruff check app tests
-uv run mypy --follow-imports=silent app
+uv run ruff check app/ai/tools app/services/pending_actions.py app/services/eligibility.py app/services/idempotency.py app/services/audit.py app/services/orders.py app/api/routes/orders.py app/api/routes/pending_actions.py app/api/routes/admin_audit.py app/evaluation/action_baseline.py app/evaluation/run_action_harness.py tests/test_business_phase1.py tests/test_write_actions_phase2.py tests/test_graph_phase3.py tests/test_action_eval_harness.py tests/test_adversarial_actions.py
+uv run mypy --follow-imports=silent app/ai/tools app/services/pending_actions.py app/services/eligibility.py app/services/idempotency.py app/services/audit.py app/services/orders.py app/api/routes/orders.py app/api/routes/pending_actions.py app/api/routes/admin_audit.py app/evaluation/action_baseline.py app/evaluation/run_action_harness.py
 uv run pytest -q
 
 # Offline CI smoke evaluation (no live LLM calls)
@@ -435,7 +449,7 @@ npm run build
 
 ## CI/CD and Azure VM Deployment
 
-Pushes and pull requests to `master` run `backend-tests` (against a `postgres:16` service container) and `frontend-checks` (`eslint` + `tsc -b` + `vite build`) via [ci.yml](.github/workflows/ci.yml).
+Pushes and pull requests to `master` run `backend-tests` (against `postgres:16` and `redis:7` service containers, running `ruff`, `mypy`, `pytest`, and the `--smoke --llm-mode mock --fail-on-safety` action-agent gate) and `frontend-checks` (`eslint`, `vitest run`, `tsc -b`, and `vite build`) via [ci.yml](.github/workflows/ci.yml).
 
 On a push to `master`:
 1. GitHub Actions builds and pushes `supportai-backend:git-<sha>` and `supportai-frontend:git-<sha>` to Azure Container Registry.
