@@ -172,7 +172,7 @@ SupportAI uses three separate cache layers to cut latency and LLM spend without 
 | **Hybrid Retrieval Cache** | Redis (`DB 1`) | Top retrieved chunks before reranking | Keyed by normalized query + `knowledge_base_version` fingerprint (`TTL: 1800s`) |
 | **Semantic Answer Cache** | Qdrant (`supportai_answer_cache_v1`) | Critic-approved answers (`grounded-answer-v3`) | Only stores answers with `critic_supported=True` and `needs_handoff=False`; similarity threshold `0.97`, `TTL: 900s`; skips PII/style-preference queries; rebinds `[S#]` citations to current retrieved chunks before serving |
 
-In benchmarks, turning on the semantic answer cache reduced median chat turn latency from **~29–32s** (cold multi-agent chain) down to **~1.26–1.29s** (`cache_benchmark_batch_01` and `batch_02`).
+In benchmarks, turning on the semantic answer cache reduced median chat turn latency from **~29–32s** (cold multi-agent chain, including Groq free-tier TPM backoff during sequential batch runs) down to **~1.26–1.29s** (`cache_benchmark_batch_01` and `batch_02`).
 
 ---
 
@@ -297,7 +297,7 @@ Evaluated answer generation, critic review, and retry behavior across 12 categor
   - **`batch_02`:** **9/10 (90%)** uncached ([batch 02 report](evaluation/agent_harness/reports/20261201-122028-359a9072-graph-harness-v3.json)), with the single critic-rejected case (`kb_q021`) passing on re-run ([kb_q021 report](evaluation/agent_harness/reports/20261201-123418-26fa82ce-graph-harness-v3.json)); **10/10** with semantic cache ([cached batch 02](evaluation/agent_harness/reports/20261130-155246-ac364e16-graph-harness-v3.json)).
   - **`batch_03`:** **8/10 (80%)** uncached (`2` transient provider errors — [batch 03 report](evaluation/agent_harness/reports/20261130-081319-89efbaef-graph-harness-v3.json)), with targeted retries passing **1/1** ([batch 03 retry](evaluation/agent_harness/reports/20261117-082314-f1aff48f-graph-harness-v1.json)) and **3/3** ([real-retrieval batch 03 retry](evaluation/agent_harness/reports/20261119-081638-d4fbe187-graph-harness-v1.json)), and **10/10 (100%)** in [cached batch 03](evaluation/agent_harness/reports/20261201-115512-e700551e-graph-harness-v3.json).
   - **Regression & single-case re-runs:** Targeted suites all pass after fixes—`real_retrieval_batch_02_retry_v1` (**4/4**), `tracking_payment_regressions_v1` (**5/5**), `graph_q107_only` (**5/5**), `handoff_reason_cases_v1` (**3/3**), `graph_router_misroutes_v1` (**2/2**), `graph_q090_only` (**1/1**), and `real_retrieval_paid_leave_only_v1` (**1/1**).
-  - **Semantic cache speedup:** **7/7**, **9/9**, and **10/10 (100%)** across `cache_benchmark_batch_01/02/03`, dropping `batch_01`/`batch_02` median latency to **1.26s–1.29s** (vs. **~29–32s** uncached multi-agent p50).
+  - **Semantic cache speedup:** **7/7**, **9/9**, and **10/10 (100%)** across `cache_benchmark_batch_01/02/03`, dropping `batch_01`/`batch_02` median latency to **1.26s–1.29s** (vs. **~29–32s** uncached multi-agent p50 including Groq free-tier TPM backoff during sequential batch runs).
 
 ### Safe Order Action Evaluation (`evaluation/action_agent/scenarios_v1.jsonl`, 60 Scenarios)
 
